@@ -156,6 +156,7 @@ const ProfilePage = () => {
   const [isLoading,   setIsLoading]   = useState(false);
   const [isFetching,  setIsFetching]  = useState(true);
   const [isEditing,   setIsEditing]   = useState(false); // profile was already completed
+  const [existingProfile, setExistingProfile] = useState(null); // raw row, used to merge JSON columns
 
   const [formData, setFormData] = useState({
     first_name: '',
@@ -177,6 +178,7 @@ const ProfilePage = () => {
       try {
         const { data } = await AuthService.getProfile(user.id);
         if (data) {
+          setExistingProfile(data);
           setIsEditing(!!data.profile_completed);
           setFormData({
             first_name:          data.first_name          || '',
@@ -224,7 +226,13 @@ const ProfilePage = () => {
       if (formData.wants_long_studies === 'Oui')  wantsLongStudiesBool = true;
       if (formData.wants_long_studies === 'Non')  wantsLongStudiesBool = false;
 
-      const ageRange = formData.age ? `${formData.age}-${formData.age}` : null;
+      // Keep the stored range (e.g. "18-24") when the age shown in the form was not edited
+      const storedAge = existingProfile?.age_range ? existingProfile.age_range.split('-')[0] : '';
+      const ageRange = !formData.age
+        ? null
+        : (existingProfile?.age_range && String(formData.age) === storedAge
+            ? existingProfile.age_range
+            : `${formData.age}-${formData.age}`);
 
       const { error: profileError } = await supabase.from('profiles').upsert({
         id:               user.id,
@@ -237,8 +245,9 @@ const ProfilePage = () => {
         user_status:      formData.current_status,
         age_range:        ageRange,
         interests:        formData.interests,
-        constraints:      { selected: formData.constraints },
-        answers:          { wants_long_studies: wantsLongStudiesBool },
+        // merge with existing JSON so other keys are not lost
+        constraints:      { ...(existingProfile?.constraints || {}), selected: formData.constraints },
+        answers:          { ...(existingProfile?.answers || {}), wants_long_studies: wantsLongStudiesBool },
         profile_completed: true,
         updated_at:       new Date().toISOString(),
       }, { onConflict: 'id' });
@@ -255,21 +264,24 @@ const ProfilePage = () => {
             Object.values(parsedScores).reduce((a, b) => a + b, 0) /
             Math.max(Object.keys(parsedScores).length, 1)
           );
-          await supabase.from('test_results').insert({
+          const { error: insertError } = await supabase.from('test_results').insert({
             user_id:       user.id,
             riasec_profile: parsedScores,
             answers:        JSON.parse(tempAnswers),
             test_score:     testScore,
           });
+          if (insertError) throw insertError;
+          // only clear the local copy once it is safely stored
           localStorage.removeItem('temp_test_answers');
           localStorage.removeItem('temp_test_scores');
-        } catch {
-          // non-blocking
+        } catch (saveErr) {
+          // non-blocking, answers stay in localStorage for a later retry
+          console.warn('[Profile] test_results save failed:', saveErr?.message || saveErr);
         }
       }
 
       toast({ title: isEditing ? 'Profil mis à jour !' : 'Profil enregistré !' });
-      navigate(isEditing ? '/dashboard' : '/results', { replace: true });
+      navigate(isEditing ? '/dashboard' : '/test-results', { replace: true });
 
     } catch (err) {
       toast({
@@ -450,7 +462,7 @@ const ProfilePage = () => {
                               <SelectItem value="Collège">Collège</SelectItem>
                               <SelectItem value="Seconde">Seconde</SelectItem>
                               <SelectItem value="Première">Première</SelectItem>
-                              <SelectItem value="Terminal">Terminal</SelectItem>
+                              <SelectItem value="Terminal">Terminale</SelectItem>
                               <SelectItem value="Bac+1">Bac+1</SelectItem>
                               <SelectItem value="Bac+2">Bac+2</SelectItem>
                               <SelectItem value="Bac+3+">Bac+3 ou plus</SelectItem>
@@ -581,6 +593,7 @@ const ProfilePage = () => {
 
               {currentStep < 3 ? (
                 <Button
+                  key="step-next"
                   type="button"
                   onClick={goNext}
                   className="bg-indigo-600 hover:bg-indigo-700 text-white gap-1.5 px-6 shadow-sm"
@@ -589,6 +602,7 @@ const ProfilePage = () => {
                 </Button>
               ) : (
                 <Button
+                  key="step-submit"
                   type="submit"
                   disabled={isLoading}
                   className="bg-indigo-600 hover:bg-indigo-700 text-white gap-2 px-6 shadow-md shadow-indigo-200 disabled:opacity-60"

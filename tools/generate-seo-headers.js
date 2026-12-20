@@ -74,7 +74,7 @@ function buildVercelJson() {
       headers: [
         {
           key: 'Cache-Control',
-          value: 'public, max-age=3600, must-revalidate'
+          value: 'public, max-age=0, must-revalidate'
         },
         {
           key: 'X-Content-Type-Options',
@@ -150,7 +150,7 @@ function buildVercelJson() {
         },
         {
           key: 'Cache-Control',
-          value: 'public, max-age=3600, must-revalidate'
+          value: 'public, max-age=0, must-revalidate'
         }
       ]
     })),

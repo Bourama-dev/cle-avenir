@@ -25,7 +25,7 @@ const PageHelmet = ({
   const canonicalUrl = `${baseUrl}${location.pathname}`;
 
   const siteTitle = 'CléAvenir';
-  const fullTitle = title === siteTitle ? title : `${title} | ${siteTitle}`;
+  const fullTitle = (!title || title === siteTitle || String(title).includes(siteTitle)) ? (title || siteTitle) : `${title} | ${siteTitle}`;
 
   const metaRobots = noIndex ? 'noindex, nofollow' : 'index, follow';
 

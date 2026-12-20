@@ -320,22 +320,21 @@ const TestPage = () => {
         const testScore = Math.round(
           sortedScores.slice(0, 3).reduce((a, b) => a + b, 0) / 3
         );
-        const { clarity, gap, engagement } = computeProfileMeta(profile);
-
-        supabase.from('test_results').insert({
+        // NB : profile_clarity / profile_gap / profile_engagement n'existent pas dans test_results
+        const { error: saveError } = await supabase.from('test_results').insert({
           user_id: user.id,
           riasec_profile: profile,
           answers: answers,
           test_score: testScore,
-          profile_clarity: clarity,
-          profile_gap: gap,
-          profile_engagement: engagement,
-        }).then(({ error }) => {
-          if (error) console.warn('[TestPage] Sauvegarde test_results non critique :', error.message);
         });
 
-        localStorage.removeItem('temp_test_answers');
-        localStorage.removeItem('temp_test_scores');
+        if (saveError) {
+          // On garde la copie locale pour ne rien perdre, et on laisse l'utilisateur voir ses résultats
+          console.warn('[TestPage] Sauvegarde test_results échouée :', saveError.message);
+        } else {
+          localStorage.removeItem('temp_test_answers');
+          localStorage.removeItem('temp_test_scores');
+        }
         navigate('/test-results');
       } else {
         // Profile incomplete — go fill it (test_riasec_profile stays in localStorage)

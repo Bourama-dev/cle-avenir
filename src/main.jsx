@@ -19,18 +19,16 @@ if (import.meta.env.VITE_SENTRY_DSN) {
   Sentry.init({
     dsn: import.meta.env.VITE_SENTRY_DSN,
     environment: import.meta.env.VITE_ENVIRONMENT || "development",
-    integrations: [
-      Sentry.browserTracingIntegration(),
-      Sentry.replayIntegration({
-        maskAllText: true,
-        blockAllMedia: true,
-      }),
-    ],
-    // Performance Monitoring
-    tracesSampleRate: 1.0, 
-    // Session Replay
-    replaysSessionSampleRate: 0.1, 
-    replaysOnErrorSampleRate: 1.0, 
+    // Le suivi de performance et le replay de session ne s'activent qu'avec le consentement
+    integrations: consentManager.hasAnalyticsConsent()
+      ? [
+          Sentry.browserTracingIntegration(),
+          Sentry.replayIntegration({ maskAllText: true, blockAllMedia: true }),
+        ]
+      : [],
+    tracesSampleRate: consentManager.hasAnalyticsConsent() ? 0.1 : 0,
+    replaysSessionSampleRate: consentManager.hasAnalyticsConsent() ? 0.1 : 0,
+    replaysOnErrorSampleRate: consentManager.hasAnalyticsConsent() ? 1.0 : 0,
   });
 }
 

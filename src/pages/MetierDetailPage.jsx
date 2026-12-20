@@ -282,11 +282,14 @@ const MetierDetailPage = () => {
     );
   }
 
-  if (error || !metier) {
+  // Le service renvoie un objet « { code } » quand le métier est introuvable : pas de libellé = fiche inexistante
+  const notFound = !error && (!metier || !(metier.libelle || metier.name || metier.title));
+  if (error || notFound) {
+    const displayedError = error || Object.assign(new Error("Cette fiche métier n'existe pas ou n'est plus disponible."), { status: 404 });
     return (
       <div className="container mx-auto px-4 py-12 flex justify-center">
          <div className="w-full max-w-3xl">
-            <MetierErrorState error={error} onRetry={loadData} showBack={true} />
+            <MetierErrorState error={displayedError} onRetry={loadData} showBack={true} />
          </div>
       </div>
     );

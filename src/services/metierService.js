@@ -159,9 +159,23 @@ export const metierService = {
 
       console.log('🔍 Fetching métiers: trying Supabase first...');
 
-      const { data, error } = await supabase
-        .from(TABLE_NAME)
-        .select('code, libelle, description, definition, riasecMajeur:riasecmajeur, riasecMineur:riasecmineur, adjusted_weights, riasec_vector, salaire, debouches, niveau_etudes');
+      // PostgREST plafonne chaque réponse (1000 lignes) : on pagine pour charger tout le catalogue
+      const PAGE_SIZE = 1000;
+      const MAX_PAGES = 10;
+      let data = [];
+      let error = null;
+      for (let page = 0; page < MAX_PAGES; page++) {
+        const { data: rows, error: pageError } = await supabase
+          .from(TABLE_NAME)
+          .select('code, libelle, description, definition, riasecMajeur:riasecmajeur, riasecMineur:riasecmineur, adjusted_weights, riasec_vector, salaire, debouches, niveau_etudes')
+          .order('code', { ascending: true })
+          .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
+        if (pageError) { error = pageError; break; }
+        data = data.concat(rows || []);
+        if (!rows || rows.length < PAGE_SIZE) break;
+      }
+      // Une erreur sur une page suivante ne doit pas jeter les pages déjà chargées
+      if (error && data.length > 0) error = null;
 
       if (!error && data && data.length > 0) {
         console.log(`✅ Supabase: Found ${data.length} métiers`);

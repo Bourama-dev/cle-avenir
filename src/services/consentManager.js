@@ -19,7 +19,20 @@ export const consentManager = {
   },
 
   // Called after the user saves preferences in the banner or preferences page
+  // Vrai si l'utilisateur a accepté les cookies de mesure d'audience
+  hasAnalyticsConsent() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return !!(saved && JSON.parse(saved)?.analytics);
+    } catch (e) {
+      return false;
+    }
+  },
+
   applyConsent(prefs) {
+    try {
+      window.dispatchEvent(new CustomEvent('cleavenir:consent', { detail: { analytics: !!prefs?.analytics } }));
+    } catch (e) { /* non bloquant */ }
     if (prefs?.analytics) {
       this.loadGTM();
       this.loadMetricool();

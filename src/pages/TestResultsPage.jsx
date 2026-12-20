@@ -41,6 +41,7 @@ const TestResultsPage = () => {
   const [matches, setMatches] = useState([]);
   const [isProcessing, setIsProcessing] = useState(true);
   const [error, setError] = useState(null);
+  const [inconclusive, setInconclusive] = useState(false);
   const [filteredMatches, setFilteredMatches] = useState([]);
   const [currentSort, setCurrentSort] = useState('score');
   const [currentTab, setCurrentTab] = useState('all');
@@ -72,6 +73,17 @@ const TestResultsPage = () => {
         localStorage.setItem('test_riasec_profile_code', code);
       }
       setProfile(loadedProfile);
+
+      // Profil « plat » (tout à 0, tout à 100, tout neutre…) : aucune dominante réelle,
+      // inutile de présenter un classement qui serait arbitraire.
+      const scoreValues = Object.values(loadedProfile);
+      const spread = scoreValues.length ? Math.max(...scoreValues) - Math.min(...scoreValues) : 0;
+      if (spread < 10) {
+        setInconclusive(true);
+        setMatches([]);
+        return;
+      }
+      setInconclusive(false);
 
       const dbMetiers = await metierService.getAllMetiersForMatching();
 
@@ -141,12 +153,23 @@ const TestResultsPage = () => {
 
       // Persister top_3_careers en Supabase pour metierRecommendationService (Path A)
       if (user?.id) {
+        // Cible uniquement le résultat le plus récent (et non tout l'historique)
         supabase.from('test_results')
-          .update({ top_3_careers: top10.slice(0, 3) })
+          .select('id')
           .eq('user_id', user.id)
-          .then(({ error }) => {
-            if (error) console.warn('[TestResultsPage] top_3_careers update non critique:', error.message);
-          });
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle()
+          .then(({ data: latest }) => {
+            if (!latest?.id) return null;
+            return supabase.from('test_results')
+              .update({ top_3_careers: top10.slice(0, 3) })
+              .eq('id', latest.id);
+          })
+          .then((res) => {
+            if (res?.error) console.warn('[TestResultsPage] top_3_careers update non critique:', res.error.message);
+          })
+          .catch(() => {});
       }
 
       // Store contextual info in state for display
@@ -255,6 +278,26 @@ const TestResultsPage = () => {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-4">
         <MetierErrorState error={error} onRetry={processData} />
+      </div>
+    );
+  }
+
+  if (inconclusive) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-4">
+        <Card className="w-full max-w-lg text-center">
+          <CardHeader>
+            <CardTitle className="text-slate-900">Ton profil n'est pas assez marqué</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-slate-600">
+              Tes réponses sont trop uniformes pour faire ressortir une tendance : tout recommander
+              reviendrait à ne rien recommander. Refais le test en nuançant tes réponses
+              (certaines activités te plaisent plus que d'autres !).
+            </p>
+            <Button onClick={() => navigate('/test')}>Refaire le test</Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }

@@ -37,7 +37,21 @@ const hasRealMarketData = (m) =>
 let cataloguePromise = null;
 const loadCatalogue = () => {
   if (!cataloguePromise) {
-    cataloguePromise = withRetry(() => supabase.from('rome_metiers').select(LIGHT_FIELDS).limit(5000))
+    // PostgREST plafonne chaque réponse à 1000 lignes : on pagine (le catalogue en compte ~1600)
+    const PAGE = 1000;
+    const loadAll = async () => {
+      let all = [];
+      for (let page = 0; page < 10; page++) {
+        const { data, error } = await supabase.from('rome_metiers').select(LIGHT_FIELDS)
+          .order('code', { ascending: true })
+          .range(page * PAGE, (page + 1) * PAGE - 1);
+        if (error) { if (all.length === 0) throw error; break; }
+        all = all.concat(data || []);
+        if (!data || data.length < PAGE) break;
+      }
+      return { data: all };
+    };
+    cataloguePromise = withRetry(loadAll)
       .then(({ data }) => data || [])
       .catch((err) => { cataloguePromise = null; throw err; });
   }

@@ -38,7 +38,8 @@ export const SystemSettingsProvider = ({ children }) => {
       applyTheme(mergedSettings.theme.mode, mergedSettings.colors);
       
       // Apply Document settings
-      document.title = mergedSettings.general.siteName || 'CléAvenir';
+      // Le titre est géré par react-helmet-async (RouteTitles / PageHelmet) : ne pas l'écraser ici.
+      if (!document.title) document.title = mergedSettings.general.siteName || 'CléAvenir';
       
       const faviconLink = document.querySelector("link[rel~='icon']");
       if (faviconLink && mergedSettings.general.favicon_url) {

@@ -42,8 +42,8 @@ import MetaTags from '@/components/SEO/MetaTags';
 import StructuredData from '@/components/SEO/StructuredData';
 
 // Analytics
-import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from '@vercel/speed-insights/react';
+import ConsentGatedAnalytics from '@/components/ConsentGatedAnalytics';
+import RouteTitles from '@/components/SEO/RouteTitles';
 import { slugToMetierCode } from '@/utils/slugUtils';
 
 // Performance Components
@@ -284,6 +284,7 @@ const PageContent = () => {
   return (
     <DynamicBackground>
     <div className={`flex flex-col min-h-[100dvh] transition-colors duration-300 bg-transparent ${showBottomNav ? 'pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0' : ''}`}>
+      <RouteTitles />
       <ScrollToTop />
       <ProgressBar />
       
@@ -312,7 +313,7 @@ const PageContent = () => {
                   <Route path="/" element={<PageTransition><HomePage onNavigate={handleNavigate} /></PageTransition>} />
                   <Route path="/accueil" element={<Navigate to="/" replace />} />
                   <Route path="/bienvenue" element={<PageTransition><LandingHeroPage /></PageTransition>} />
-                  <Route path="/landing-preview" element={<PageTransition><LandingPreview /></PageTransition>} />
+                  <Route path="/landing-preview" element={<AdminRoute><PageTransition><LandingPreview /></PageTransition></AdminRoute>} />
                   <Route path="/about" element={<PageTransition><AboutPage /></PageTransition>} />
                   <Route path="/contact" element={<PageTransition><ContactPage /></PageTransition>} />
                   <Route path="/blog" element={<Navigate to="/actualites" replace />} />
@@ -326,7 +327,7 @@ const PageContent = () => {
                   <Route path="/documentation" element={<PageTransition><DocumentationPage /></PageTransition>} />
                   <Route path="/status" element={<PageTransition><StatusPage /></PageTransition>} />
                   <Route path="/roadmap" element={<PageTransition><RoadmapPage /></PageTransition>} />
-                  <Route path="/edge-function-diagnostics" element={<PageTransition><EdgeFunctionDiagnostics /></PageTransition>} />
+                  <Route path="/edge-function-diagnostics" element={<AdminRoute><PageTransition><EdgeFunctionDiagnostics /></PageTransition></AdminRoute>} />
 
                   {/* New Orientation Flow */}
                   <Route path="/test" element={<PageTransition><TestPage /></PageTransition>} />
@@ -353,9 +354,9 @@ const PageContent = () => {
 
                   {/* Legacy Test Routes */}
                   <Route path="/test-gate" element={<PageTransition><TestGatePage /></PageTransition>} />
-                  <Route path="/test-results" element={<PageTransition><TestResultsPage /></PageTransition>} />
-                  <Route path="/test-formations" element={<PageTransition><TestFormationsPage /></PageTransition>} />
-                  <Route path="/test-plan" element={<PageTransition><TestPlanPage /></PageTransition>} />
+                  <Route path="/test-results" element={<ProtectedRoute><PageTransition><TestResultsPage /></PageTransition></ProtectedRoute>} />
+                  <Route path="/test-formations" element={<ProtectedRoute><PageTransition><TestFormationsPage /></PageTransition></ProtectedRoute>} />
+                  <Route path="/test-plan" element={<ProtectedRoute><PageTransition><TestPlanPage /></PageTransition></ProtectedRoute>} />
                   <Route path="/careers" element={<PageTransition><AllCareersPage /></PageTransition>} />
                   <Route path="/all-careers" element={<Navigate to="/careers" replace />} />
 
@@ -468,8 +469,7 @@ const PageContent = () => {
         <div className={showBottomNav ? 'hidden md:block' : ''}><Footer onNavigate={handleNavigate} /></div>
       )}
       {showBottomNav && <MobileBottomNav />}
-      <Analytics />
-      <SpeedInsights />
+      <ConsentGatedAnalytics />
     </div>
     </DynamicBackground>
   );
