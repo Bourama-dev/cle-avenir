@@ -1,3 +1,4 @@
+// (Déploiement relancé après correction de supabase/config.toml : section [inbucket] retirée, refusée par le CLI récent.)
 // Garde-fous pour les fonctions publiques (sans connexion) :
 //  - guarded()  : limite de débit par visiteur (hash de l'IP) et par fonction ;
 //  - safeToken(): valide un identifiant avant de l'insérer dans une URL d'API externe.
