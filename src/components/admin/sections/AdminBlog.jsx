@@ -40,7 +40,7 @@ const AdminBlog = () => {
 
   const fetchData = async () => {
     setLoading(true);
-    const { data: p } = await supabase.from('blog_posts').select('*').order('created_at', { ascending: false });
+    const { data: p } = await supabase.from('blog_articles').select('*').order('created_at', { ascending: false });
     const { data: c } = await supabase.from('blog_categories').select('*');
     const { data: cm } = await supabase.from('blog_comments').select('*, profiles(email)').order('created_at', { ascending: false });
 
@@ -56,7 +56,7 @@ const AdminBlog = () => {
 
   const handleDeletePost = async (id) => {
     if(!confirm("Supprimer cet article ?")) return;
-    await supabase.from('blog_posts').delete().eq('id', id);
+    await supabase.from('blog_articles').delete().eq('id', id);
     toast({ title: "Article supprimé" });
     fetchData();
   };
@@ -105,11 +105,11 @@ const AdminBlog = () => {
       };
 
       if (currentPost) {
-         const { error } = await supabase.from('blog_posts').update(payload).eq('id', currentPost.id);
+         const { error } = await supabase.from('blog_articles').update(payload).eq('id', currentPost.id);
          if (error) throw error;
          toast({ title: "Article mis à jour" });
       } else {
-         const { error } = await supabase.from('blog_posts').insert([payload]);
+         const { error } = await supabase.from('blog_articles').insert([payload]);
          if (error) throw error;
          toast({ title: "Article créé" });
       }
