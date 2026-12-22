@@ -211,8 +211,10 @@ async function callOpenAI(
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          max_tokens: 1024,
+          model: 'gpt-6-luna',
+          // Chat Completions only accepts tools on this model with reasoning off.
+          reasoning_effort: 'none',
+          max_completion_tokens: 1024,
           messages: conversation,
           // Site-data tools need the DB client; callers that pass none
           // (the interview simulator) get a plain completion.
