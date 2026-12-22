@@ -307,7 +307,10 @@ const TestResultsPage = () => {
   const profileEntries = Object.entries(profile).sort(([, a], [, b]) => b - a);
   const topType = profileEntries[0]?.[0];
   const profileCode = localStorage.getItem('test_riasec_profile_code') ||
-    profileEntries.slice(0, 3).map(([l]) => l).join('');
+    (profileEntries.filter(([, v]) => v > 0).slice(0, 3).length
+      ? profileEntries.filter(([, v]) => v > 0).slice(0, 3)
+      : profileEntries.slice(0, 1)
+    ).map(([l]) => l).join('');
   const visibleCount = getVisibleMetierCount();
 
   // Métadonnées de clarté calculées à l'étape du test
@@ -367,7 +370,6 @@ const TestResultsPage = () => {
             {clarityConfig && (
               <span className={`text-xs font-semibold px-3 py-1 rounded-full border mt-1 ${clarityConfig.badge}`}>
                 {clarityConfig.label}
-                {profileMeta.engagement != null && ` · Engagement ${profileMeta.engagement}%`}
               </span>
             )}
           </div>
@@ -418,9 +420,9 @@ const TestResultsPage = () => {
 
             {/* Top 3 Forces */}
             <div className="border-t border-slate-200 pt-5">
-              <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">Tes 3 forces</h3>
+              <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">Tes points forts</h3>
               <div className="grid md:grid-cols-3 gap-3">
-                {profileEntries.slice(0, 3).map(([dim, score], idx) => {
+                {profileEntries.filter(([, v], i) => i === 0 || v > 0).slice(0, 3).map(([dim, score], idx) => {
                   const meta = RIASEC_META[dim];
                   const medals = ['🥇', '🥈', '🥉'];
                   return (

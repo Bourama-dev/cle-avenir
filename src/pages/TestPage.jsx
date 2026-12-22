@@ -36,11 +36,10 @@ function computeProfile(answers) {
 
 /** Returns top-3 RIASEC letters sorted by score, e.g. "ISA" */
 function computeProfileCode(profile) {
-  return Object.entries(profile)
-    .sort(([, a], [, b]) => b - a)
-    .slice(0, 3)
-    .map(([letter]) => letter)
-    .join('');
+  const sorted = Object.entries(profile).sort(([, a], [, b]) => b - a);
+  // Seules les dimensions réellement présentes (> 0) entrent dans le code : pas de lettres à 0 %.
+  const present = sorted.filter(([, v]) => v > 0).slice(0, 3);
+  return (present.length ? present : sorted.slice(0, 1)).map(([letter]) => letter).join('');
 }
 
 /**

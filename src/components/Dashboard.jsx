@@ -97,7 +97,7 @@ const Dashboard = () => {
           <div className="max-w-4xl mx-auto md:pb-10">
             <div className="md:hidden -mx-4 mb-4">
               <div className="flex items-center justify-between px-4 pb-2">
-                <h1 className="text-lg font-bold text-slate-900 dark:text-white truncate">Mon espace</h1>
+                <p className="text-lg font-bold text-slate-900 dark:text-white truncate">Mon espace</p>
                 <NotificationBell />
               </div>
               <DashboardSidebar variant="chips" userProfile={userProfile || {}} />
