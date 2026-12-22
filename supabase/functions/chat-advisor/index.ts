@@ -199,7 +199,8 @@ async function callOpenAI(
   // edge function past its own execution limit and get killed without ever
   // sending a response (which the client sees as a bare connection error,
   // not the graceful "erreur technique" fallback below).
-  for (let round = 0; round < 2; round++) {
+  const maxRounds = 3;
+  for (let round = 0; round < maxRounds; round++) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     let res: Response;
@@ -217,8 +218,9 @@ async function callOpenAI(
           max_completion_tokens: 1024,
           messages: conversation,
           // Site-data tools need the DB client; callers that pass none
-          // (the interview simulator) get a plain completion.
-          ...(sb ? { tools: TOOLS, tool_choice: 'auto' } : {}),
+          // (the interview simulator) get a plain completion. The last round
+          // forbids tools, so the model answers with what it already found.
+          ...(sb ? { tools: TOOLS, tool_choice: round === maxRounds - 1 ? 'none' : 'auto' } : {}),
         }),
         signal: controller.signal,
       });
