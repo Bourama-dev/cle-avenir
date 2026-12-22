@@ -252,12 +252,28 @@ async function callOpenAI(
   return "Désolé, je n'ai pas réussi à terminer cette recherche. Peux-tu reformuler ?";
 }
 
+// riasec_profile is stored either as an array of letters or as a {R: 62, I: 80, ...} score object
+// (calling .join on the object crashed every Cléo reply for those users).
+function riasecCode(v: unknown): string {
+  if (Array.isArray(v)) return v.join('');
+  if (typeof v === 'string') return v;
+  if (v && typeof v === 'object') {
+    return Object.entries(v as Record<string, unknown>)
+      .filter(([, n]) => typeof n === 'number')
+      .sort((a, b) => (b[1] as number) - (a[1] as number))
+      .slice(0, 3)
+      .map(([k]) => k)
+      .join('');
+  }
+  return '';
+}
+
 // ── Build rich Cléo system prompt ─────────────────────────────────────────────
 function buildSystemPrompt(mode: string, context: Record<string, unknown>): string {
   const profile = (context?.profile ?? {}) as Record<string, unknown>;
   const firstName = (profile.first_name as string) ?? 'l\'utilisateur';
   const jobTitle = (profile.main_goal as string) ?? (profile.job_title as string) ?? '';
-  const riasec = (profile.riasec_profile as string[])?.join('') ?? '';
+  const riasec = riasecCode(profile.riasec_profile);
   const skills = ((profile.skills as string[]) ?? []).slice(0, 5).join(', ');
   const educationLevel = (profile.education_level as string) ?? '';
   const recommendations = (context?.recommendations as { code: string; libelle: string; match_score: number }[]) ?? [];
