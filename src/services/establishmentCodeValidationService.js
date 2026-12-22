@@ -23,14 +23,9 @@ export const verifyEstablishmentCode = async (code) => {
   }
 
   try {
-    // 2. Look the code up (same rule as the database trigger that links the profile)
+    // 2. Look the code up through a database function (the code itself is never sent back to the browser)
     const { data: eduInstitutions, error: eduError } = await supabase
-      .from('educational_institutions')
-      .select('id, name, city, uai, code')
-      .or(`uai.eq.${cleanCode},code.eq.${cleanCode}`)
-      .is('deleted_at', null)
-      .is('paused_at', null)
-      .limit(1);
+      .rpc('verify_establishment_code', { p_code: cleanCode });
 
     if (eduError) throw eduError;
 

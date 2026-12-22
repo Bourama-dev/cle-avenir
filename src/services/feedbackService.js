@@ -44,8 +44,8 @@ export const feedbackService = {
   async getFeedbackByMetier(metierCode) {
     try {
       const { data, error } = await supabase
-        .from('test_metier_feedback')
-        .select('*, profiles(first_name, avatar_url)')
+        .from('test_metier_feedback_public')
+        .select('*')
         .eq('metier_code', metierCode)
         .order('created_at', { ascending: false });
 
@@ -60,7 +60,7 @@ export const feedbackService = {
   async getFeedbackStats(metierCode) {
     try {
       const { data, error } = await supabase
-        .from('test_metier_feedback')
+        .from('test_metier_feedback_public')
         .select('helpful, accuracy, chosen')
         .eq('metier_code', metierCode);
 

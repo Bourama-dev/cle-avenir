@@ -13,7 +13,7 @@ export const EducationDirectoryService = {
   async searchInstitutions({ query, type, region, sector, limit = 20 }) {
     let dbQuery = supabase
       .from('educational_institutions')
-      .select('id, code, name, type, city, postal_code, region, sector')
+      .select('id, uai, name, type, city, postal_code, region, sector')
       .limit(limit);
 
     if (query) {
