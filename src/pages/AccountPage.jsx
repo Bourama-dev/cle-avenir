@@ -75,7 +75,7 @@ const AccountPage = () => {
 
   const handleDeleteAccount = () => {
     // Redirect to the dedicated RGPD data deletion request page
-    navigate('/user/rgpd');
+    navigate('/user/rgpd#suppression');
   };
 
   return (
@@ -246,7 +246,7 @@ const AccountPage = () => {
                 className="w-full justify-start bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 border-red-100"
                 onClick={handleDeleteAccount}
               >
-                <Trash2 className="mr-2 h-4 w-4" /> Demander la suppression de mon compte
+                <Trash2 className="mr-2 h-4 w-4" /> Supprimer mon compte
               </Button>
             </CardContent>
           </Card>

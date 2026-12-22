@@ -173,15 +173,41 @@ const QuestionDots = ({ total, current, answers, onJump }) => (
   </div>
 );
 
+/* ─── Reprise d'un test en cours (rechargement, retour arrière, onglet fermé) ─── */
+const PROGRESS_KEY = 'cleavenir_test_progress';
+const PROGRESS_MAX_AGE_MS = 7 * 24 * 3600 * 1000;
+
+function loadTestProgress() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null');
+    if (!raw || Date.now() - (raw.savedAt || 0) > PROGRESS_MAX_AGE_MS) return null;
+    const answers = {};
+    optimizedQuestions.forEach((q) => {
+      const a = raw.answers?.[q.id];
+      if (a && a.category === q.category && Number.isInteger(a.value)) answers[q.id] = a;
+    });
+    if (!Object.keys(answers).length) return null;
+    const idx = Number.isInteger(raw.currentIdx) ? Math.min(Math.max(raw.currentIdx, 0), optimizedQuestions.length - 1) : 0;
+    return { answers, currentIdx: idx, elapsed: Number.isFinite(raw.elapsed) ? raw.elapsed : 0 };
+  } catch {
+    return null;
+  }
+}
+
+const clearTestProgress = () => {
+  try { localStorage.removeItem(PROGRESS_KEY); } catch { /* ignore */ }
+};
+
 /* ─── Main TestPage component ───────────────────────────────────────────── */
 
 const TestPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const [currentIdx, setCurrentIdx] = useState(0);
-  const [answers, setAnswers] = useState({});
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [saved] = useState(loadTestProgress);
+  const [currentIdx, setCurrentIdx] = useState(saved?.currentIdx ?? 0);
+  const [answers, setAnswers] = useState(saved?.answers ?? {});
+  const [elapsedSeconds, setElapsedSeconds] = useState(saved?.elapsed ?? 0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const advanceTimeoutRef = useRef(null);
 
@@ -201,6 +227,17 @@ const TestPage = () => {
     const timer = setInterval(() => setElapsedSeconds(s => s + 1), 1000);
     return () => clearInterval(timer);
   }, [computedProfile]);
+
+  /* ── Sauvegarde automatique de la progression ── */
+  useEffect(() => {
+    if (computedProfile) return;
+    if (!Object.keys(answers).length) return;
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify({ answers, currentIdx, elapsed: elapsedSeconds, savedAt: Date.now() }));
+    } catch { /* stockage indisponible : on continue sans reprise */ }
+    // elapsedSeconds volontairement absent : on n'écrit pas à chaque seconde
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answers, currentIdx, computedProfile]);
 
   const formatTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
@@ -286,6 +323,7 @@ const TestPage = () => {
     localStorage.setItem('temp_test_answers',        JSON.stringify(answers));
     localStorage.setItem('temp_test_scores',         JSON.stringify(profile));
 
+    clearTestProgress();
     setComputedProfile(profile);
     setProfileCode(code);
     setIsSubmitting(false);

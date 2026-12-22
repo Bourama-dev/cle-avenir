@@ -5,6 +5,7 @@ import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { rgpdService } from '@/services/rgpdService';
 import RgpdDataExport from '@/components/RgpdDataExport';
+import DeleteAccountSection from '@/components/DeleteAccountSection';
 import { Shield, Clock, FileText, UserCircle, Activity } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -29,6 +30,13 @@ const RgpdPage = () => {
     };
     fetchData();
   }, [user]);
+
+  // Lien « Supprimer mon compte » depuis /account : /user/rgpd#suppression
+  useEffect(() => {
+    if (!loading && window.location.hash === '#suppression') {
+      document.getElementById('suppression')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [loading]);
 
   if (loading) {
     return <div className="min-h-screen flex justify-center items-center"><div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div></div>;
@@ -112,6 +120,8 @@ const RgpdPage = () => {
             )}
           </Card>
         </div>
+
+        <DeleteAccountSection />
       </div>
     </div>
   );
