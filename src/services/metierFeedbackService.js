@@ -10,50 +10,21 @@ export const metierFeedbackService = {
     if (!jobCode) throw new Error("Code métier requis");
 
     try {
-      // 1. Fetch feedbacks
-      const feedbackResponse = await withRetry(() => 
+      // Vue publique (sans user_id) : le prénom est résolu côté base.
+      const { data, error } = await withRetry(() =>
         supabase
-          .from('feedback')
-          .select('id, rating, comment, created_at, user_id')
+          .from('feedback_public')
+          .select('id, rating, comment, created_at, author_first_name')
           .eq('job_code', jobCode)
           .not('comment', 'is', null)
           .order('created_at', { ascending: false })
           .limit(limit)
       );
+      if (error) throw error;
 
-      const feedbacks = feedbackResponse.data || [];
-      if (feedbacks.length === 0) return [];
-
-      // 2. Extract unique user_ids
-      const userIds = [...new Set(feedbacks.map(f => f.user_id).filter(Boolean))];
-
-      if (userIds.length === 0) {
-        return feedbacks.map(f => ({
-          ...f,
-          profiles: { first_name: 'Anonyme' }
-        }));
-      }
-
-      // 3. Fetch corresponding profiles
-      const profilesResponse = await withRetry(() => 
-        supabase
-          .from('profiles')
-          .select('id, first_name')
-          .in('id', userIds)
-      );
-
-      const profiles = profilesResponse.data || [];
-      const profileMap = profiles.reduce((acc, profile) => {
-        acc[profile.id] = profile;
-        return acc;
-      }, {});
-
-      // 4. Combine data
-      return feedbacks.map(f => ({
+      return (data || []).map(({ author_first_name, ...f }) => ({
         ...f,
-        profiles: profileMap[f.user_id] 
-          ? { first_name: profileMap[f.user_id].first_name } 
-          : { first_name: 'Anonyme' }
+        profiles: { first_name: author_first_name || 'Anonyme' }
       }));
 
     } catch (error) {
@@ -71,7 +42,7 @@ export const metierFeedbackService = {
     try {
       const response = await withRetry(() => 
         supabase
-          .from('feedback')
+          .from('feedback_public')
           .select('rating')
           .eq('job_code', jobCode)
       );
