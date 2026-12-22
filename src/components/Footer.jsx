@@ -52,27 +52,27 @@ const Footer = ({ onNavigate }) => {
           <h3 className="text-white font-bold text-lg mb-6">Produit</h3>
           <ul className="space-y-4 text-sm">
             <li>
-              <Link to="/metiers" className="hover:text-indigo-400 transition-colors">
+              <Link to="/metiers" className="inline-block py-1.5 hover:text-indigo-400 transition-colors">
                 Explorer la liste des métiers
               </Link>
             </li>
             <li>
-              <Link to="/test-orientation" className="hover:text-indigo-400 transition-colors">
+              <Link to="/test-orientation" className="inline-block py-1.5 hover:text-indigo-400 transition-colors">
                 Test d'orientation
               </Link>
             </li>
             <li>
-              <Link to="/offres-emploi" className="hover:text-indigo-400 transition-colors">
+              <Link to="/offres-emploi" className="inline-block py-1.5 hover:text-indigo-400 transition-colors">
                 Offres d'emploi
               </Link>
             </li>
             <li>
-              <Link to="/formations" className="hover:text-indigo-400 transition-colors">
+              <Link to="/formations" className="inline-block py-1.5 hover:text-indigo-400 transition-colors">
                 Trouver une formation
               </Link>
             </li>
              <li>
-              <Link to="/tarifs" className="hover:text-indigo-400 transition-colors">
+              <Link to="/tarifs" className="inline-block py-1.5 hover:text-indigo-400 transition-colors">
                 100% gratuit
               </Link>
             </li>
@@ -84,27 +84,27 @@ const Footer = ({ onNavigate }) => {
           <h3 className="text-white font-bold text-lg mb-6">Légal & Conformité</h3>
           <ul className="space-y-4 text-sm">
             <li>
-              <Link to="/privacy" className="hover:text-indigo-400 transition-colors flex items-center gap-2">
+              <Link to="/privacy" className="py-1.5 hover:text-indigo-400 transition-colors flex items-center gap-2">
                 <ShieldCheck size={14} /> Politique de Confidentialité
               </Link>
             </li>
             <li>
-              <Link to="/terms" className="hover:text-indigo-400 transition-colors">
+              <Link to="/terms" className="inline-block py-1.5 hover:text-indigo-400 transition-colors">
                 Conditions d'Utilisation
               </Link>
             </li>
             <li>
-              <Link to="/legal" className="hover:text-indigo-400 transition-colors">
+              <Link to="/legal" className="inline-block py-1.5 hover:text-indigo-400 transition-colors">
                 Mentions Légales
               </Link>
             </li>
              <li>
-              <Link to="/a-propos" className="hover:text-indigo-400 transition-colors">
+              <Link to="/a-propos" className="inline-block py-1.5 hover:text-indigo-400 transition-colors">
                 À propos
               </Link>
             </li>
             <li>
-              <Link to="/gestion-cookies" className="hover:text-indigo-400 transition-colors">
+              <Link to="/gestion-cookies" className="inline-block py-1.5 hover:text-indigo-400 transition-colors">
                 Gestion des Cookies
               </Link>
             </li>
@@ -142,11 +142,11 @@ const Footer = ({ onNavigate }) => {
              <Globe size={14} /> Français (FR)
           </span>
           <div className="flex items-center gap-4">
-            <Link to="/privacy" className="hover:text-white transition-colors">Confidentialité</Link>
+            <Link to="/privacy" className="inline-block py-2 hover:text-white transition-colors">Confidentialité</Link>
             <span className="text-slate-700">|</span>
-            <Link to="/terms" className="hover:text-white transition-colors">CGU</Link>
+            <Link to="/terms" className="inline-block py-2 hover:text-white transition-colors">CGU</Link>
             <span className="text-slate-700">|</span>
-            <Link to="/legal" className="hover:text-white transition-colors">Légal</Link>
+            <Link to="/legal" className="inline-block py-2 hover:text-white transition-colors">Légal</Link>
           </div>
           <span>Version 2.5.0</span>
         </div>

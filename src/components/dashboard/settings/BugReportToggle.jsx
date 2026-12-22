@@ -35,6 +35,7 @@ const BugReportToggle = () => {
       </div>
       <Switch 
         id="bug-toggle" 
+        aria-label="Afficher le bouton de signalement de bug"
         checked={showBugReportButton}
         onCheckedChange={handleToggle}
         className="data-[state=checked]:bg-purple-600"

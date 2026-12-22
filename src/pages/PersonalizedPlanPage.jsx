@@ -393,7 +393,7 @@ const PersonalizedPlanPage = () => {
           <div className="w-20 h-20 bg-violet-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
             <Target className="w-10 h-10 text-violet-500" />
           </div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-3">Votre plan personnalisé</h2>
+          <h1 className="text-2xl font-bold text-slate-900 mb-3">Votre plan personnalisé</h1>
           <p className="text-slate-500 mb-8 leading-relaxed">
             Passez le test d'orientation pour que nous puissions créer votre plan de carrière sur mesure.
           </p>

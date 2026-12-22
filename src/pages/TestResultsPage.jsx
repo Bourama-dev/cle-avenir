@@ -348,7 +348,7 @@ const TestResultsPage = () => {
           transition={{ duration: 0.6 }}
           className="max-w-4xl mx-auto text-center relative z-10"
         >
-          <h1 className="text-4xl md:text-5xl font-extrabold mb-3 tracking-tight">
+          <h1 className="text-4xl md:text-5xl font-extrabold mb-3 tracking-tight !text-white">
             Tes Résultats d'Orientation
           </h1>
           <p className="text-slate-300 max-w-xl mx-auto text-base mb-8">

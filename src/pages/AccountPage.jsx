@@ -198,6 +198,7 @@ const AccountPage = () => {
                       <p className="text-sm text-slate-500">Recevoir des mises à jour sur vos candidatures.</p>
                     </div>
                     <Switch
+                      aria-label="Notifications par email"
                       checked={prefs.email_notifications}
                       onCheckedChange={(val) => handlePrefChange('email_notifications', val)}
                     />
@@ -208,6 +209,7 @@ const AccountPage = () => {
                       <p className="text-sm text-slate-500">Recevoir nos conseils carrière hebdo.</p>
                     </div>
                     <Switch
+                      aria-label="Newsletter"
                       checked={prefs.newsletter}
                       onCheckedChange={(val) => handlePrefChange('newsletter', val)}
                     />
