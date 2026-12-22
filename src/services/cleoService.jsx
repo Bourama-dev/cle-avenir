@@ -295,7 +295,7 @@ export const cleoService = {
   async getBlogArticles() {
     try {
       const { data, error } = await supabase
-        .from('blog_posts')
+        .from('blog_articles')
         .select('id, title, slug, excerpt')
         .eq('published', true)
         .order('created_at', { ascending: false })
