@@ -1,4 +1,5 @@
 import { corsHeaders } from "./cors.ts";
+import { guarded, safeToken } from "../_shared/guard.ts";
 
 // API Stats Perspectives Retour Emploi — France Travail
 // Endpoint confirmed: https://api.francetravail.io/partenaire/stats-perspectives-retour-emploi/v1/indicateur/stat-acces-emploi
@@ -77,7 +78,7 @@ function normalise(raw: Record<string, unknown>) {
   };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(guarded("get-sortants-formation", async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const respond = (body: unknown, status = 200) =>
@@ -104,8 +105,12 @@ Deno.serve(async (req) => {
     if (!romeCode) return respond({ stats: null, warning: "romeCode_required" });
 
     // Territory: N = national (default), R = region, D = departement
-    const typeTerritory = String(body.typeTerritory ?? "N");
-    const codeTerritory = String(body.codeTerritory ?? "00");
+    const typeTerritory = safeToken(body.typeTerritory ?? "N", 10);
+    const codeTerritory = safeToken(body.codeTerritory ?? "00", 10);
+    // Ces valeurs partent dans l'URL de l'API : on n'accepte que lettres/chiffres.
+    if (!safeToken(romeCode, 10) || !typeTerritory || !codeTerritory) {
+      return respond({ stats: null, warning: "invalid_params" });
+    }
 
     let token: string;
     try {
@@ -156,4 +161,4 @@ Deno.serve(async (req) => {
     console.error("[get-sortants-formation] error:", err);
     return respond({ stats: null, warning: "server_error" });
   }
-});
+}));

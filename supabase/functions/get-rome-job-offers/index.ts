@@ -1,3 +1,4 @@
+import { guarded } from "../_shared/guard.ts";
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -47,7 +48,7 @@ async function getToken(clientId: string, secret: string): Promise<string | null
   return null;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(guarded("get-rome-job-offers", async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: CORS_HEADERS });
   }
@@ -115,4 +116,4 @@ Deno.serve(async (req) => {
     console.error('[get-rome-job-offers] Unexpected error:', err);
     return emptyResult();
   }
-});
+}));

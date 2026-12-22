@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.4';
+import { guarded, safeToken } from "../_shared/guard.ts";
 
 const FRANCE_TRAVAIL_TOKEN_URL = 'https://entreprise.francetravail.fr/connexion/oauth2/access_token?realm=/partenaire';
 const ROME_API_BASE = 'https://api.francetravail.io/partenaire/rome-metiers/v1/metiers/metier';
@@ -28,16 +29,18 @@ async function getAccessToken(clientId: string, secret: string): Promise<string>
   return tokenData.access_token;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(guarded("get-rome-metier-detail", async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { code } = await req.json();
+    const body = await req.json();
+    // Le code est inséré dans l'URL de l'API ROME : lettres/chiffres uniquement.
+    const code = safeToken(body?.code, 10);
 
     if (!code) {
-      return new Response(JSON.stringify({ error: 'Missing ROME code' }), {
+      return new Response(JSON.stringify({ error: 'Missing or invalid ROME code' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -105,9 +108,9 @@ Deno.serve(async (req) => {
 
   } catch (err) {
     console.error('Error in get-rome-metier-detail:', err);
-    return new Response(JSON.stringify({ error: err.message }), {
+    return new Response(JSON.stringify({ error: 'internal_error' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

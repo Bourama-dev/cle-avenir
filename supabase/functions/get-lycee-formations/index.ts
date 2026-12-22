@@ -1,4 +1,5 @@
 import { corsHeaders } from "./cors.ts";
+import { guarded } from "../_shared/guard.ts";
 
 // ONISEP — Idéo-Actions de formation initiale-Univers lycée
 const ONISEP_FORMATIONS_API =
@@ -84,7 +85,7 @@ async function fetchFormations(uai: string): Promise<{ formations: Formation[]; 
 
 // ── Main Handler ──────────────────────────────────────────────────────────────
 
-Deno.serve(async (req) => {
+Deno.serve(guarded("get-lycee-formations", async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const respond = (body: unknown, status = 200) =>
@@ -108,4 +109,4 @@ Deno.serve(async (req) => {
     console.error("[get-lycee-formations] error:", err);
     return respond({ formations: [], total: 0, error: "server_error" });
   }
-});
+}));

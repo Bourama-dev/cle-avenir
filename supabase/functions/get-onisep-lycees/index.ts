@@ -1,4 +1,5 @@
 import { corsHeaders } from "./cors.ts";
+import { guarded } from "../_shared/guard.ts";
 
 // ONISEP — Idéo-Structures d'enseignement secondaire (open data, no auth required)
 const ONISEP_API = "https://api.opendata.onisep.fr/api/1.0/dataset/5fa5816ac6a6e/search";
@@ -137,7 +138,7 @@ async function queryONISEP(params: {
 
 // ── Main Handler ──────────────────────────────────────────────────────────────
 
-Deno.serve(async (req) => {
+Deno.serve(guarded("get-onisep-lycees", async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const respond = (body: unknown, status = 200) =>
@@ -170,4 +171,4 @@ Deno.serve(async (req) => {
     console.error("[get-onisep-lycees] error:", err);
     return respond({ lycees: [], total: 0, warning: "server_error" });
   }
-});
+}));

@@ -1,4 +1,5 @@
 import { corsHeaders } from "./cors.ts";
+import { guarded } from "../_shared/guard.ts";
 
 type TokenCache = { token: string; expiresAt: number };
 let TOKEN_CACHE: TokenCache | null = null;
@@ -72,7 +73,7 @@ async function resolveInseeCode(postalCode: string): Promise<string | null> {
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve(guarded("get-jobs", async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -268,4 +269,4 @@ Deno.serve(async (req) => {
     console.error("[get-jobs] unhandled error:", err);
     return empty(`server_error`);
   }
-});
+}, { limit: 60 }));

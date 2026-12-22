@@ -1,4 +1,5 @@
 import { corsHeaders } from "./cors.ts";
+import { guarded } from "../_shared/guard.ts";
 
 // ONISEP Ideo-Métiers open dataset — no authentication required.
 // Dataset ID: 5fa591127f501  (Idéo-Métiers Onisep, >1 000 occupations)
@@ -32,7 +33,7 @@ function normalise(raw: Record<string, unknown>) {
   return { title, url, domain, subdomain, romes };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(guarded("get-onisep-metier", async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const respond = (body: unknown, status = 200) =>
@@ -106,4 +107,4 @@ Deno.serve(async (req) => {
     console.error("[get-onisep-metier] error:", err);
     return respond({ metier: null, warning: "server_error" });
   }
-});
+}));

@@ -1,4 +1,5 @@
 import { corsHeaders } from "./cors.ts";
+import { guarded, safeToken } from "../_shared/guard.ts";
 
 // API Marché du travail — France Travail
 // OAuth2 scope: api_marche-travailv1
@@ -69,7 +70,7 @@ function normalise(data: Record<string, unknown>) {
   };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(guarded("get-marche-travail", async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const respond = (body: unknown, status = 200) =>
@@ -96,8 +97,12 @@ Deno.serve(async (req) => {
     if (!romeCode) return respond({ indicateurs: null, warning: "romeCode_required" });
 
     // Territory defaults to national (NAT / FR)
-    const typeTerritory = String(body.typeTerritory ?? "NAT");
-    const codeTerritory = String(body.codeTerritory ?? "FR");
+    const typeTerritory = safeToken(body.typeTerritory ?? "NAT", 10);
+    const codeTerritory = safeToken(body.codeTerritory ?? "FR", 10);
+    // Ces valeurs sont insérées dans le chemin de l'URL de l'API : on n'accepte que lettres/chiffres.
+    if (!safeToken(romeCode, 10) || !typeTerritory || !codeTerritory) {
+      return respond({ indicateurs: null, warning: "invalid_params" });
+    }
 
     let token: string;
     try {
@@ -158,4 +163,4 @@ Deno.serve(async (req) => {
     console.error("[get-marche-travail] error:", err);
     return respond({ indicateurs: null, warning: "server_error" });
   }
-});
+}));

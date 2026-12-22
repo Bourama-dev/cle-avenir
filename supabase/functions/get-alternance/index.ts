@@ -1,4 +1,5 @@
 import { corsHeaders } from "./cors.ts";
+import { guarded } from "../_shared/guard.ts";
 
 const LBA_API = "https://api.apprentissage.beta.gouv.fr/api/job/v1/search";
 const PAGE_SIZE_DEFAULT = 20;
@@ -156,7 +157,7 @@ function normaliseRecruiter(rec: Record<string, unknown>, idx: number) {
   };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(guarded("get-alternance", async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -278,4 +279,4 @@ Deno.serve(async (req) => {
     console.error("[get-alternance] unhandled error:", err);
     return respond({ jobs: [], recruiters: [], total: 0, warning: "server_error" });
   }
-});
+}, { limit: 60 }));

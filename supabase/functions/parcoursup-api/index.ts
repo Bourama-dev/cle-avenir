@@ -1,5 +1,6 @@
 // v1.4 — real Parcoursup admission stats + working city filter (ville_etab)
 import { corsHeaders } from "./cors.ts";
+import { guarded } from "../_shared/guard.ts";
 
 const PARCOURSUP_API =
   "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/records";
@@ -181,7 +182,7 @@ async function fetchParcoursup(params: { q: string; ville: string; limit: number
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
-Deno.serve(async (req) => {
+Deno.serve(guarded("parcoursup-api", async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const json = (body: unknown, status = 200) =>
@@ -249,4 +250,4 @@ Deno.serve(async (req) => {
     console.error("[parcoursup-api] unhandled", err);
     return json({ success: false, error: "server_error", results: [], total: 0 }, 500);
   }
-});
+}, { limit: 60 }));

@@ -1,4 +1,5 @@
 import { corsHeaders } from "./cors.ts";
+import { guarded } from "../_shared/guard.ts";
 
 // La Bonne Boîte API v2 — identifies companies likely to hire by location + ROME code
 // Scopes required: search office api_labonneboitev2  (v1 scope api_labonneboitev1 is no longer accepted)
@@ -110,7 +111,7 @@ function normalize(raw: Record<string, unknown>, contractFilter: string, center:
   };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(guarded("get-companies", async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const json = (body: unknown, status = 200) =>
@@ -215,4 +216,4 @@ Deno.serve(async (req) => {
     console.error("[get-companies] unhandled:", err);
     return json({ success: false, warning: "server_error", companies: [], total: 0 }, 500);
   }
-});
+}, { limit: 60 }));
