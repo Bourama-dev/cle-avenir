@@ -293,6 +293,18 @@ const applyCriteriaMultiplier = (metier, userCriteria) => {
  * @param {Object} metier      - Metier data from DB
  * @param {Object} [userCriteria] - Optional user profile criteria (education, salary, status)
  */
+// Les statuts stockés en base sont hétérogènes (« Élève », « student », « Salarié », « employed »…) :
+// on les ramène aux valeurs attendues par les conseils personnalisés.
+export const normalizeUserStatus = (raw) => {
+  if (!raw) return null;
+  const v = String(raw).toLowerCase();
+  if (/(lyc|élève|eleve|student|collég|colleg|étudiant|etudiant)/.test(v)) return 'lyceen';
+  if (/(reconver|career.?change)/.test(v)) return 'reconversion';
+  if (/(recherche|chôm|chom|unemploy|seeking|demandeur)/.test(v)) return 'en_recherche';
+  if (/(emploi|salari|employ|actif|travaill)/.test(v)) return 'en_emploi';
+  return null;
+};
+
 export const calculateAdvancedMatching = (userProfile, metier, userCriteria = null) => {
   if (!metier || !userProfile) return null;
 
@@ -370,7 +382,7 @@ export const calculateAdvancedMatching = (userProfile, metier, userCriteria = nu
 
     // Build user context for personalized advice and next steps
     const userContext = {
-      status:    userCriteria?.current_status || null,
+      status:    normalizeUserStatus(userCriteria?.current_status),
       education: userCriteria?.education_level || null,
       region:    userCriteria?.full_profile?.region || null,
       riasecTop: Object.entries(userProfile).sort(([, a], [, b]) => b - a)[0]?.[0] || null,

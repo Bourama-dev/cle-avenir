@@ -379,6 +379,7 @@ const TestPage = () => {
   return (
     <>
       <PageHelmet {...testPageSEO()} />
+      <h1 className="sr-only">Test d’orientation</h1>
       <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 flex flex-col items-center py-10 px-4">
         <div className="w-full max-w-3xl space-y-5">
 

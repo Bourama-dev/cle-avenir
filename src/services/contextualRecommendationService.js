@@ -177,20 +177,25 @@ export const contextualRecommendationService = {
     let score = 1.0;
     const issues = [];
 
-    // 1. Check education compatibility
-    if (criteria.education_level) {
+    // Les valeurs métier sont dans `details` (résultat du matching) ou à la racine (objet brut)
+    const metierEducation = metier.details?.niveau_etudes || metier.niveau_etudes;
+    const metierSalaryStr = metier.details?.salaryRange || metier.salaire;
+    const hasEducation = metierEducation && metierEducation !== 'Non renseigné';
+
+    // 1. Check education compatibility (le champ étant approximatif en base : pénalité légère)
+    if (criteria.education_level && hasEducation) {
       const userEdLevel = this._normalizeEducationLevel(criteria.education_level);
-      const metierEdLevel = this._normalizeEducationLevel(metier.niveau_etudes);
+      const metierEdLevel = this._normalizeEducationLevel(metierEducation);
 
       if (userEdLevel < metierEdLevel) {
-        score *= 0.5;
-        issues.push(`Education: ${metier.niveau_etudes} requis`);
+        score *= 0.9;
+        issues.push(`Éducation : ${metierEducation} indiqué`);
       }
     }
 
     // 2. Check salary compatibility
     if (criteria.salary_min && criteria.salary_max) {
-      const metierSalary = this._extractSalaryRange(metier.salaire);
+      const metierSalary = this._extractSalaryRange(metierSalaryStr);
 
       if (metierSalary) {
         const [metierMin, metierMax] = metierSalary;

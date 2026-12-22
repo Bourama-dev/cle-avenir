@@ -168,9 +168,10 @@ export default function LyceesPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans flex flex-col">
       <PageHelmet
-        title="Explorer les lycées | Clé Avenir"
+        title="Explorer les lycées"
         description="Trouve ton futur lycée — général, technologique ou professionnel. Informations, formations et conseils pour collégiens."
       />
+      <h1 className="sr-only">Lycées et établissements</h1>
 
       {/* ── Sticky search header ──────────────────────────────────────── */}
       <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-30 shadow-sm transition-all duration-200">

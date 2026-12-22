@@ -186,6 +186,7 @@ const AdaptiveTestInterface = ({ onComplete }) => {
                   </div>
                   <input
                     type="range"
+                    aria-label="Ton niveau d'intérêt pour cette activité, de 0 à 100"
                     min="0"
                     max="100"
                     step="33"

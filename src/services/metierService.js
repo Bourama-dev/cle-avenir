@@ -6,6 +6,34 @@ import { romeApiService } from './romeApiService';
 
 const TABLE_NAME = 'rome_metiers';
 
+// Lexique RIASEC (français) utilisé pour affiner le profil de chaque métier à partir de son texte.
+// Le catalogue ne fournit qu'un RIASEC majeur/mineur : sans cela des centaines de métiers ont
+// exactement le même vecteur et donc le même score.
+const RIASEC_LEXICON = {
+  R: ['machine', 'outil', 'chantier', 'réparer', 'maintenance', 'installation', 'conduite', 'véhicule', 'atelier', 'fabrication', 'construction', 'mécanique', 'terrain', 'agricole', 'élevage', 'manuel', 'équipement', 'électrique', 'bâtiment', 'production'],
+  I: ['analyse', 'recherche', 'étude', 'scientifique', 'laboratoire', 'diagnostic', 'données', 'expérience', 'ingénieur', 'développement', 'modélis', 'informatique', 'technique', 'conception', 'calcul', 'expertise', 'biolog', 'chimi', 'physique', 'logiciel'],
+  A: ['création', 'créatif', 'artistique', 'design', 'dessin', 'image', 'musique', 'spectacle', 'mode', 'graphi', 'photograph', 'décor', 'écriture', 'rédaction', 'esthétique', 'art ', 'culture', 'scénograph', 'illustrat', 'cinéma'],
+  S: ['accompagn', 'soin', 'patient', 'enfant', 'éducati', 'enseign', 'formation', 'aide', 'social', 'écoute', 'santé', 'public', 'famille', 'animation', 'conseil', 'handicap', 'personnes', 'insertion', 'relation', 'pédagog'],
+  E: ['vente', 'commercial', 'négoci', 'manage', 'direction', 'gestion', 'client', 'développement commercial', 'stratég', 'responsable', 'entreprise', 'marketing', 'encadre', 'dirige', 'budget', 'objectifs', 'pilot', 'projet', 'coordination', 'organisation'],
+  C: ['administratif', 'comptab', 'secrétariat', 'saisie', 'classement', 'contrôle', 'facturation', 'paie', 'archiv', 'rigueur', 'procédure', 'documents', 'courrier', 'bureautique', 'assurance', 'banque', 'réglementation', 'conformité', 'tableaux', 'archivage'],
+};
+
+const textRiasecVector = (text) => {
+  const t = (text || '').toLowerCase();
+  const counts = {};
+  let total = 0;
+  for (const [dim, words] of Object.entries(RIASEC_LEXICON)) {
+    let c = 0;
+    for (const w of words) if (t.includes(w)) c += 1;
+    counts[dim] = c;
+    total += c;
+  }
+  if (total < 2) return null; // pas assez de signal : on ne touche pas au vecteur
+  const out = {};
+  for (const dim of Object.keys(counts)) out[dim] = (counts[dim] / total) * 100;
+  return out;
+};
+
 export const metierService = {
   /**
    * Generate fallback RIASEC weights if neither adjusted_weights nor riasec_vector is available.
@@ -84,6 +112,16 @@ export const metierService = {
         }
       }
 
+      // Affinage par le texte (libellé + description) : 80 % codage ROME, 20 % lexique
+      const textVec = textRiasecVector(`${rawMetier.libelle || ''} ${rawMetier.libelle || ''} ${rawMetier.description || rawMetier.definition || ''}`);
+      if (textVec) {
+        const blended = {};
+        for (const d of Object.keys(normalizedRiasec)) {
+          blended[d] = (Number(normalizedRiasec[d]) || 0) * 0.8 + (textVec[d] || 0) * 0.2;
+        }
+        normalizedRiasec = blended;
+      }
+
       const majeur = rawMetier.riasecmajeur || rawMetier.riasecMajeur;
       const mineur = rawMetier.riasecmineur || rawMetier.riasecMineur;
       const hybridProfile = [];
@@ -95,6 +133,7 @@ export const metierService = {
       const debouchesLower = (rawMetier.debouches || '').toLowerCase();
       let demandLevel = 'moyenne';
       let growthTrend = 'stable';
+      let marketDataKnown = false; // vrai seulement si « débouchés » donne un signal réel
 
       // Improved demand level detection
       if (
@@ -104,6 +143,7 @@ export const metierService = {
         debouchesLower.includes('explor') ||
         debouchesLower.includes('excellentes perspectives')
       ) {
+        marketDataKnown = true;
         demandLevel = 'très_élevée';
         growthTrend = 'croissant';
       } else if (
@@ -112,6 +152,7 @@ export const metierService = {
         debouchesLower.includes('élevée') ||
         debouchesLower.includes('bonne demande')
       ) {
+        marketDataKnown = true;
         demandLevel = 'élevée';
         growthTrend = 'croissant';
       } else if (
@@ -121,6 +162,7 @@ export const metierService = {
         debouchesLower.includes('decline') ||
         debouchesLower.includes('restreint')
       ) {
+        marketDataKnown = true;
         demandLevel = 'faible';
         growthTrend = 'décroissant';
       } else if (debouchesLower.includes('modéré')) {
@@ -138,6 +180,7 @@ export const metierService = {
         salaryRange: rawMetier.salaire || "Non renseigné",
         demandLevel,
         growthTrend,
+        marketDataKnown,
         sector: "Général",
         educationLevel: rawMetier.niveau_etudes || "Non renseigné",
         emoji: '💼',

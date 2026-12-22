@@ -96,6 +96,7 @@ const JobExplorer = ({ onNavigate }) => {
 
   return (
     <div className="min-h-screen bg-slate-50/50 dark:bg-slate-950 pb-24 md:pb-20">
+      <h1 className="sr-only">Offres d’emploi</h1>
 
       {/* Sticky header: search + tabs */}
       <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 sticky top-14 md:top-16 lg:top-20 z-30">

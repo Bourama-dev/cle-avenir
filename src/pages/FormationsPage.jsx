@@ -325,6 +325,7 @@ const FormationsPage = ({ setAllFormations }) => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans flex flex-col">
       <PageHelmet {...formationsSEO} />
+      <h1 className="sr-only">Trouver une formation</h1>
 
       {/* Sticky search + chips */}
       <div className="sticky top-14 md:top-16 lg:top-20 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-700">

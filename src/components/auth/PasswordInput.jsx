@@ -49,6 +49,7 @@ const PasswordInput = (props) => {
             onClick={() => setShowPassword(!showPassword)}
             className="hover:text-purple-600 transition-colors focus:outline-none"
             tabIndex="-1"
+            aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
           >
             {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
