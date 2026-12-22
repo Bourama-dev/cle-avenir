@@ -97,9 +97,10 @@ function buildVercelJson() {
           value: 'geolocation=(), microphone=(), camera=()'
         },
         {
-          // Mode « report-only » : n'empêche rien, permet de repérer dans la console du navigateur
-          // les sources manquantes avant de passer la politique en mode bloquant.
-          key: 'Content-Security-Policy-Report-Only',
+          // Politique APPLIQUÉE (bloquante). Validée en navigateur sur ~30 pages publiques et connectées :
+          // 0 violation. Pour une source légitime manquante, l'ajouter ci-dessous. Retour arrière d'urgence :
+          // renommer la clé en 'Content-Security-Policy-Report-Only'.
+          key: 'Content-Security-Policy',
           value: [
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.metricool.com https://va.vercel-scripts.com",
@@ -107,7 +108,7 @@ function buildVercelJson() {
             "font-src 'self' data: https://fonts.gstatic.com",
             "img-src 'self' data: blob: https:",
             "media-src 'self' blob: https:",
-            "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.vercel-insights.com https://vitals.vercel-insights.com https://*.sentry.io https://www.google-analytics.com https://*.metricool.com https://*.onisep.fr https://nominatim.openstreetmap.org",
+            "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.vercel-insights.com https://vitals.vercel-insights.com https://*.sentry.io https://www.google-analytics.com https://*.google-analytics.com https://*.metricool.com https://*.onisep.fr https://nominatim.openstreetmap.org",
             "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://www.googletagmanager.com",
             "object-src 'none'",
             "base-uri 'self'",
