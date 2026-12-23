@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -91,6 +92,8 @@ const UnifiedSignupStep7 = ({ formData, handleFieldChange, onPrev, onSubmit, isL
         <div className="flex items-start space-x-3 bg-blue-50 p-4 rounded-xl border border-blue-100">
             <Checkbox 
                 id="terms" 
+                aria-invalid={!!errors.termsAccepted}
+                aria-describedby={errors.termsAccepted ? 'terms-error' : undefined}
                 checked={formData.termsAccepted || false}
                 onCheckedChange={(checked) => handleFieldChange('termsAccepted', checked)}
                 className={`mt-0.5 ${errors.termsAccepted ? "border-red-500" : "border-blue-400 data-[state=checked]:bg-blue-600"}`}
@@ -102,7 +105,12 @@ const UnifiedSignupStep7 = ({ formData, handleFieldChange, onPrev, onSubmit, isL
                 <p className="text-xs text-blue-700/70 leading-relaxed">
                     En créant un compte CléAvenir, vous acceptez notre politique de confidentialité et le traitement de vos données pour vous fournir nos services.
                 </p>
-                {errors.termsAccepted && <p className="text-xs text-red-500 font-bold mt-1 bg-red-50 p-1 rounded inline-block">{errors.termsAccepted}</p>}
+                <p className="text-xs font-semibold leading-relaxed">
+                    <Link to="/terms" target="_blank" className="text-blue-700 underline">Lire les conditions</Link>
+                    {' · '}
+                    <Link to="/privacy" target="_blank" className="text-blue-700 underline">Politique de confidentialité</Link>
+                </p>
+                {errors.termsAccepted && <p id="terms-error" role="alert" className="text-xs text-red-600 font-bold mt-1 bg-red-50 p-1 rounded inline-block">{errors.termsAccepted}</p>}
             </div>
         </div>
 

@@ -133,6 +133,9 @@ const SignupPage = () => {
         newErrors.interests = "Sélectionnez au moins un domaine";
       }
     }
+    if (step === TOTAL_STEPS && formData.termsAccepted !== true) {
+      newErrors.termsAccepted = "Cochez cette case pour créer votre compte.";
+    }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -184,6 +187,10 @@ const SignupPage = () => {
   };
 
   const handleSubmit = async () => {
+    if (!validateStep(TOTAL_STEPS)) {
+      document.getElementById('terms')?.focus();
+      return;
+    }
     setIsSubmitting(true);
     const profileData = { ...formData, age: calculateAge(formData.dateOfBirth) };
 

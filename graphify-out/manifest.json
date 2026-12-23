@@ -1152,8 +1152,8 @@
     "semantic_hash": ""
   },
   "src/components/auth/TestGateModal.jsx": {
-    "mtime": 1797807338.4758039,
-    "seen": 1797807459.8763947,
+    "mtime": 1798028875.345041,
+    "seen": 1798028921.3977902,
     "ast_hash": "eb1c7d670e13089be1c57d320ca9182e",
     "semantic_hash": ""
   },
@@ -1560,8 +1560,8 @@
     "semantic_hash": ""
   },
   "src/components/dashboard/DashboardOverview.jsx": {
-    "mtime": 1798024863.0819407,
-    "seen": 1798025136.5011282,
+    "mtime": 1798028367.11808,
+    "seen": 1798028921.3979216,
     "ast_hash": "a4f3f92312c112631bbdbae90818e34b",
     "semantic_hash": ""
   },
@@ -2442,14 +2442,14 @@
     "semantic_hash": ""
   },
   "src/components/signup/UnifiedSignupStep4.jsx": {
-    "mtime": 1798024863.0881448,
-    "seen": 1798025136.5016446,
+    "mtime": 1798028367.1185963,
+    "seen": 1798028921.3983202,
     "ast_hash": "54e0a3f9a8e10b593b030369c818d53e",
     "semantic_hash": ""
   },
   "src/components/signup/UnifiedSignupStep5.jsx": {
-    "mtime": 1798024863.0891287,
-    "seen": 1798025136.5016468,
+    "mtime": 1798028367.1191425,
+    "seen": 1798028921.398323,
     "ast_hash": "e3fa251ac0e31e8a67d6c8c4aeb74963",
     "semantic_hash": ""
   },
@@ -2460,9 +2460,9 @@
     "semantic_hash": ""
   },
   "src/components/signup/UnifiedSignupStep7.jsx": {
-    "mtime": 1797807338.4841537,
-    "seen": 1797807459.8765998,
-    "ast_hash": "552ba26cdbc116d93d5d28ff0ad661af",
+    "mtime": 1798028577.3348658,
+    "seen": 1798028921.3983276,
+    "ast_hash": "753ab3147b387c56eaca77fd3e1a2c25",
     "semantic_hash": ""
   },
   "src/components/test-results/CareerCard.jsx": {
@@ -3402,8 +3402,8 @@
     "semantic_hash": ""
   },
   "src/hooks/useTestResults.js": {
-    "mtime": 1798024863.0855603,
-    "seen": 1798025136.5019662,
+    "mtime": 1798028367.1201603,
+    "seen": 1798028921.3986313,
     "ast_hash": "275db8792dbca445cb158a69bc9ddd0b",
     "semantic_hash": ""
   },
@@ -3414,8 +3414,8 @@
     "semantic_hash": ""
   },
   "src/hooks/useUserProfile.js": {
-    "mtime": 1798024863.0849917,
-    "seen": 1798025136.5019696,
+    "mtime": 1798028367.1205466,
+    "seen": 1798028921.3986356,
     "ast_hash": "6cd2d3a0e17b2ed554deaf2d10fcbf1a",
     "semantic_hash": ""
   },
@@ -3822,8 +3822,8 @@
     "semantic_hash": ""
   },
   "src/pages/PersonalizedPlanPage.jsx": {
-    "mtime": 1798024870.0459824,
-    "seen": 1798025136.5021336,
+    "mtime": 1798028367.1213315,
+    "seen": 1798028921.3988166,
     "ast_hash": "85a99e3ff9261e1bf0062bf6664eb55d",
     "semantic_hash": ""
   },
@@ -3846,14 +3846,14 @@
     "semantic_hash": ""
   },
   "src/pages/ProfilePage.jsx": {
-    "mtime": 1798024863.0792725,
-    "seen": 1798025136.5021427,
+    "mtime": 1798028367.1218874,
+    "seen": 1798028921.3988252,
     "ast_hash": "86515061f8323ce3a4de677b14760f51",
     "semantic_hash": ""
   },
   "src/pages/ProfileResultsPage.jsx": {
-    "mtime": 1798024863.0808406,
-    "seen": 1798025136.5021448,
+    "mtime": 1798028367.1224306,
+    "seen": 1798028921.3988273,
     "ast_hash": "7a7a845757265c63bb23d8f4bc7d4140",
     "semantic_hash": ""
   },
@@ -3888,9 +3888,9 @@
     "semantic_hash": ""
   },
   "src/pages/SignupPage.jsx": {
-    "mtime": 1798019946.2150142,
-    "seen": 1798025136.5021563,
-    "ast_hash": "c62ebb6939aae09a35f824d90b07e29a",
+    "mtime": 1798028577.3341522,
+    "seen": 1798028921.3988385,
+    "ast_hash": "228a54a3a45987f176f6ac8d17586bac",
     "semantic_hash": ""
   },
   "src/pages/StatusPage.jsx": {
@@ -5940,20 +5940,20 @@
     "semantic_hash": ""
   },
   "src/data/profileOptions.js": {
-    "mtime": 1798024863.0398452,
-    "seen": 1798025136.501905,
+    "mtime": 1798028367.1197538,
+    "seen": 1798028921.3985748,
     "ast_hash": "d34ec2aabcfe2587da25496bea1c7e90",
     "semantic_hash": ""
   },
   "src/lib/profileCompletion.js": {
-    "mtime": 1798024863.0433643,
-    "seen": 1798025136.5020022,
+    "mtime": 1798028367.1208954,
+    "seen": 1798028921.3986723,
     "ast_hash": "4ae715660d15cfb19a322ac0bd0962f4",
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1798025021.987849,
-    "seen": 1798025136.5028465,
+    "mtime": 1798028357.9930286,
+    "seen": 1798028921.3997724,
     "ast_hash": "132c5d0e80b179ad755de43d2f8f581e",
     "semantic_hash": ""
   }
