@@ -35,3 +35,7 @@ enable_confirmations = false
 
 [functions.parcoursup-api]
 verify_jwt = false
+
+# Appelée par un déclencheur de la base ; la fonction contrôle elle-même la demande
+[functions.notify-privacy-request]
+verify_jwt = false
