@@ -7,7 +7,7 @@ import { createClient } from '@supabase/supabase-js';
 // doit désigner une demande toute récente, et Resend ignore les doublons (Idempotency-Key).
 // L'email ne contient ni nom, ni adresse, ni message : ces données restent dans l'administration.
 
-const RECIPIENT = 'contact@cleavenir.com';
+const RECIPIENT = 'bourama@cleavenir.com';
 const FRESH_MS = 10 * 60_000;
 const MAX_PER_USER_PER_DAY = 5;
 const MAX_ANONYMOUS_PER_DAY = 20; // messages sans compte, tous visiteurs confondus
