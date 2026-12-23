@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/lib/customSupabaseClient';
+import { GdprService } from '@/services/gdprService';
 import { Loader2, CheckCircle, XCircle, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 
@@ -25,11 +26,11 @@ const AdminCompliance = () => {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const [{ count: total }, { count: deleted }] = await Promise.all([
+        const [{ count: total }, { deactivated }] = await Promise.all([
           supabase.from('profiles').select('id', { count: 'exact', head: true }),
-          supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('is_deleted', true),
+          GdprService.previewPurge(),
         ]);
-        setStats({ totalUsers: total || 0, deletedUsers: deleted || 0 });
+        setStats({ totalUsers: total || 0, deletedUsers: deactivated || 0 });
       } catch (error) {
         console.error(error);
         toast({ variant: 'destructive', title: 'Erreur', description: 'Impossible de charger les statistiques.' });

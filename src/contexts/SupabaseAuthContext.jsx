@@ -28,12 +28,6 @@ export const AuthProvider = ({ children }) => {
 
       if (error) throw error;
 
-      // Soft-deleted users are blocked from the app
-      if (data?.is_deleted) {
-        await supabase.auth.signOut();
-        return null;
-      }
-
       // CléAvenir is fully free — force full access regardless of stored tier.
       return data ? { ...data, subscription_tier: PLAN_TYPES.PREMIUM_PLUS } : data;
     } catch (error) {
@@ -242,9 +236,10 @@ export const AuthProvider = ({ children }) => {
       toast({
         variant: "destructive",
         title: "Erreur de connexion",
-        description: result.error.message === "Invalid login credentials" 
-          ? "Email ou mot de passe incorrect." 
-          : result.error.message,
+        description: {
+          "Invalid login credentials": "Email ou mot de passe incorrect.",
+          "User is banned": "Ce compte est désactivé. Écrivez-nous à contact@cleavenir.com.",
+        }[result.error.message] ?? result.error.message,
       });
     } else {
       console.log('[AuthContext] Sign in success.');

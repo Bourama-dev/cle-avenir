@@ -18,6 +18,7 @@ import {
   Crown
 } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
+import { GdprService } from '@/services/gdprService';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -163,33 +164,22 @@ const UserManagement = () => {
     setIsUpdating(true);
     
     try {
-      // Soft delete: mark as deleted rather than hard-deleting.
-      // Removing the auth.users row requires a service-role Edge Function —
-      // the client key cannot call auth.admin.deleteUser(). The account will
-      // be blocked from the app because is_deleted=true is checked on sign-in.
-      const { error } = await supabase
-        .from('profiles')
-        .update({ is_deleted: true, deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-        .eq('id', selectedUser.id);
-
-      if (error) throw error;
+      await GdprService.deactivateUser(selectedUser.id);
 
       toast({
-        title: "Utilisateur désactivé",
-        description: "Le profil est marqué comme supprimé. Le compte d'authentification Supabase reste actif — supprimez-le manuellement dans la console Supabase si nécessaire.",
+        title: "Compte désactivé",
+        description: "La connexion est bloquée. L'effacement définitif se fait depuis « Opérations RGPD », après 30 jours.",
         duration: 8000,
       });
 
-      setUsers(users.filter(u => u.id !== selectedUser.id));
-      setSelectedUser(null);
       setIsDeleteDialogOpen(false);
       fetchStats();
     } catch (error) {
       console.error("Delete error:", error);
       toast({
         variant: "destructive",
-        title: "Erreur de suppression",
-        description: "Impossible de supprimer cet utilisateur."
+        title: "Erreur",
+        description: error.message
       });
     } finally {
       setIsUpdating(false);
@@ -425,7 +415,7 @@ const UserManagement = () => {
                     className="gap-2"
                     onClick={() => setIsDeleteDialogOpen(true)}
                   >
-                    <Trash2 size={16} /> Supprimer l'utilisateur
+                    <Trash2 size={16} /> Désactiver le compte
                   </Button>
                 </div>
               </div>
@@ -444,15 +434,15 @@ const UserManagement = () => {
       <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Supprimer l'utilisateur ?</DialogTitle>
+            <DialogTitle>Désactiver le compte ?</DialogTitle>
             <DialogDescription>
-              Cette action est irréversible. Le profil de <strong>{selectedUser?.email}</strong> sera définitivement supprimé de la base de données.
+              <strong>{selectedUser?.email}</strong> ne pourra plus se connecter. Vous pouvez réactiver le compte depuis « Opérations RGPD ».
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)}>Annuler</Button>
             <Button variant="destructive" onClick={handleDeleteUser} disabled={isUpdating}>
-              {isUpdating ? <Loader2 className="animate-spin" /> : 'Confirmer la suppression'}
+              {isUpdating ? <Loader2 className="animate-spin" /> : 'Désactiver'}
             </Button>
           </DialogFooter>
         </DialogContent>
