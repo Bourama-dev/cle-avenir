@@ -18,7 +18,9 @@ const AdminSupport = () => {
   const fetchTickets = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.from('support_requests').select('*').order('created_at', { ascending: false });
+      const { data, error } = await supabase.from('support_requests').select('*')
+        .or('type.is.null,type.not.like.rgpd_*') // les demandes RGPD ont leur propre page
+        .order('created_at', { ascending: false });
       if (error) throw error;
       if (data) setTickets(data);
     } catch (e) {
@@ -31,8 +33,9 @@ const AdminSupport = () => {
 
   const updateStatus = async (id, status) => {
     try {
-      const { error } = await supabase.from('support_requests').update({ status }).eq('id', id);
+      const { data, error } = await supabase.from('support_requests').update({ status }).eq('id', id).select('id');
       if (error) throw error;
+      if (data.length === 0) throw new Error('Modification refusée');
       toast({ title: 'Statut mis à jour' });
       fetchTickets();
     } catch (e) {

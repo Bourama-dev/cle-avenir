@@ -684,8 +684,8 @@
     "semantic_hash": ""
   },
   "src/components/admin/UserManagement.jsx": {
-    "mtime": 1798015420.7499137,
-    "seen": 1798015535.2878728,
+    "mtime": 1798015635.3129835,
+    "seen": 1798015922.0378988,
     "ast_hash": "d213f87fdfcf99fcbb4fe5e7d967db0b",
     "semantic_hash": ""
   },
@@ -732,8 +732,8 @@
     "semantic_hash": ""
   },
   "src/components/admin/sections/AdminCompliance.jsx": {
-    "mtime": 1798015420.750402,
-    "seen": 1798015535.2878835,
+    "mtime": 1798015635.3129835,
+    "seen": 1798015922.0379167,
     "ast_hash": "52654172285c38a6c3b30d69da9c78d3",
     "semantic_hash": ""
   },
@@ -744,9 +744,9 @@
     "semantic_hash": ""
   },
   "src/components/admin/sections/AdminDataRequests.jsx": {
-    "mtime": 1797807338.473514,
-    "seen": 1797807459.8763373,
-    "ast_hash": "c02b0cb92113d580253b79424f4881f5",
+    "mtime": 1798015858.7738585,
+    "seen": 1798015922.037921,
+    "ast_hash": "a2b966a1813e3ae039a5d8c7fa8c1d05",
     "semantic_hash": ""
   },
   "src/components/admin/sections/AdminEstablishments.jsx": {
@@ -762,9 +762,9 @@
     "semantic_hash": ""
   },
   "src/components/admin/sections/AdminGdprOps.jsx": {
-    "mtime": 1798015420.7487283,
-    "seen": 1798015535.2878895,
-    "ast_hash": "e6d274aaf0132e36a320cced5d43ba49",
+    "mtime": 1798015858.7876666,
+    "seen": 1798015922.0379264,
+    "ast_hash": "8cf0623f6dfb0b4b8c4ddece1664b0be",
     "semantic_hash": ""
   },
   "src/components/admin/sections/AdminLaunchControl.jsx": {
@@ -828,9 +828,9 @@
     "semantic_hash": ""
   },
   "src/components/admin/sections/AdminSupport.jsx": {
-    "mtime": 1797807338.473514,
-    "seen": 1797807459.876349,
-    "ast_hash": "bd1d81e0fd38a94d77ca035c8b446853",
+    "mtime": 1798015858.788076,
+    "seen": 1798015922.0379484,
+    "ast_hash": "ed85148bde7d568104d165353e9c9ea3",
     "semantic_hash": ""
   },
   "src/components/admin/sections/AdminTests.jsx": {
@@ -3096,8 +3096,8 @@
     "semantic_hash": ""
   },
   "src/contexts/SupabaseAuthContext.jsx": {
-    "mtime": 1798015420.7509232,
-    "seen": 1798015535.2883985,
+    "mtime": 1798015635.313269,
+    "seen": 1798015922.0388918,
     "ast_hash": "0ffa4603b266855fc8596dfe5b3e0a65",
     "semantic_hash": ""
   },
@@ -4014,9 +4014,9 @@
     "semantic_hash": ""
   },
   "src/pages/user/RgpdPage.jsx": {
-    "mtime": 1797935825.691781,
-    "seen": 1797984494.97405,
-    "ast_hash": "4475568040dd9112fdfa0ae64ec5ccc7",
+    "mtime": 1798015858.7870424,
+    "seen": 1798015922.0392575,
+    "ast_hash": "8485ab91ebb870c1ae6c34507603570a",
     "semantic_hash": ""
   },
   "src/scripts/populateRomeMetiers.js": {
@@ -4614,8 +4614,8 @@
     "semantic_hash": ""
   },
   "src/services/gdprService.js": {
-    "mtime": 1798015367.4336734,
-    "seen": 1798015535.2887065,
+    "mtime": 1798015635.313269,
+    "seen": 1798015922.0394676,
     "ast_hash": "e1f180a923097f233908d5646a69a362",
     "semantic_hash": ""
   },
@@ -5909,9 +5909,21 @@
     "ast_hash": "28045de2a885e3442253e9b0b6fcff59",
     "semantic_hash": ""
   },
+  "src/components/PrivacyRequestForm.jsx": {
+    "mtime": 1798015858.7718976,
+    "seen": 1798015922.0377803,
+    "ast_hash": "ff46a6fc1b56add8f694f6a431b4ad6d",
+    "semantic_hash": ""
+  },
+  "src/services/privacyRequestService.js": {
+    "mtime": 1798015858.7702723,
+    "seen": 1798015922.0395331,
+    "ast_hash": "2db1515dd6fc8227de7b95b9bfd9365f",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
-    "mtime": 1798015168.2536616,
-    "seen": 1798015535.289039,
+    "mtime": 1798015889.5417044,
+    "seen": 1798015922.0398955,
     "ast_hash": "132c5d0e80b179ad755de43d2f8f581e",
     "semantic_hash": ""
   }

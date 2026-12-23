@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,7 +17,9 @@ const AdminGdprOps = () => {
   const [loading, setLoading] = useState({});
   const [purgeList, setPurgeList] = useState(null); // comptes à confirmer avant effacement
   const [deactivateConfirm, setDeactivateConfirm] = useState(false);
-  const [userEmail, setUserEmail] = useState('');
+  const [searchParams] = useSearchParams();
+  const requestedEmail = searchParams.get('email') ?? '';
+  const [userEmail, setUserEmail] = useState(requestedEmail);
   const [userResult, setUserResult] = useState(null);
   const { toast } = useToast();
 
@@ -35,11 +38,17 @@ const AdminGdprOps = () => {
 
   const success = (title, description) => toast({ title, description, className: 'bg-green-50 border-green-200' });
 
-  const searchUser = () => {
-    if (!userEmail.trim()) return;
+  const searchUser = (email) => {
+    if (!email.trim()) return;
     setUserResult(null);
-    runOp('search', async () => setUserResult((await GdprService.searchUser(userEmail.trim())) || 'not_found'));
+    runOp('search', async () => setUserResult((await GdprService.searchUser(email.trim())) || 'not_found'));
   };
+
+  // Lien « Voir le compte » depuis Demandes RGPD : /admin/gdpr-ops?email=…
+  useEffect(() => {
+    searchUser(requestedEmail);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestedEmail]);
 
   const deactivateUser = () => {
     setDeactivateConfirm(false);
@@ -101,9 +110,9 @@ const AdminGdprOps = () => {
               placeholder="Email de l'utilisateur..."
               value={userEmail}
               onChange={e => setUserEmail(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && searchUser()}
+              onKeyDown={e => e.key === 'Enter' && searchUser(userEmail)}
             />
-            <Button onClick={searchUser} disabled={loading.search}>
+            <Button onClick={() => searchUser(userEmail)} disabled={loading.search}>
               {loading.search ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Rechercher'}
             </Button>
           </div>

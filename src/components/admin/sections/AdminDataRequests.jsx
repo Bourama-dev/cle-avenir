@@ -1,173 +1,138 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { supabase } from '@/lib/customSupabaseClient';
-import { Loader2, Download, Trash2, Eye, Clock, CheckCircle, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
+import { AlertTriangle, CheckCircle, Loader2 } from 'lucide-react';
+import {
+  PrivacyRequestService, REQUEST_STATUS, REQUEST_TYPES, isOpen, responseDeadline,
+} from '@/services/privacyRequestService';
 
-const STATUS_CONFIG = {
-  pending:    { label: 'En attente',  color: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
-  processing: { label: 'En cours',    color: 'bg-blue-100 text-blue-700 border-blue-200' },
-  completed:  { label: 'Complétée',   color: 'bg-green-100 text-green-700 border-green-200' },
-  rejected:   { label: 'Refusée',     color: 'bg-red-100 text-red-700 border-red-200' },
-};
-
-const TYPE_LABELS = {
-  export:        'Export de données',
-  deletion:      'Suppression',
-  rectification: 'Rectification',
-  access:        'Accès aux données',
-};
+const formatDate = (d) => new Date(d).toLocaleDateString('fr-FR');
+const isLate = (r) => isOpen(r) && responseDeadline(r) < new Date();
 
 const AdminDataRequests = () => {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filterStatus, setFilterStatus] = useState('all');
+  const [error, setError] = useState(false);
+  const [filterStatus, setFilterStatus] = useState('open');
   const [updating, setUpdating] = useState(null);
   const { toast } = useToast();
 
-  const fetchRequests = async () => {
-    setLoading(true);
+  const fetchRequests = useCallback(async () => {
     try {
-      let query = supabase
-        .from('data_requests')
-        .select('id, user_id, type, status, created_at, processed_at, profiles(email, first_name, last_name)')
-        .order('created_at', { ascending: false })
-        .limit(50);
-
-      if (filterStatus !== 'all') query = query.eq('status', filterStatus);
-
-      const { data, error } = await query;
-      if (error) throw error;
-      setRequests(data || []);
-    } catch (error) {
-      console.error(error);
-      setRequests([]);
+      setRequests(await PrivacyRequestService.listAll());
+      setError(false);
+    } catch (err) {
+      console.error('[AdminDataRequests]', err);
+      setError(true);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { fetchRequests(); }, [filterStatus]);
+  useEffect(() => { fetchRequests(); }, [fetchRequests]);
 
   const updateStatus = async (id, status) => {
     setUpdating(id);
     try {
-      const { error } = await supabase
-        .from('data_requests')
-        .update({ status, processed_at: new Date().toISOString() })
-        .eq('id', id);
-
-      if (error) throw error;
+      await PrivacyRequestService.updateStatus(id, status);
       toast({ title: 'Statut mis à jour', className: 'bg-green-50 border-green-200' });
       await fetchRequests();
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.error('[AdminDataRequests]', err);
       toast({ variant: 'destructive', title: 'Erreur', description: 'Impossible de mettre à jour le statut.' });
     } finally {
       setUpdating(null);
     }
   };
 
-  const pendingCount = requests.filter(r => r.status === 'pending').length;
+  const openCount = requests.filter(isOpen).length;
+  const lateCount = requests.filter(isLate).length;
+  const visible = requests.filter((r) => (
+    filterStatus === 'all' || (filterStatus === 'open' ? isOpen(r) : r.status === filterStatus)
+  ));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-3xl font-bold text-slate-900">Demandes RGPD</h2>
-          {pendingCount > 0 && (
-            <p className="text-sm text-orange-600 mt-1 flex items-center gap-1">
-              <AlertTriangle className="w-4 h-4" /> {pendingCount} demande(s) en attente de traitement
+          {openCount > 0 && (
+            <p className={`text-sm mt-1 flex items-center gap-1 ${lateCount > 0 ? 'text-red-600' : 'text-orange-600'}`}>
+              <AlertTriangle className="w-4 h-4" />
+              {openCount} demande(s) à traiter{lateCount > 0 && `, dont ${lateCount} en retard`}
             </p>
           )}
         </div>
         <Select value={filterStatus} onValueChange={setFilterStatus}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Filtrer par statut" />
-          </SelectTrigger>
+          <SelectTrigger className="w-[180px]" aria-label="Filtrer par statut"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Tous les statuts</SelectItem>
-            <SelectItem value="pending">En attente</SelectItem>
-            <SelectItem value="processing">En cours</SelectItem>
-            <SelectItem value="completed">Complétées</SelectItem>
-            <SelectItem value="rejected">Refusées</SelectItem>
+            <SelectItem value="open">À traiter</SelectItem>
+            <SelectItem value="all">Toutes</SelectItem>
+            {Object.entries(REQUEST_STATUS).map(([value, { label }]) => (
+              <SelectItem key={value} value={value}>{label}</SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Demandes de droits des personnes ({requests.length})</CardTitle>
+          <CardTitle className="text-base">Demandes de droits des personnes ({visible.length})</CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex justify-center p-8"><Loader2 className="animate-spin text-slate-400" /></div>
-          ) : requests.length === 0 ? (
+          ) : error ? (
+            <div className="text-center py-12 text-red-600 space-y-3">
+              <p>Les demandes n'ont pas pu être chargées.</p>
+              <Button variant="outline" onClick={fetchRequests}>Réessayer</Button>
+            </div>
+          ) : visible.length === 0 ? (
             <div className="text-center py-12 text-slate-500">
               <CheckCircle className="w-12 h-12 mx-auto mb-3 text-slate-300" />
-              <p>Aucune demande RGPD{filterStatus !== 'all' ? ' pour ce statut' : ''}.</p>
+              <p>{filterStatus === 'open' ? 'Aucune demande à traiter.' : 'Aucune demande.'}</p>
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Utilisateur</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Statut</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {requests.map(req => {
-                  const cfg = STATUS_CONFIG[req.status] || STATUS_CONFIG.pending;
-                  const profile = req.profiles;
-                  return (
-                    <TableRow key={req.id}>
-                      <TableCell>
-                        <div className="text-sm font-medium">{profile?.first_name} {profile?.last_name}</div>
-                        <div className="text-xs text-slate-400">{profile?.email || req.user_id}</div>
-                      </TableCell>
-                      <TableCell>
-                        <span className="flex items-center gap-1 text-sm">
-                          {req.type === 'export' && <Download className="w-3 h-3" />}
-                          {req.type === 'deletion' && <Trash2 className="w-3 h-3" />}
-                          {req.type === 'access' && <Eye className="w-3 h-3" />}
-                          {TYPE_LABELS[req.type] || req.type}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={`text-xs ${cfg.color}`}>{cfg.label}</Badge>
-                      </TableCell>
-                      <TableCell className="text-xs text-slate-500">
-                        {new Date(req.created_at).toLocaleDateString('fr-FR')}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {req.status === 'pending' && (
-                          <div className="flex gap-2 justify-end">
-                            <Button size="sm" variant="outline" disabled={updating === req.id} onClick={() => updateStatus(req.id, 'processing')}>
-                              {updating === req.id ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Traiter'}
-                            </Button>
-                            <Button size="sm" variant="ghost" className="text-red-600" disabled={updating === req.id} onClick={() => updateStatus(req.id, 'rejected')}>
-                              Refuser
-                            </Button>
-                          </div>
-                        )}
-                        {req.status === 'processing' && (
-                          <Button size="sm" disabled={updating === req.id} onClick={() => updateStatus(req.id, 'completed')}>
-                            {updating === req.id ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Marquer complété'}
-                          </Button>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+            <ul className="divide-y divide-slate-100">
+              {visible.map((r) => {
+                const status = REQUEST_STATUS[r.status] ?? REQUEST_STATUS.new;
+                return (
+                  <li key={r.id} className="py-4 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge className={`text-xs ${status.color}`}>{status.label}</Badge>
+                      <span className="font-semibold text-slate-900">{REQUEST_TYPES[r.type] ?? r.type}</span>
+                      <span className={`text-xs ${isLate(r) ? 'text-red-600 font-semibold' : 'text-slate-500'}`}>
+                        reçue le {formatDate(r.created_at)}
+                        {isOpen(r) && `, à traiter avant le ${formatDate(responseDeadline(r))}`}
+                      </span>
+                    </div>
+                    <p className="text-sm text-slate-600 break-words">{r.name} · {r.email}</p>
+                    <p className="text-sm text-slate-800 whitespace-pre-wrap break-words">{r.message}</p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <Button size="sm" variant="outline" asChild>
+                        <a href={`mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent('Votre demande concernant vos données CléAvenir')}`}>Répondre</a>
+                      </Button>
+                      <Button size="sm" variant="outline" asChild>
+                        <Link to={`/admin/gdpr-ops?email=${encodeURIComponent(r.email)}`}>Voir le compte</Link>
+                      </Button>
+                      {r.status === 'new' && (
+                        <Button size="sm" disabled={updating === r.id} onClick={() => updateStatus(r.id, 'processing')}>Prendre en charge</Button>
+                      )}
+                      {r.status === 'processing' && (
+                        <Button size="sm" disabled={updating === r.id} onClick={() => updateStatus(r.id, 'completed')}>Marquer traitée</Button>
+                      )}
+                      {isOpen(r) && (
+                        <Button size="sm" variant="ghost" className="text-red-600" disabled={updating === r.id} onClick={() => updateStatus(r.id, 'rejected')}>Refuser</Button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </CardContent>
       </Card>

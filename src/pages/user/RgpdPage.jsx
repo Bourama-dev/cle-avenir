@@ -5,6 +5,7 @@ import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { rgpdService } from '@/services/rgpdService';
 import RgpdDataExport from '@/components/RgpdDataExport';
+import PrivacyRequestForm from '@/components/PrivacyRequestForm';
 import DeleteAccountSection from '@/components/DeleteAccountSection';
 import { Shield, Clock, FileText, UserCircle, Activity } from 'lucide-react';
 import { format } from 'date-fns';
@@ -120,6 +121,8 @@ const RgpdPage = () => {
             )}
           </Card>
         </div>
+
+        <PrivacyRequestForm />
 
         <DeleteAccountSection />
       </div>
