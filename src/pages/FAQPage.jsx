@@ -22,7 +22,7 @@ const faqData = [
   // General
   { id: 1, category: 'general', question: "Qu'est-ce que CléAvenir ?", answer: "CléAvenir est une plateforme d'orientation professionnelle nouvelle génération. Nous utilisons l'intelligence artificielle et les données du marché du travail en temps réel pour vous aider à trouver les métiers et formations qui vous correspondent vraiment." },
   { id: 2, category: 'general', question: "À qui s'adresse CléAvenir ?", answer: "CléAvenir s'adresse à tous : lycéens cherchant leur voie, étudiants en réorientation, professionnels en reconversion, ou demandeurs d'emploi souhaitant rebondir vers des secteurs porteurs." },
-  { id: 3, category: 'general', question: "Est-ce que le service est gratuit ?", answer: "Oui, CléAvenir est entièrement gratuit : test d'orientation, résultats complets, plan d'action, Cléo et simulateur d'entretien, sans abonnement ni carte bancaire." },
+  { id: 3, category: 'general', question: "Est-ce que le service est gratuit ?", answer: "Oui, CléAvenir est gratuit : test d'orientation, résultats complets, plan d'action, Cléo et simulateur d'entretien, sans abonnement ni carte bancaire." },
   { id: 4, category: 'general', question: "Comment fonctionne l'algorithme ?", answer: "Notre algorithme croise votre profil psychométrique (intérêts, personnalité) avec une base de données de 11 000 métiers et les réalités économiques actuelles (offres d'emploi, salaires)." },
   { id: 5, category: 'general', question: "Puis-je utiliser CléAvenir sur mobile ?", answer: "Absolument. Notre plateforme est entièrement responsive et optimisée pour une utilisation sur smartphone, tablette et ordinateur." },
   { id: 6, category: 'general', question: "Avez-vous une application mobile ?", answer: "Pas pour le moment, mais notre site web fonctionne comme une application sur votre navigateur mobile. Vous pouvez l'ajouter à votre écran d'accueil." },
@@ -57,8 +57,8 @@ const faqData = [
   { id: 29, category: 'account', question: "Comment changer mon adresse email ?", answer: "Cette fonctionnalité est disponible dans les paramètres de votre compte. Une validation sera envoyée à votre nouvelle adresse." },
 
   // Pricing
-  { id: 30, category: 'pricing', question: "Quels sont les moyens de paiement acceptés ?", answer: "Aucun paiement n'est demandé : tout est gratuit, aucune carte bancaire n'est nécessaire." },
-  { id: 31, category: 'pricing', question: "L'abonnement est-il avec engagement ?", answer: "Il n'y a pas d'abonnement : tout est gratuit et sans engagement." },
+  { id: 30, category: 'pricing', question: "Quels sont les moyens de paiement acceptés ?", answer: "Aucun paiement n'est demandé : aucune carte bancaire n'est nécessaire." },
+  { id: 31, category: 'pricing', question: "L'abonnement est-il avec engagement ?", answer: "Il n'y a pas d'abonnement ni d'engagement." },
   { id: 32, category: 'pricing', question: "Comment obtenir une facture ?", answer: "CléAvenir étant gratuit, aucune facture n'est émise." },
   { id: 33, category: 'pricing', question: "Proposez-vous un remboursement ?", answer: "Aucun paiement n'étant demandé, il n'y a rien à rembourser." },
   { id: 34, category: 'pricing', question: "Y a-t-il des tarifs étudiants ?", answer: "Pas besoin : CléAvenir est gratuit pour tout le monde, étudiants comme actifs." },

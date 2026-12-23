@@ -6,7 +6,7 @@ const FAQ = () => {
   const faqs = [
     {
       q: "Est-ce que le test est vraiment gratuit ?",
-      a: "Oui, CléAvenir est 100% gratuit : test, analyse détaillée, plan d'action et coach IA Cléo sont accessibles à tous, sans abonnement ni carte bancaire."
+      a: "Oui : test, analyse détaillée, plan d'action et coach IA Cléo sont accessibles à tous, sans abonnement ni carte bancaire."
     },
     {
       q: "Combien de temps dure le test ?",

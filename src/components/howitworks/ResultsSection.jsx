@@ -2,18 +2,17 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import Counter from '@/components/ui/Counter';
 
-// Only verifiable facts here: ROME référentiel size, official data sources, free service.
+// Only verifiable facts here: ROME référentiel size, official data sources.
 const stats = [
   { value: 1500, suffix: "+", label: "Fiches métiers (référentiel ROME)" },
-  { value: 3, suffix: "", label: "Sources officielles : France Travail, Parcoursup, ONISEP" },
-  { value: 100, suffix: "%", label: "Gratuit, sans carte bancaire" }
+  { value: 3, suffix: "", label: "Sources officielles : France Travail, Parcoursup, ONISEP" }
 ];
 
 const ResultsSection = () => {
   return (
     <section className="py-20 md:py-32 bg-white overflow-hidden">
       <div className="container mx-auto px-4 max-w-7xl">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {stats.map((stat, index) => (
             <motion.div
               key={index}

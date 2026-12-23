@@ -73,7 +73,7 @@ const Footer = ({ onNavigate }) => {
             </li>
              <li>
               <Link to="/tarifs" className="inline-block py-1.5 hover:text-indigo-400 transition-colors">
-                100% gratuit
+                Tarifs
               </Link>
             </li>
           </ul>

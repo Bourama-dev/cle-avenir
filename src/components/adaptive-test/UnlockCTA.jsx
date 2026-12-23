@@ -49,7 +49,7 @@ const UnlockCTA = ({ onUnlock }) => {
       </Button>
       
       <p className="mt-4 text-xs text-slate-400">
-        100 % gratuit • Accès complet inclus
+        Accès complet inclus
       </p>
     </motion.div>
   );

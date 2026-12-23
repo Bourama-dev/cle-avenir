@@ -94,7 +94,7 @@ export default function FAQ() {
       items: [
         {
           question: "Est-ce que CléAvenir est gratuit ?",
-          answer: "L'inscription, la passation du test initial et la consultation des résultats de base sont 100% gratuits. Les analyses détaillées, le coach IA Cléo et les plans d'action personnalisés sont également accessibles gratuitement."
+          answer: "L'inscription, la passation du test initial et la consultation des résultats de base sont gratuites. Les analyses détaillées, le coach IA Cléo et les plans d'action personnalisés sont également accessibles gratuitement."
         },
         {
           question: "Comment supprimer mon compte ?",
