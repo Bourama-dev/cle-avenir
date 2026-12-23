@@ -55,7 +55,7 @@ const CookiePolicyPage = () => {
       <div className="legal-section">
         <h2>4. Les vidéos YouTube</h2>
         <p>
-          Certaines pages, dont l'accueil, affichent des vidéos YouTube avec le lecteur « à confidentialité renforcée » (youtube-nocookie.com). Dès l'affichage de la page, ce lecteur contacte des serveurs de Google, qui reçoivent votre adresse IP. Si vous lancez une vidéo, YouTube peut enregistrer des informations sur votre appareil, selon{' '}
+          L'accueil propose des vidéos YouTube. Tant que vous n'en lancez pas, la page affiche seulement une image hébergée par CléAvenir, sans contacter YouTube. Si vous lancez une vidéo, le lecteur « à confidentialité renforcée » (youtube-nocookie.com) se charge : Google reçoit votre adresse IP et peut enregistrer des informations sur votre appareil, selon{' '}
           <a href="https://policies.google.com/privacy?hl=fr" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">les règles de confidentialité de Google</a>.
         </p>
       </div>

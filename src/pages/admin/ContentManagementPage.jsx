@@ -113,7 +113,7 @@ Connexion, test d'orientation, inscription en cours, affichage et choix des cook
 Metricool, Vercel Web Analytics, Vercel Speed Insights et Google Tag Manager.
 
 ## Les vidéos YouTube
-Le lecteur YouTube contacte des serveurs de Google dès l'affichage de la page.
+Le lecteur YouTube ne se charge que si vous lancez une vidéo. Google reçoit alors votre adresse IP.
 
 ## Durée et preuve de votre choix
 Votre choix est valable 6 mois. Si vous êtes connecté, il est enregistré avec votre compte.`,

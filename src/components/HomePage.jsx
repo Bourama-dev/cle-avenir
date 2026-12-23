@@ -8,6 +8,7 @@ import { motion, useReducedMotion, useInView } from 'framer-motion';
 import PageHelmet from '@/components/SEO/PageHelmet';
 import { AuthService } from '@/services/authService';
 import CleoMascot from '@/components/cleo/CleoMascot';
+import YouTubeVideo from '@/components/YouTubeVideo';
 
 const NewsPreview = lazy(() => import('@/components/NewsPreview'));
 
@@ -89,12 +90,14 @@ const ALL_PERKS = [
 
 const VIDEOS = [
   {
-    src: 'https://www.youtube-nocookie.com/embed/z6SXP8BO15M',
+    id: 'z6SXP8BO15M',
+    poster: '/images/videos/presentation.webp',
     title: 'Présentation de CléAvenir',
     label: 'Présentation',
   },
   {
-    src: 'https://www.youtube-nocookie.com/embed/QedCSeYSDe8',
+    id: 'QedCSeYSDe8',
+    poster: '/images/videos/entrepreneur.webp',
     title: "L'entrepreneur derrière CléAvenir",
     label: "L'entrepreneur",
   },
@@ -440,22 +443,18 @@ const HomePage = ({ onNavigate }) => {
           </SectionHead>
           <div className={`${CAROUSEL} md:grid-cols-2`}>
             {VIDEOS.map((v) => (
-              <div key={v.src} className="shrink-0 w-[88%] sm:w-[70%] md:w-auto">
+              <div key={v.id} className="shrink-0 w-[88%] sm:w-[70%] md:w-auto">
                 <div className="relative w-full aspect-video rounded-3xl overflow-hidden shadow-xl shadow-slate-300/40 dark:shadow-none border border-slate-100 dark:border-slate-800 bg-slate-900">
-                  <iframe
-                    className="absolute inset-0 w-full h-full"
-                    src={v.src}
-                    title={v.title}
-                    loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allowFullScreen
-                  />
+                  <YouTubeVideo id={v.id} title={v.title} poster={v.poster} />
                 </div>
                 <p className="mt-2 px-1 text-sm font-semibold text-slate-600 dark:text-slate-300">{v.label}</p>
               </div>
             ))}
           </div>
+          <p className="mt-3 px-5 md:px-1 text-xs text-slate-500 dark:text-slate-400">
+            Quand tu lances une vidéo, elle est chargée depuis YouTube (Google).{' '}
+            <Link to="/legal/cookies" className="underline hover:text-slate-700 dark:hover:text-slate-200">En savoir plus</Link>
+          </p>
         </div>
       </section>
 

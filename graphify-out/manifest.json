@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "src/components/HomePage.jsx": {
-    "mtime": 1798023494.0041263,
-    "seen": 1798025136.500553,
-    "ast_hash": "4eee426f881fb631febca3cb98be04df",
+    "mtime": 1798038528.8219554,
+    "seen": 1798038535.8121476,
+    "ast_hash": "f2448a60c47f7bca7ccc5c4037702621",
     "semantic_hash": ""
   },
   "src/components/ImageLoader.jsx": {
@@ -2172,8 +2172,8 @@
     "semantic_hash": ""
   },
   "src/components/legal/LegalLayout.jsx": {
-    "mtime": 1798038149.482223,
-    "seen": 1798038156.2816668,
+    "mtime": 1798038234.3268683,
+    "seen": 1798038535.813467,
     "ast_hash": "2ac325946493d23b9f9709be2e4f72ff",
     "semantic_hash": ""
   },
@@ -3738,8 +3738,8 @@
     "semantic_hash": ""
   },
   "src/pages/LegalPage.jsx": {
-    "mtime": 1798038083.4844732,
-    "seen": 1798038090.8873744,
+    "mtime": 1798038234.328521,
+    "seen": 1798038535.8145418,
     "ast_hash": "8009585e28f04c33d7bf6e9a922b8448",
     "semantic_hash": ""
   },
@@ -3942,9 +3942,9 @@
     "semantic_hash": ""
   },
   "src/pages/admin/ContentManagementPage.jsx": {
-    "mtime": 1798038083.485201,
-    "seen": 1798038090.8874667,
-    "ast_hash": "18576730ed015bd02a6d82be21ff3d26",
+    "mtime": 1798038528.823612,
+    "seen": 1798038535.8146713,
+    "ast_hash": "b5cf76ecb5327eb60a6c09c1b926e839",
     "semantic_hash": ""
   },
   "src/pages/admin/LegalVersionsPage.jsx": {
@@ -3972,9 +3972,9 @@
     "semantic_hash": ""
   },
   "src/pages/legal/CookiePolicyPage.jsx": {
-    "mtime": 1798038083.482788,
-    "seen": 1798038090.8874843,
-    "ast_hash": "06636493d2d745175f633a83eed056e7",
+    "mtime": 1798038528.822812,
+    "seen": 1798038535.8146896,
+    "ast_hash": "45a795ea618960a3d4384592fd6f92f1",
     "semantic_hash": ""
   },
   "src/pages/legal/GestionCookiesPage.jsx": {
@@ -5951,9 +5951,15 @@
     "ast_hash": "33de502a75c13817ea4a6b9cbb3b3870",
     "semantic_hash": ""
   },
+  "src/components/YouTubeVideo.jsx": {
+    "mtime": 1798038528.7837882,
+    "seen": 1798038535.8123605,
+    "ast_hash": "b22d3609d13549027ba221f7b1310d87",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
-    "mtime": 1798037986.9197752,
-    "seen": 1798038090.8882527,
+    "mtime": 1798038384.9157846,
+    "seen": 1798038535.8158987,
     "ast_hash": "3042ba9dfd18790ea8702f680e468234",
     "semantic_hash": ""
   }
