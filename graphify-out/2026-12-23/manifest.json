@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "src/App.jsx": {
-    "mtime": 1797807338.468208,
-    "seen": 1797807459.8762114,
-    "ast_hash": "cee1b9038e59ae172ecbe625f2966153",
+    "mtime": 1797810211.634332,
+    "seen": 1797984494.973118,
+    "ast_hash": "17641127abb288d71afce7c85ebcd0e2",
     "semantic_hash": ""
   },
   "src/components/AboutPage.jsx": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "src/components/Dashboard.jsx": {
-    "mtime": 1797807338.46911,
-    "seen": 1797807459.8762336,
-    "ast_hash": "2f366620638f1b92817d84927796a692",
+    "mtime": 1797932332.558657,
+    "seen": 1797984494.9731488,
+    "ast_hash": "64d7398f82fb859838f4020a10ec1a9e",
     "semantic_hash": ""
   },
   "src/components/DataDeletionRequest.jsx": {
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "src/components/Footer.jsx": {
-    "mtime": 1797807338.46911,
-    "seen": 1797807459.8762398,
-    "ast_hash": "9bd81f74af6a5280022d4487f72b13b9",
+    "mtime": 1797931969.1786354,
+    "seen": 1797984494.9731598,
+    "ast_hash": "846defd17bdb43cf8a24d8f34545578b",
     "semantic_hash": ""
   },
   "src/components/FormationDetailsPanel.jsx": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "src/components/HomePage.jsx": {
-    "mtime": 1797807339.2717652,
-    "seen": 1797807459.8762448,
-    "ast_hash": "379e5e7084e6da76a9363ff71576192b",
+    "mtime": 1797810211.6348417,
+    "seen": 1797984494.9731674,
+    "ast_hash": "153be8014d2306da6599d45f9af4e2d9",
     "semantic_hash": ""
   },
   "src/components/ImageLoader.jsx": {
@@ -288,9 +288,9 @@
     "semantic_hash": ""
   },
   "src/components/JobExplorer.jsx": {
-    "mtime": 1797807338.4707649,
-    "seen": 1797807459.8762567,
-    "ast_hash": "1cba2336b4afecda0b887c706076b149",
+    "mtime": 1797984297.1868594,
+    "seen": 1797984494.9731843,
+    "ast_hash": "011e87071ee2e346ff72d7ad5c93fabc",
     "semantic_hash": ""
   },
   "src/components/LoadingFallback.jsx": {
@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "src/components/SEO/PageHelmet.jsx": {
-    "mtime": 1797807338.4720585,
-    "seen": 1797807459.8762941,
-    "ast_hash": "5dd90e285f933465341b6b26c4f3130f",
+    "mtime": 1797810211.6350722,
+    "seen": 1797984494.9732285,
+    "ast_hash": "897f064588b7c87f53cb236cb202e002",
     "semantic_hash": ""
   },
   "src/components/SEO/StructuredData.jsx": {
@@ -558,9 +558,9 @@
     "semantic_hash": ""
   },
   "src/components/adaptive-test/AdaptiveTestInterface.jsx": {
-    "mtime": 1797807338.4720585,
-    "seen": 1797807459.8763118,
-    "ast_hash": "a205acac0880eb187d2d9f2313ab54ef",
+    "mtime": 1797929842.6742914,
+    "seen": 1797984494.9732556,
+    "ast_hash": "d1b41ea4af30d6ef450901e8ebf0859a",
     "semantic_hash": ""
   },
   "src/components/adaptive-test/AdaptiveTestResults.jsx": {
@@ -726,9 +726,9 @@
     "semantic_hash": ""
   },
   "src/components/admin/sections/AdminBlog.jsx": {
-    "mtime": 1797807338.473514,
-    "seen": 1797807459.8763351,
-    "ast_hash": "0c9496665aca3b721b8036df6d981db0",
+    "mtime": 1797983670.0173602,
+    "seen": 1797984494.9732924,
+    "ast_hash": "e81281c2602bb5810e0d6fa80781fc57",
     "semantic_hash": ""
   },
   "src/components/admin/sections/AdminCompliance.jsx": {
@@ -1134,9 +1134,9 @@
     "semantic_hash": ""
   },
   "src/components/auth/PasswordInput.jsx": {
-    "mtime": 1797807338.4758039,
-    "seen": 1797807459.8763924,
-    "ast_hash": "347c4791b494de6ae2f4ad7f64cd1271",
+    "mtime": 1797929842.6745472,
+    "seen": 1797984494.9733777,
+    "ast_hash": "ba5b212834fda3bc814729fef78aa890",
     "semantic_hash": ""
   },
   "src/components/auth/PasswordStrengthIndicator.jsx": {
@@ -1704,9 +1704,9 @@
     "semantic_hash": ""
   },
   "src/components/dashboard/sections/IdealJobSection.jsx": {
-    "mtime": 1797807338.4790454,
-    "seen": 1797807459.8764682,
-    "ast_hash": "1a7203f9761d03afdd634a08b53546dc",
+    "mtime": 1797932332.5595741,
+    "seen": 1797984494.9735217,
+    "ast_hash": "62a7486ca19eb530be73429e63136852",
     "semantic_hash": ""
   },
   "src/components/dashboard/sections/JobsSection.jsx": {
@@ -1740,9 +1740,9 @@
     "semantic_hash": ""
   },
   "src/components/dashboard/settings/BugReportToggle.jsx": {
-    "mtime": 1797807338.4790454,
-    "seen": 1797807459.8764732,
-    "ast_hash": "3cc7d649b548a1c17486e5d2cf81ae94",
+    "mtime": 1797931969.1831727,
+    "seen": 1797984494.9735289,
+    "ast_hash": "40c02d057536eda7ca5ed69f0214b3ff",
     "semantic_hash": ""
   },
   "src/components/establishment/EstablishmentLoginForm.jsx": {
@@ -1854,9 +1854,9 @@
     "semantic_hash": ""
   },
   "src/components/faq/FAQHero.jsx": {
-    "mtime": 1797807339.2717652,
-    "seen": 1797807459.876491,
-    "ast_hash": "9b8027f2ca5e85a6311d72978b721752",
+    "mtime": 1797807468.117877,
+    "seen": 1797984494.9735584,
+    "ast_hash": "4d4132769649938f90809739e657f257",
     "semantic_hash": ""
   },
   "src/components/faq/FAQSearch.jsx": {
@@ -1956,9 +1956,9 @@
     "semantic_hash": ""
   },
   "src/components/formation/FormationStatistiques.jsx": {
-    "mtime": 1797807338.4805706,
-    "seen": 1797807459.8765056,
-    "ast_hash": "0f41cb4fb1ec0db1d25efebab3c7b917",
+    "mtime": 1797984297.1889808,
+    "seen": 1797984494.9735818,
+    "ast_hash": "f0d7d9aaa0046e34e74575927975794b",
     "semantic_hash": ""
   },
   "src/components/howitworks/BeforeAfter.jsx": {
@@ -2004,9 +2004,9 @@
     "semantic_hash": ""
   },
   "src/components/howitworks/HeroSection.jsx": {
-    "mtime": 1797807339.2717652,
-    "seen": 1797807459.8765218,
-    "ast_hash": "d8ddf3234b2ee807ec33a4c6b27b79e1",
+    "mtime": 1797807468.117877,
+    "seen": 1797984494.9736068,
+    "ast_hash": "2dde9726f27b5d346d4df61dc7d0a93e",
     "semantic_hash": ""
   },
   "src/components/howitworks/ResultsSection.jsx": {
@@ -2124,9 +2124,9 @@
     "semantic_hash": ""
   },
   "src/components/job-explorer/ResultsSummary.jsx": {
-    "mtime": 1797807338.4820461,
-    "seen": 1797807459.8765414,
-    "ast_hash": "59ae10ca9fdd13a28ae4a3d7dfc0cd8a",
+    "mtime": 1797984297.1870618,
+    "seen": 1797984494.9736364,
+    "ast_hash": "a54b8b511e3132e686affd3fde130a96",
     "semantic_hash": ""
   },
   "src/components/job-explorer/filters/ContractTypeFilter.jsx": {
@@ -2142,9 +2142,9 @@
     "semantic_hash": ""
   },
   "src/components/job-explorer/filters/LocationFilter.jsx": {
-    "mtime": 1797807338.482447,
-    "seen": 1797807459.876544,
-    "ast_hash": "193eaa68997ab694f5696f6934111fd2",
+    "mtime": 1797984297.1861644,
+    "seen": 1797984494.97364,
+    "ast_hash": "a81ffa9a10f5cc4aa95dd6dc76599c9a",
     "semantic_hash": ""
   },
   "src/components/job-explorer/filters/RadiusFilter.jsx": {
@@ -2424,9 +2424,9 @@
     "semantic_hash": ""
   },
   "src/components/signup/UnifiedSignupStep1.jsx": {
-    "mtime": 1797807338.4841537,
-    "seen": 1797807459.8765948,
-    "ast_hash": "6c73ee0fde2f3866ff4acf5a8e2a2dcf",
+    "mtime": 1797929842.6746886,
+    "seen": 1797984494.9737024,
+    "ast_hash": "1625cf315d568a2bee2f0486b9e95bc0",
     "semantic_hash": ""
   },
   "src/components/signup/UnifiedSignupStep2.jsx": {
@@ -2592,9 +2592,9 @@
     "semantic_hash": ""
   },
   "src/components/ui/CityAutocomplete.jsx": {
-    "mtime": 1797807338.48522,
-    "seen": 1797807459.8766227,
-    "ast_hash": "5f12ffb6e8b6f4464500048b9441d999",
+    "mtime": 1797984297.1900961,
+    "seen": 1797984494.9737375,
+    "ast_hash": "11374853fc08a737d3ce15f768fc8551",
     "semantic_hash": ""
   },
   "src/components/ui/Counter.jsx": {
@@ -3102,9 +3102,9 @@
     "semantic_hash": ""
   },
   "src/contexts/SystemSettingsContext.jsx": {
-    "mtime": 1797807338.487355,
-    "seen": 1797807459.8767028,
-    "ast_hash": "5c3375971c9cf2e1915535d393cc03cb",
+    "mtime": 1797810211.6353192,
+    "seen": 1797984494.973851,
+    "ast_hash": "d3773abaa446cc0a5125cb6fab7658cb",
     "semantic_hash": ""
   },
   "src/contexts/ThemeContext.jsx": {
@@ -3282,9 +3282,9 @@
     "semantic_hash": ""
   },
   "src/hooks/useAlternanceSearch.js": {
-    "mtime": 1797807338.4899137,
-    "seen": 1797807459.8767858,
-    "ast_hash": "29a8c9e3c4721a9aa3bfe319fba999c9",
+    "mtime": 1797984449.5437567,
+    "seen": 1797984494.9738898,
+    "ast_hash": "7aa527266e17005070a879eac4fd699c",
     "semantic_hash": ""
   },
   "src/hooks/useAsync.js": {
@@ -3312,9 +3312,9 @@
     "semantic_hash": ""
   },
   "src/hooks/useCompanySearch.js": {
-    "mtime": 1797807338.4899137,
-    "seen": 1797807459.8767936,
-    "ast_hash": "18ff181e4cce33f6ca3a648820a91c1d",
+    "mtime": 1797984449.543477,
+    "seen": 1797984494.9738958,
+    "ast_hash": "5f63def78dbe6c8b9fd7aed90b6a4fa5",
     "semantic_hash": ""
   },
   "src/hooks/useConsentLogger.js": {
@@ -3360,9 +3360,9 @@
     "semantic_hash": ""
   },
   "src/hooks/useJobFilters.js": {
-    "mtime": 1797807338.4899137,
-    "seen": 1797807459.876808,
-    "ast_hash": "acfa434914b3b5af6ef8aebb5f29833c",
+    "mtime": 1797984449.5426269,
+    "seen": 1797984494.9739058,
+    "ast_hash": "c2dbf970713349f6b4153417a06bbf3e",
     "semantic_hash": ""
   },
   "src/hooks/useLegalDocument.js": {
@@ -3516,9 +3516,9 @@
     "semantic_hash": ""
   },
   "src/main.jsx": {
-    "mtime": 1797807338.4905746,
-    "seen": 1797807459.8768544,
-    "ast_hash": "cc6e321a3b21f75d4f2916d760ec2d3e",
+    "mtime": 1797810211.6354458,
+    "seen": 1797984494.9739418,
+    "ast_hash": "3f96230d990172b4afac72e076438dd5",
     "semantic_hash": ""
   },
   "src/pages/APropos.jsx": {
@@ -3528,9 +3528,9 @@
     "semantic_hash": ""
   },
   "src/pages/AccountPage.jsx": {
-    "mtime": 1797807338.4910526,
-    "seen": 1797807459.876857,
-    "ast_hash": "3e49f0785f0bf417634573f40735a744",
+    "mtime": 1797935825.6912184,
+    "seen": 1797984494.973944,
+    "ast_hash": "5b957b43e270f2a03ca7305bfad81e6d",
     "semantic_hash": ""
   },
   "src/pages/ActionPlanPage.jsx": {
@@ -3702,21 +3702,21 @@
     "semantic_hash": ""
   },
   "src/pages/ForgotPasswordPage.jsx": {
-    "mtime": 1797807338.4910526,
-    "seen": 1797807459.8768902,
-    "ast_hash": "c463d408afdb75024d7183cd4f0f2c54",
+    "mtime": 1797929842.6748176,
+    "seen": 1797984494.9739833,
+    "ast_hash": "75d55d7c32207b034f667895027eb3ed",
     "semantic_hash": ""
   },
   "src/pages/FormationDetailPage.jsx": {
-    "mtime": 1797807338.4910526,
-    "seen": 1797807459.8768914,
-    "ast_hash": "0011011e18439e564fc1302aa03ef4f1",
+    "mtime": 1797984297.189193,
+    "seen": 1797984494.9739845,
+    "ast_hash": "fee224271a99b5d969673356190b9cf9",
     "semantic_hash": ""
   },
   "src/pages/FormationsPage.jsx": {
-    "mtime": 1797807338.4910526,
-    "seen": 1797807459.876893,
-    "ast_hash": "5dd478111535e6b222784a373582d435",
+    "mtime": 1797984297.1904151,
+    "seen": 1797984494.973986,
+    "ast_hash": "9d5b53faaa4be4ad9e844b33b37c6728",
     "semantic_hash": ""
   },
   "src/pages/HowItWorksPage.jsx": {
@@ -3762,9 +3762,9 @@
     "semantic_hash": ""
   },
   "src/pages/LyceesPage.jsx": {
-    "mtime": 1797807338.491765,
-    "seen": 1797807459.876904,
-    "ast_hash": "46a75250ce5534e3e3f148accfecdee4",
+    "mtime": 1797929842.6752357,
+    "seen": 1797984494.9739976,
+    "ast_hash": "df55ac2e086246ea8a44c46e34f982d2",
     "semantic_hash": ""
   },
   "src/pages/ManageSubscriptionPage.jsx": {
@@ -3774,9 +3774,9 @@
     "semantic_hash": ""
   },
   "src/pages/MetierDetailPage.jsx": {
-    "mtime": 1797807338.491765,
-    "seen": 1797807459.876906,
-    "ast_hash": "5aa2219869f648d8535c807f53765237",
+    "mtime": 1797984311.0372427,
+    "seen": 1797984494.974,
+    "ast_hash": "cc9bf43cfc2aacef5908d5af4b3b2a88",
     "semantic_hash": ""
   },
   "src/pages/MyDocumentsPage.jsx": {
@@ -3786,9 +3786,9 @@
     "semantic_hash": ""
   },
   "src/pages/NotFoundPage.jsx": {
-    "mtime": 1797807339.2757652,
-    "seen": 1797807459.8769076,
-    "ast_hash": "047ad2c4f093ba448e455df954ea6225",
+    "mtime": 1797807468.117877,
+    "seen": 1797984494.9740021,
+    "ast_hash": "6b39660ed80d3c2508f51bbce948febe",
     "semantic_hash": ""
   },
   "src/pages/NotificationsPage.jsx": {
@@ -3804,9 +3804,9 @@
     "semantic_hash": ""
   },
   "src/pages/OffersFormationsPage.jsx": {
-    "mtime": 1797807338.491765,
-    "seen": 1797807459.8769097,
-    "ast_hash": "6947d2bf1d6a30dca8d70e85050e85f2",
+    "mtime": 1797984297.1884916,
+    "seen": 1797984494.9740055,
+    "ast_hash": "23264963afb4b3c7a68348e6b1ea2132",
     "semantic_hash": ""
   },
   "src/pages/ParentalConsentPage.jsx": {
@@ -3822,9 +3822,9 @@
     "semantic_hash": ""
   },
   "src/pages/PersonalizedPlanPage.jsx": {
-    "mtime": 1797807338.491765,
-    "seen": 1797807459.8769124,
-    "ast_hash": "6bbf1e8c1373aa934e3e656a6ace9fac",
+    "mtime": 1797931969.1841402,
+    "seen": 1797984494.974009,
+    "ast_hash": "e07ea814a98980b4469f8de389d67106",
     "semantic_hash": ""
   },
   "src/pages/PlansPage.jsx": {
@@ -3846,9 +3846,9 @@
     "semantic_hash": ""
   },
   "src/pages/ProfilePage.jsx": {
-    "mtime": 1797807338.491765,
-    "seen": 1797807459.876916,
-    "ast_hash": "e0cda5496122687f3f3373d29983ad2e",
+    "mtime": 1797810211.6360743,
+    "seen": 1797984494.9740143,
+    "ast_hash": "a54cefd0f5851d13eabdf390fb61ccff",
     "semantic_hash": ""
   },
   "src/pages/ProfileResultsPage.jsx": {
@@ -3924,9 +3924,9 @@
     "semantic_hash": ""
   },
   "src/pages/TestPage.jsx": {
-    "mtime": 1797807338.491765,
-    "seen": 1797807459.8769307,
-    "ast_hash": "25927e6ac01a78e2e9ef7b377a3230a9",
+    "mtime": 1797935825.6915,
+    "seen": 1797984494.9740298,
+    "ast_hash": "99ca84bcbf708e0a9c36c4a8565c469e",
     "semantic_hash": ""
   },
   "src/pages/TestPlanPage.jsx": {
@@ -3936,9 +3936,9 @@
     "semantic_hash": ""
   },
   "src/pages/TestResultsPage.jsx": {
-    "mtime": 1797807338.491765,
-    "seen": 1797807459.8769336,
-    "ast_hash": "5c502b25996ba2b9e5d1b945d455621c",
+    "mtime": 1797932332.5597727,
+    "seen": 1797984494.9740334,
+    "ast_hash": "bd1f53dbe0c6409cb80d808908c65fd9",
     "semantic_hash": ""
   },
   "src/pages/UpdatePasswordPage.jsx": {
@@ -4014,9 +4014,9 @@
     "semantic_hash": ""
   },
   "src/pages/user/RgpdPage.jsx": {
-    "mtime": 1797807338.496631,
-    "seen": 1797807459.8769464,
-    "ast_hash": "55714b0037b02dc3519d627de2521108",
+    "mtime": 1797935825.691781,
+    "seen": 1797984494.97405,
+    "ast_hash": "4475568040dd9112fdfa0ae64ec5ccc7",
     "semantic_hash": ""
   },
   "src/scripts/populateRomeMetiers.js": {
@@ -4458,9 +4458,9 @@
     "semantic_hash": ""
   },
   "src/services/cleoService.jsx": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.877019,
-    "ast_hash": "fbd17f1aebe8b2bcde41575d8ea87ae9",
+    "mtime": 1797983670.0176833,
+    "seen": 1797984494.974141,
+    "ast_hash": "26b83793463ebd532c7f31fd432582a7",
     "semantic_hash": ""
   },
   "src/services/competenciesService.js": {
@@ -4470,15 +4470,15 @@
     "semantic_hash": ""
   },
   "src/services/consentManager.js": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.8770204,
-    "ast_hash": "23bacc304da2c0052b52d90374915b57",
+    "mtime": 1797810211.636747,
+    "seen": 1797984494.974143,
+    "ast_hash": "0acc99a7aad4cc3db392520cfd56b4d5",
     "semantic_hash": ""
   },
   "src/services/contextualRecommendationService.js": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.877021,
-    "ast_hash": "dfa8c849a2468a8d8c7082e0e48b4f19",
+    "mtime": 1797929842.6755385,
+    "seen": 1797984494.9741442,
+    "ast_hash": "31a39acba4c18e349c9b26f1386568ac",
     "semantic_hash": ""
   },
   "src/services/cookieService.js": {
@@ -4542,9 +4542,9 @@
     "semantic_hash": ""
   },
   "src/services/educationDirectoryService.js": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.8770308,
-    "ast_hash": "35d6aa5259c811e0a35072c99bae9b9c",
+    "mtime": 1797941394.640709,
+    "seen": 1797984494.974157,
+    "ast_hash": "c6035f725312ecb850db89c508d8b97d",
     "semantic_hash": ""
   },
   "src/services/emailService.js": {
@@ -4572,9 +4572,9 @@
     "semantic_hash": ""
   },
   "src/services/establishmentCodeValidationService.js": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.877035,
-    "ast_hash": "03c19d22490d820a62b4bf2100d67096",
+    "mtime": 1797941394.6413088,
+    "seen": 1797984494.9741626,
+    "ast_hash": "e251562fd12d547a3b2ff84ce44c8540",
     "semantic_hash": ""
   },
   "src/services/establishmentService.js": {
@@ -4590,15 +4590,15 @@
     "semantic_hash": ""
   },
   "src/services/feedbackService.js": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.8770378,
-    "ast_hash": "abda747e505bfe4e79f307879fc7c38f",
+    "mtime": 1797941394.6416056,
+    "seen": 1797984494.9741669,
+    "ast_hash": "9047102f0b24458425e600003356b4d5",
     "semantic_hash": ""
   },
   "src/services/formationService.js": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.8770385,
-    "ast_hash": "27e922b26df92007b74a1bc9ad8d9b5f",
+    "mtime": 1797984297.1888387,
+    "seen": 1797984494.9741678,
+    "ast_hash": "033aa421eacbd5a3e3fe7859bab4e8b4",
     "semantic_hash": ""
   },
   "src/services/franceTravail.js": {
@@ -4662,9 +4662,9 @@
     "semantic_hash": ""
   },
   "src/services/matchingAlgorithm.js": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.87705,
-    "ast_hash": "bb98d7e733eead405a923a74573f80aa",
+    "mtime": 1797929842.6757638,
+    "seen": 1797984494.9741848,
+    "ast_hash": "d0136a53fd0d6ec92cd660a9ca37c2ea",
     "semantic_hash": ""
   },
   "src/services/metierCacheService.js": {
@@ -4674,15 +4674,15 @@
     "semantic_hash": ""
   },
   "src/services/metierFeedbackService.js": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.8770514,
-    "ast_hash": "f13a0c3014b90a75dd345bef8fbe3c22",
+    "mtime": 1797932783.4449632,
+    "seen": 1797984494.9741874,
+    "ast_hash": "0ad87c945f4123a0b41aadb5f24d440a",
     "semantic_hash": ""
   },
   "src/services/metierRecommendationService.js": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.8770523,
-    "ast_hash": "cb2aae8dfcb6f23a300e97ba00716c1e",
+    "mtime": 1797810211.636918,
+    "seen": 1797984494.9741883,
+    "ast_hash": "b2ac5c2ffce1929d93735cbb12e54f09",
     "semantic_hash": ""
   },
   "src/services/metierScoringService.js": {
@@ -4692,9 +4692,9 @@
     "semantic_hash": ""
   },
   "src/services/metierService.js": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.877054,
-    "ast_hash": "8b05d217d939600acf9d076a86d0e9ec",
+    "mtime": 1797929842.6759346,
+    "seen": 1797984494.9741905,
+    "ast_hash": "f163264b2b12fc2be595d3b80c78e84d",
     "semantic_hash": ""
   },
   "src/services/metierSyncService.js": {
@@ -4728,9 +4728,9 @@
     "semantic_hash": ""
   },
   "src/services/onisepLyceeService.js": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.877059,
-    "ast_hash": "039fbf678d9e468a031e5486be42c8e2",
+    "mtime": 1797984297.1872158,
+    "seen": 1797984494.9741979,
+    "ast_hash": "6e7571c891e6532ed9f82e1ad58f989b",
     "semantic_hash": ""
   },
   "src/services/openaiService.js": {
@@ -4746,9 +4746,9 @@
     "semantic_hash": ""
   },
   "src/services/parcoursup.js": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.8770618,
-    "ast_hash": "0df85ab2f7de13fa5cee05f67283841f",
+    "mtime": 1797984297.1872993,
+    "seen": 1797984494.9742017,
+    "ast_hash": "e3cd0f900e627d0a543d919674cc40fe",
     "semantic_hash": ""
   },
   "src/services/parcoursupService.js": {
@@ -5418,9 +5418,9 @@
     "semantic_hash": ""
   },
   "tools/generate-seo-headers.js": {
-    "mtime": 1797807338.5058568,
-    "seen": 1797807459.8771946,
-    "ast_hash": "00a1f93c49e985520cb24147ece80b60",
+    "mtime": 1797984297.1858704,
+    "seen": 1797984494.9743602,
+    "ast_hash": "aed3ced8375e1d4c3405002be8845221",
     "semantic_hash": ""
   },
   "tools/generate-sitemap.js": {
@@ -5442,9 +5442,9 @@
     "semantic_hash": ""
   },
   "vercel.json": {
-    "mtime": 1797807338.5058568,
-    "seen": 1797807459.877198,
-    "ast_hash": "fc61c16fd49fc6cb951510808e918497",
+    "mtime": 1797984297.1856875,
+    "seen": 1797984494.9743655,
+    "ast_hash": "4a8a2ced72293bb1371c9137f7c304d2",
     "semantic_hash": ""
   },
   "vite.config.js": {
@@ -5873,10 +5873,46 @@
     "ast_hash": "fef25c3e2c1dcf3a4bfab401ec71e912",
     "semantic_hash": ""
   },
+  "src/components/ConsentGatedAnalytics.jsx": {
+    "mtime": 1797810211.6345873,
+    "seen": 1797984494.9731438,
+    "ast_hash": "922f22aebf558d5b649452e791e1eaea",
+    "semantic_hash": ""
+  },
+  "src/components/DeleteAccountSection.jsx": {
+    "mtime": 1797935825.6858265,
+    "seen": 1797984494.973153,
+    "ast_hash": "9cb08b57a5dd650b81cd71bf3e65f6d4",
+    "semantic_hash": ""
+  },
+  "src/components/SEO/RouteTitles.jsx": {
+    "mtime": 1797810211.6350722,
+    "seen": 1797984494.97323,
+    "ast_hash": "1d10bef309459c6285db4a53cf5ff272",
+    "semantic_hash": ""
+  },
+  "src/components/cleo/CleoMascot.jsx": {
+    "mtime": 1797807468.117877,
+    "seen": 1797984494.973418,
+    "ast_hash": "36331fde8239f835525b09e2e6a9fde9",
+    "semantic_hash": ""
+  },
+  "src/lib/edgeFunctions.js": {
+    "mtime": 1797984297.1859508,
+    "seen": 1797984494.9739265,
+    "ast_hash": "bff30d94f5e8c704a463302bb5b97f8b",
+    "semantic_hash": ""
+  },
+  "src/services/geoService.js": {
+    "mtime": 1797984297.1859934,
+    "seen": 1797984494.9741724,
+    "ast_hash": "28045de2a885e3442253e9b0b6fcff59",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
-    "mtime": 1797807445.7157714,
-    "seen": 1797807459.8772008,
-    "ast_hash": "25c17df479553ae4e01572176af4b49e",
+    "mtime": 1797984038.721329,
+    "seen": 1797984494.9743688,
+    "ast_hash": "132c5d0e80b179ad755de43d2f8f581e",
     "semantic_hash": ""
   }
 }

@@ -263,7 +263,7 @@ const OffersFormationsPage = () => {
           .from('saved_formations')
           .select('*')
           .eq('user_id', user.id);
-        if (Array.isArray(savedF) && savedF.length > 0) allFormations = savedF;
+        if (Array.isArray(savedF)) allFormations = savedF.map((f) => ({ ...f.formation_details, id: f.formation_id }));
       }
 
       setFormations(allFormations);
@@ -295,7 +295,17 @@ const OffersFormationsPage = () => {
         if (error) throw error;
         setSavedJobIds(prev => { const s = new Set(prev); s.delete(jobId); return s; });
       } else {
-        const { error } = await supabase.from('saved_jobs').upsert({ user_id: user.id, job_id: jobId, job_data: job });
+        const { error } = await supabase.from('saved_jobs').upsert({
+          user_id: user.id,
+          job_id: jobId,
+          // title/company/location : champs lus par le tableau de bord
+          job_details: {
+            ...job,
+            title: job.intitule || job.title,
+            company: job.entreprise?.nom || job.company,
+            location: job.lieuTravail?.libelle || job.location,
+          },
+        }, { onConflict: 'user_id,job_id' });
         if (error) throw error;
         setSavedJobIds(prev => new Set([...prev, jobId]));
       }
@@ -314,7 +324,15 @@ const OffersFormationsPage = () => {
         if (error) throw error;
         setSavedFormationIds(prev => { const s = new Set(prev); s.delete(fId); return s; });
       } else {
-        const { error } = await supabase.from('saved_formations').upsert({ user_id: user.id, formation_id: fId, formation_data: formation });
+        const { error } = await supabase.from('saved_formations').upsert({
+          user_id: user.id,
+          formation_id: fId,
+          formation_details: {
+            ...formation,
+            title: formation.libelle_formation || formation.title,
+            provider: formation.etablissements?.[0]?.nom || formation.provider,
+          },
+        }, { onConflict: 'user_id,formation_id' });
         if (error) throw error;
         setSavedFormationIds(prev => new Set([...prev, fId]));
       }

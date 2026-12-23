@@ -115,15 +115,17 @@ const FormationDetailPage = () => {
     setIsSaving(true);
     try {
       if (isSaved) {
-        await supabase.from('saved_formations').delete().eq('user_id', user.id).eq('formation_id', String(id));
+        const { error } = await supabase.from('saved_formations').delete().eq('user_id', user.id).eq('formation_id', String(id));
+        if (error) throw error;
         setIsSaved(false);
         toast({ title: "Retiré", description: "Formation retirée de vos favoris." });
       } else {
-        await supabase.from('saved_formations').insert({
+        const { error } = await supabase.from('saved_formations').insert({
           user_id: user.id,
           formation_id: String(id),
           formation_details: formation
         });
+        if (error) throw error;
         setIsSaved(true);
         toast({ title: "Sauvegardé", description: "Formation ajoutée à vos favoris !" });
       }

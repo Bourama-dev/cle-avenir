@@ -212,15 +212,17 @@ const JobDetailPage = () => {
     setSaveLoading(true);
     try {
       if (isSaved) {
-        await supabase.from('saved_jobs').delete().eq('user_id', user.id).eq('job_id', id);
+        const { error } = await supabase.from('saved_jobs').delete().eq('user_id', user.id).eq('job_id', id);
+        if (error) throw error;
         setIsSaved(false);
         toast({ title: "Offre retirée des favoris" });
       } else {
-        await supabase.from('saved_jobs').insert({
+        const { error } = await supabase.from('saved_jobs').insert({
           user_id: user.id,
           job_id: id,
           job_details: job
         });
+        if (error) throw error;
         setIsSaved(true);
         toast({ title: "Offre sauvegardée !", description: "Retrouvez-la dans votre tableau de bord." });
       }
