@@ -8,8 +8,10 @@ import { RootProviders } from '@/lib/providerConfig';
 import { consentManager } from '@/services/consentManager';
 import '@/index.css';
 import { installDragScroll } from '@/lib/dragScroll';
+import { cleanStoredDrafts } from '@/lib/signupDraft';
 
 installDragScroll();
+cleanStoredDrafts();
 
 // Load analytics trackers only if the user has already consented (returning visitors)
 consentManager.initFromStorage();

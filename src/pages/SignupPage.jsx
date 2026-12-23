@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { ParentalConsentService } from '@/services/parentalConsentService';
 import { birthDateError, calculateAge, CONSENT_AGE } from '@/lib/age';
+import { withoutSecrets } from '@/lib/signupDraft';
 
 import SignupProgress from '@/components/signup/SignupProgress';
 import ParentalConsentModal from '@/components/signup/ParentalConsentModal';
@@ -34,6 +35,8 @@ const SignupPage = () => {
   const BIRTH_STEP = isGoogleFlow ? 3 : 2;
 
   const [currentStep, setCurrentStep] = useState(isGoogleFlow ? 3 : 1);
+  // Étape où reprendre une fois le mot de passe ressaisi (il n'est pas gardé dans le brouillon)
+  const [resumeStep, setResumeStep] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
   const [showParentalModal, setShowParentalModal] = useState(false);
@@ -64,8 +67,8 @@ const SignupPage = () => {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (parsed.currentStep) setCurrentStep(parsed.currentStep);
-        if (parsed.formData) setFormData(parsed.formData);
+        if (parsed.currentStep > 1) setResumeStep(parsed.currentStep);
+        if (parsed.formData) setFormData(prev => ({ ...prev, ...withoutSecrets(parsed.formData) }));
       } catch (e) {}
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -86,8 +89,8 @@ const SignupPage = () => {
   // Persist draft — only in normal flow
   useEffect(() => {
     if (isGoogleFlow) return;
-    localStorage.setItem('signup_draft', JSON.stringify({ currentStep, formData }));
-  }, [isGoogleFlow, currentStep, formData]);
+    localStorage.setItem('signup_draft', JSON.stringify({ currentStep: resumeStep ?? currentStep, formData: withoutSecrets(formData) }));
+  }, [isGoogleFlow, currentStep, resumeStep, formData]);
 
   const handleChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -151,7 +154,8 @@ const SignupPage = () => {
       setShowParentalModal(true);
       return;
     }
-    setCurrentStep(prev => Math.min(prev + 1, TOTAL_STEPS));
+    setCurrentStep(prev => resumeStep ?? Math.min(prev + 1, TOTAL_STEPS));
+    setResumeStep(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -292,6 +296,11 @@ const SignupPage = () => {
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
             >
+              {resumeStep && (
+                <p role="status" className="mb-6 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm text-indigo-700">
+                  Vos réponses sont conservées. Par sécurité, saisissez à nouveau un mot de passe pour reprendre votre inscription.
+                </p>
+              )}
               {renderStep()}
             </motion.div>
           </AnimatePresence>

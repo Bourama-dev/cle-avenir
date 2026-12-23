@@ -3,6 +3,8 @@ import { validateStep, validatePassword } from '@/utils/SignupFormValidation';
 import { SignupService } from '@/services/SignupService';
 import { useToast } from '@/components/ui/use-toast';
 
+import { withoutSecrets } from '@/lib/signupDraft';
+
 const STORAGE_KEY = 'signup_form_progress';
 
 export const useSignupForm = () => {
@@ -48,7 +50,7 @@ export const useSignupForm = () => {
 
   // Save to localStorage on change
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(withoutSecrets(formData)));
   }, [formData]);
 
   const handleFieldChange = (name, value) => {
