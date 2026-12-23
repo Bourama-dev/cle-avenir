@@ -1,8 +1,11 @@
 import { supabase } from '@/lib/customSupabaseClient';
+import { currentLegalVersions, recordTermsAcceptance } from '@/lib/termsAcceptance';
 
 export const SignupDataManager = {
   async createAccount(formData) {
     try {
+      const legalVersions = await currentLegalVersions();
+
       // 1. Create Auth User
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: formData.email,
@@ -13,6 +16,8 @@ export const SignupDataManager = {
             last_name: formData.lastName,
             full_name: `${formData.firstName} ${formData.lastName}`.trim(),
             role: 'user',
+            ...legalVersions,
+            terms_accepted_at: new Date().toISOString(),
             // Read by the profile trigger when the profile row is created, so
             // the link survives signups that wait for email confirmation.
             establishment_code: formData.establishmentId ? formData.establishmentCode : null
@@ -67,6 +72,11 @@ export const SignupDataManager = {
       if (profileError) {
         console.error("Profile update warning:", profileError);
       }
+
+      // Le compte existe déjà : un échec ici ne doit pas bloquer l'utilisateur, l'accord
+      // figure aussi dans les métadonnées du compte.
+      const { error: consentError } = await recordTermsAcceptance(authData.user.id, legalVersions, 'email');
+      if (consentError) console.error("Terms acceptance not saved:", consentError);
 
       return { success: true, user: authData.user };
     } catch (error) {

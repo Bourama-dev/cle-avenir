@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PageHelmet from '@/components/SEO/PageHelmet';
 import { Shield, Lock, Eye, Database, UserCheck, Trash2, Mail, ChevronRight, ArrowLeft, CheckCircle } from 'lucide-react';
+import { PRIVACY_VERSION } from '@/lib/termsAcceptance';
 import { useLegalDocument } from '@/hooks/useLegalDocument';
 import DynamicLegalContent from '@/components/legal/DynamicLegalContent';
 import { AnimatedSection, AnimatedItem } from '@/components/ui/AnimatedSection';
@@ -274,7 +275,7 @@ const PrivacyPage = () => {
 
       </div>
       <div className="border-t border-white/5 py-8 px-6 text-center">
-        <p className="text-slate-600 text-sm">Politique de confidentialite CleAvenir — v2.0 — Avril 2026 — RGPD (UE) 2016/679</p>
+        <p className="text-slate-600 text-sm">Politique de confidentialite CleAvenir — v{PRIVACY_VERSION} — Avril 2026 — RGPD (UE) 2016/679</p>
       </div>
     </div>
     </DynamicLegalContent>

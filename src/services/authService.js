@@ -1,8 +1,11 @@
 import { supabase } from '@/lib/customSupabaseClient';
+import { currentLegalVersions, recordTermsAcceptance } from '@/lib/termsAcceptance';
 
 export const AuthService = {
   async signup(email, password, profileData) {
     try {
+      const legalVersions = await currentLegalVersions();
+
       // 1. Create user in Supabase Auth
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email,
@@ -10,7 +13,9 @@ export const AuthService = {
         options: {
           data: {
             first_name: profileData.first_name,
-            last_name: profileData.last_name
+            last_name: profileData.last_name,
+            ...legalVersions,
+            terms_accepted_at: new Date().toISOString()
           }
         }
       });
@@ -68,6 +73,11 @@ export const AuthService = {
         // We throw here to ensure the caller knows the profile failed, even if auth succeeded
         throw new Error(`Account created, but profile save failed: ${profileError.message}`);
       }
+
+      // Le compte existe déjà : un échec ici ne doit pas bloquer l'utilisateur, l'accord
+      // figure aussi dans les métadonnées du compte.
+      const { error: consentError } = await recordTermsAcceptance(authData.user.id, legalVersions, 'email');
+      if (consentError) console.error('[authService] Terms acceptance not saved:', consentError.message);
 
       // Slack notification (non-blocking — failure must not break signup)
       supabase.functions.invoke('notify-slack-new-user', {
@@ -238,6 +248,10 @@ export const AuthService = {
         }, { onConflict: 'id' });
 
       if (error) throw error;
+
+      // Sans preuve de l'accord, l'inscription n'est pas terminée : l'utilisateur peut réessayer
+      const { error: consentError } = await recordTermsAcceptance(userId, await currentLegalVersions(), 'google');
+      if (consentError) throw consentError;
 
       // Slack notification (non-blocking)
       supabase.functions.invoke('notify-slack-new-user', {

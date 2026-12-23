@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PageHelmet from '@/components/SEO/PageHelmet';
 import { FileText, Users, CreditCard, AlertTriangle, Scale, RefreshCw, ArrowLeft, ChevronDown, CheckCircle } from 'lucide-react';
+import { TERMS_VERSION } from '@/lib/termsAcceptance';
 import { useLegalDocument } from '@/hooks/useLegalDocument';
 import DynamicLegalContent from '@/components/legal/DynamicLegalContent';
 import { AnimatedSection, AnimatedItem } from '@/components/ui/AnimatedSection';
@@ -48,7 +49,7 @@ const TermsPage = () => {
           </AnimatedItem>
           <AnimatedItem>
             <div className="inline-flex items-center gap-2 bg-rose-500/10 border border-rose-500/20 rounded-full px-4 py-2 text-rose-300 text-sm font-medium mb-6">
-              <FileText className="w-4 h-4" /> Version 3.1 — Avril 2026
+              <FileText className="w-4 h-4" /> Version {TERMS_VERSION} — Avril 2026
             </div>
           </AnimatedItem>
           <AnimatedItem>
@@ -259,7 +260,7 @@ const TermsPage = () => {
 
       </div>
       <div className="border-t border-white/5 py-8 px-6 text-center">
-        <p className="text-slate-600 text-sm">CGU CleAvenir v3.1 — Avril 2026 — Tous droits reserves</p>
+        <p className="text-slate-600 text-sm">CGU CleAvenir v{TERMS_VERSION} — Avril 2026 — Tous droits reserves</p>
       </div>
     </div>
     </DynamicLegalContent>
