@@ -108,7 +108,7 @@ function buildVercelJson() {
             "font-src 'self' data: https://fonts.gstatic.com",
             "img-src 'self' data: blob: https:",
             "media-src 'self' blob: https:",
-            "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.vercel-insights.com https://vitals.vercel-insights.com https://*.sentry.io https://www.google-analytics.com https://*.google-analytics.com https://*.metricool.com https://*.onisep.fr https://nominatim.openstreetmap.org",
+            "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.vercel-insights.com https://vitals.vercel-insights.com https://*.sentry.io https://www.google-analytics.com https://*.google-analytics.com https://*.metricool.com https://*.onisep.fr https://nominatim.openstreetmap.org https://data.geopf.fr https://geo.api.gouv.fr https://api-adresse.data.gouv.fr",
             "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://www.googletagmanager.com",
             "object-src 'none'",
             "base-uri 'self'",

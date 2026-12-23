@@ -1,5 +1,34 @@
 import { supabase } from '@/lib/customSupabaseClient';
 import { queueRequest } from './requestQueueService';
+import { getFormationById } from './parcoursup';
+
+// Met une formation Parcoursup au format attendu par la page de détail.
+function toFormationDetails(f) {
+  if (!f) return null;
+  const ps = f.parcoursup ?? {};
+  const pct = (v) => (v === null || v === undefined ? null : `${Math.round(v)} %`);
+  const facts = [
+    ps.selectivite && `Admission : ${ps.selectivite}`,
+    ps.capacite !== null && ps.capacite !== undefined && `${ps.capacite} places proposées (session ${ps.session})`,
+    ps.voeux !== null && ps.voeux !== undefined && `${ps.voeux} vœux reçus`,
+    pct(ps.taux_acces) && `Taux d'accès : ${pct(ps.taux_acces)}`,
+  ].filter(Boolean);
+  return {
+    ...f,
+    id: f.id_formation,
+    title: f.libelle_formation,
+    provider: f.etablissements?.[0]?.nom,
+    provider_name: f.etablissements?.[0]?.nom,
+    location_city: f.ville,
+    region: ps.region,
+    level: f.niveau,
+    type: ps.filiere,
+    provider_url: f.lien,
+    objectives: facts.length > 0 ? facts : null,
+    tags: [ps.filiere, ps.detail, ps.statut].filter(Boolean),
+    diplomas_obtained: [f.libelle_formation],
+  };
+}
 
 export const formationService = {
   getFormationStats: async (formationId) => {
@@ -27,6 +56,8 @@ export const formationService = {
   getFormationWithDetails: async (id) => {
     try {
       if (!id) return null;
+
+      if (String(id).startsWith('psup_')) return toFormationDetails(await getFormationById(String(id)));
 
       // Try enriched formations first
       let { data, error } = await supabase
@@ -176,12 +207,14 @@ export const formationService = {
         }
         return {
           name: c.libelle.substring(0, 20) + (c.libelle.length > 20 ? '...' : ''),
-          salaireMoyen: salaryNum > 0 ? salaryNum : 25000 // Fallback
+          salaireMoyen: salaryNum
         };
-      });
+      }).filter((c) => c.salaireMoyen > 0);
 
-      const avgMin = validSalaries > 0 ? Math.round(totalMin / validSalaries) : 24000;
-      const avgMax = validSalaries > 0 ? Math.round(totalMax / validSalaries) : 35000;
+      // Sans salaire connu, on n'affiche rien plutôt qu'une valeur inventée.
+      if (validSalaries === 0) return null;
+      const avgMin = Math.round(totalMin / validSalaries);
+      const avgMax = Math.round(totalMax / validSalaries);
 
       // Determine global prospects based on keywords in debouches
       let goodProspects = 0;
@@ -195,7 +228,6 @@ export const formationService = {
       return {
         average_salary_min: avgMin,
         average_salary_max: avgMax,
-        employment_rate: 85 + Math.floor(Math.random() * 10), // Simulated between 85 and 95
         prospects,
         chartData
       };

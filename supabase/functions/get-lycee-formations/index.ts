@@ -36,8 +36,9 @@ function normaliseFormation(r: Record<string, unknown>): Formation | null {
 }
 
 async function fetchFormations(uai: string): Promise<{ formations: Formation[]; total: number }> {
-  const urlParams = new URLSearchParams({ size: "100", from: "0" });
-  urlParams.append("facet.ens_code_uai", uai);
+  // L'API ignore le filtre `facet.ens_code_uai` et renvoie alors tout le catalogue national :
+  // on cherche le code UAI en plein texte, puis on ne garde que les lignes de cet établissement.
+  const urlParams = new URLSearchParams({ size: "200", from: "0", q: uai });
 
   const url = `${ONISEP_FORMATIONS_API}?${urlParams}`;
   console.log(`[get-lycee-formations] v2 GET ${url}`);
@@ -52,27 +53,20 @@ async function fetchFormations(uai: string): Promise<{ formations: Formation[]; 
   if (!res.ok) {
     const msg = `API ${res.status}: ${responseText.slice(0, 300)}`;
     console.error(`[get-lycee-formations] FAIL ${msg}`);
-    return { formations: [], total: 0 };
+    throw new Error("upstream_error"); // une panne ne doit pas passer pour "aucune formation"
   }
 
   let data: Record<string, unknown>;
   try {
     data = JSON.parse(responseText) as Record<string, unknown>;
   } catch (_e) {
-    console.error(`[get-lycee-formations] JSON parse error`);
-    return { formations: [], total: 0 };
+    throw new Error("upstream_invalid_json");
   }
 
-  const records = Array.isArray(data?.results)
-    ? (data.results as Record<string, unknown>[])
-    : [];
-  const total = Number(data?.total ?? records.length);
+  const records = (Array.isArray(data?.results) ? (data.results as Record<string, unknown>[]) : [])
+    .filter((r) => str(r.ens_code_uai).toUpperCase() === uai);
 
-  if (records.length > 0) {
-    console.log(
-      `[get-lycee-formations] ${records.length} formations / total ${total}. Keys: ${Object.keys(records[0]).join(", ")}`,
-    );
-  } else {
+  if (records.length === 0) {
     console.warn(`[get-lycee-formations] 0 formations for UAI=${uai}`);
   }
 
@@ -80,7 +74,7 @@ async function fetchFormations(uai: string): Promise<{ formations: Formation[]; 
     .map(normaliseFormation)
     .filter((f): f is Formation => f !== null);
 
-  return { formations, total };
+  return { formations, total: formations.length };
 }
 
 // ── Main Handler ──────────────────────────────────────────────────────────────
@@ -101,7 +95,7 @@ Deno.serve(guarded("get-lycee-formations", async (req) => {
         : await req.json().catch(() => ({}));
 
     const uai = str(body.uai ?? "").toUpperCase();
-    if (!uai) return respond({ formations: [], total: 0, error: "uai required" }, 400);
+    if (!/^\d{7}[A-Z]$/.test(uai)) return respond({ formations: [], total: 0, error: "uai required" }, 400);
 
     const { formations, total } = await fetchFormations(uai);
     return respond({ uai, formations, total });

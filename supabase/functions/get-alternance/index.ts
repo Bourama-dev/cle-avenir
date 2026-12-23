@@ -76,7 +76,7 @@ function normaliseJob(job: Record<string, unknown>, idx: number) {
 
   const url = str(
     apply.url ?? apply.link ?? apply.lien ??
-    job.url ?? job.lien ??
+    job.url ?? job.lien ?? job.lba_url ??
     (typeof job._id === "string" && job._id
       ? `https://labonnealternance.apprentissage.beta.gouv.fr/offre/${job._id}`
       : null)
@@ -244,12 +244,6 @@ Deno.serve(guarded("get-alternance", async (req) => {
     }
     const rawRecruiters: unknown[] = Array.isArray(data.recruiters) ? data.recruiters : [];
 
-    // Debug: log raw structure of first item to diagnose field mapping issues
-    if (rawJobs.length > 0) {
-      console.log('[get-alternance] First raw job keys:', Object.keys(rawJobs[0] as Record<string, unknown>).join(', '));
-      console.log('[get-alternance] First raw job sample:', JSON.stringify(rawJobs[0]).slice(0, 800));
-    }
-
     const allJobs = rawJobs.map((j, i) => normaliseJob(j as Record<string, unknown>, i));
     const allRecruiters = rawRecruiters.map((r, i) => normaliseRecruiter(r as Record<string, unknown>, i));
 
@@ -259,20 +253,12 @@ Deno.serve(guarded("get-alternance", async (req) => {
     const pagedJobs = allJobs.slice(start, start + limit);
 
     console.log(`[get-alternance] OK: ${allJobs.length} jobs, ${allRecruiters.length} recruiters`);
-    console.log(`[get-alternance] Sample normalised job:`, JSON.stringify(pagedJobs[0]).slice(0, 400));
-
     return respond({
       jobs: pagedJobs,
       recruiters: allRecruiters,
       total,
       totalPages,
       page,
-      _debug: {
-        firstRawJob: rawJobs[0] ?? null,
-        firstNormalisedJob: pagedJobs[0] ?? null,
-        firstRawRecruiter: rawRecruiters[0] ?? null,
-        firstNormalisedRecruiter: allRecruiters[0] ?? null,
-      },
     });
 
   } catch (err) {

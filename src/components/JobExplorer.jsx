@@ -46,7 +46,7 @@ const JobExplorer = ({ onNavigate }) => {
   const {
     filters, searchQuery, setSearchQuery, updateFilter, handleFilterChange,
     resetFilters, jobs, loading, error, fetchJobs,
-    totalCount, filteredCount, totalPages, setPage,
+    totalCount, totalPages, setPage,
   } = useJobFilters();
 
   const debouncedSearch = useDebounce(searchQuery, 500);
@@ -83,10 +83,13 @@ const JobExplorer = ({ onNavigate }) => {
   }, []);
 
   useEffect(() => {
-    if (activeTab === 'offers') {
+    if (activeTab !== 'offers') return undefined;
+    // Court délai : la recherche part quand la frappe s'arrête, pas à chaque lettre.
+    const timer = setTimeout(() => {
       fetchJobs();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    }, 350);
+    return () => clearTimeout(timer);
     // fetchJobs is a useCallback([filters]) — it changes whenever filters change,
     // which is exactly when we want to re-run the search.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -172,9 +175,7 @@ const JobExplorer = ({ onNavigate }) => {
                 {!loading && totalCount > 0 && (
                   <ResultsSummary
                     totalResults={totalCount}
-                    filteredResults={filteredCount}
                     filters={filters}
-                    onClearRadius={() => updateFilter('radius', null)}
                   />
                 )}
                 {loading && jobs.length === 0 ? (
@@ -310,7 +311,7 @@ const EmptyOffers = ({ isGeo, radius, onExpand, onReset }) => (
       {isGeo ? 'Aucune offre dans ce secteur' : 'Aucune offre trouvée'}
     </h3>
     <p className={`${isGeo ? 'text-red-700' : 'text-slate-500'} mb-8 max-w-md mx-auto leading-relaxed`}>
-      {isGeo ? `Aucune offre dans un rayon de ${radius} km.` : "Modifiez vos filtres pour élargir la recherche."}
+      {isGeo ? (Number(radius) === 0 ? 'Aucune offre dans cette ville.' : `Aucune offre dans un rayon de ${radius} km.`) : "Modifiez vos filtres pour élargir la recherche."}
     </p>
     <div className="flex flex-col sm:flex-row gap-3 justify-center">
       {isGeo && (

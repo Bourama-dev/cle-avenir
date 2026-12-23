@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { fetchFormations } from '@/services/parcoursup';
+import { extractFormationKeywords } from '@/utils/formationKeywords';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { supabase } from '@/lib/customSupabaseClient';
@@ -82,9 +84,9 @@ const JobCard = ({ job, onSave, isSaved }) => (
         ) : (
           <Button size="sm" variant="outline" disabled>Offre complète non disponible</Button>
         )}
-        {job.codeROME && (
+        {(job.romeCode || job.codeROME) && (
           <Button size="sm" variant="outline" asChild>
-            <a href={`/metier/rome-${job.codeROME?.toLowerCase()}`}>Voir le métier</a>
+            <a href={`/metier/rome-${(job.romeCode || job.codeROME).toLowerCase()}`}>Voir le métier</a>
           </Button>
         )}
       </div>
@@ -103,7 +105,7 @@ const FormationCard = ({ formation, onSave, isSaved }) => {
             <div className="flex items-center gap-2 text-slate-500 text-sm mt-1">
               <GraduationCap className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">
-                {formation.etablissements?.[0]?.libelle_uai || formation.provider || 'Établissement non précisé'}
+                {formation.etablissements?.[0]?.nom || formation.etablissements?.[0]?.libelle_uai || formation.provider || 'Établissement non précisé'}
               </span>
             </div>
           </div>
@@ -194,6 +196,7 @@ const OffersFormationsPage = () => {
         if (Array.isArray(payload)) return payload;
         if (payload && Array.isArray(payload.data)) return payload.data;
         if (payload && Array.isArray(payload.resultats)) return payload.resultats;
+        if (payload && Array.isArray(payload.data?.resultats)) return payload.data.resultats; // get-jobs
         if (payload && Array.isArray(payload.offres)) return payload.offres;
         if (payload != null) console.warn('[OffersFormations] Unexpected payload structure:', payload);
         return [];
@@ -248,29 +251,9 @@ const OffersFormationsPage = () => {
           .maybeSingle();
 
         if (metierData?.libelle) {
-          try {
-            const keyword = metierData.libelle.split('/')[0].trim().split(' ').slice(0, 2).join(' ');
-            const parcoursupUrl = `https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/records?where=libelle_formation%20like%20%22${encodeURIComponent(keyword)}%22&limit=15&select=id_formation,libelle_formation,g_ea_lib_vx,dep_lib,ville,capa_fin`;
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 5000);
-            let pRes;
-            try {
-              pRes = await fetch(parcoursupUrl, { signal: controller.signal });
-            } finally {
-              clearTimeout(timeoutId);
-            }
-            if (pRes.ok) {
-              const pData = await pRes.json();
-              allFormations = (pData.results || []).map(f => ({
-                id_formation: f.id_formation,
-                libelle_formation: f.libelle_formation,
-                etablissements: [{ libelle_uai: f.g_ea_lib_vx, ville: f.ville }],
-                ville: f.ville,
-              }));
-            }
-          } catch (e) {
-            console.warn('Parcoursup fetch failed:', e);
-          }
+          const { metierKeyword } = extractFormationKeywords(metierData.libelle);
+          const { results } = await fetchFormations({ q: metierKeyword || metierData.libelle, limit: 15 });
+          allFormations = results;
         }
       }
 

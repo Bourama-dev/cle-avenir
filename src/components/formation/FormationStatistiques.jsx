@@ -34,6 +34,7 @@ const FormationStatistiques = ({ stats, careers }) => {
           </CardContent>
         </Card>
 
+        {stats.employment_rate != null && (
         <Card className="border-slate-200 shadow-sm relative overflow-hidden">
            <div className="absolute top-0 right-0 p-4 opacity-10">
             <Users className="w-16 h-16 text-emerald-600" />
@@ -46,6 +47,7 @@ const FormationStatistiques = ({ stats, careers }) => {
             <p className="text-sm text-slate-600 font-medium">à 6 mois post-diplôme</p>
           </CardContent>
         </Card>
+        )}
 
         <Card className="border-slate-200 shadow-sm relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 opacity-10">

@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { supabase } from '@/lib/customSupabaseClient';
+import { invokeEdge } from '@/lib/edgeFunctions';
 
 const PAGE_SIZE = 20;
 
@@ -11,10 +11,13 @@ const useCompanySearch = ({ location, romeCodes, contract, distance, keywords })
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
 
-  // Abort controller ref to cancel in-flight requests on param change
-  const abortRef = useRef(null);
+  // Seule la dernière recherche lancée a le droit d'afficher son résultat
+  const requestRef = useRef(0);
 
   const fetchCompanies = useCallback(async (pageNum = 1) => {
+    const requestId = ++requestRef.current;
+    const isStale = () => requestId !== requestRef.current;
+
     // Require valid coordinates
     const lat = location?.lat ? Number(location.lat) : null;
     const lon = location?.lon ? Number(location.lon) : null;
@@ -23,11 +26,9 @@ const useCompanySearch = ({ location, romeCodes, contract, distance, keywords })
       setTotal(0);
       setTotalPages(0);
       setError(null);
+      setLoading(false);
       return;
     }
-
-    // Cancel previous request
-    if (abortRef.current) abortRef.current.abort();
 
     setLoading(true);
     setError(null);
@@ -44,12 +45,8 @@ const useCompanySearch = ({ location, romeCodes, contract, distance, keywords })
       if (keywords && keywords.trim().length > 1) payload.job = keywords.trim();
       if (contract && contract !== 'all') payload.contract = contract;
 
-      const { data, error: fnError } = await supabase.functions.invoke('get-companies', {
-        body: payload,
-      });
-
-      if (fnError) throw new Error(fnError.message);
-      if (!data) throw new Error('Aucune donnée reçue');
+      const data = await invokeEdge('get-companies', payload);
+      if (isStale()) return;
 
       if (data.warning) {
         setError(data.warning);
@@ -65,12 +62,12 @@ const useCompanySearch = ({ location, romeCodes, contract, distance, keywords })
       setPage(pageNum);
 
     } catch (err) {
-      if (err?.name === 'AbortError') return;
+      if (isStale()) return;
       console.error('[useCompanySearch]', err);
       setError('Impossible de charger les entreprises. Veuillez réessayer.');
       setCompanies([]);
     } finally {
-      setLoading(false);
+      if (!isStale()) setLoading(false);
     }
   }, [location?.lat, location?.lon, romeCodes, contract, distance, keywords]);
 

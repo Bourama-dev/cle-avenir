@@ -49,9 +49,10 @@ const CityAutocomplete = ({ value, onCitySelect, placeholder = "Ville, région o
         let query = supabase
           .from('city')
           .select('id, Ville, "Code Postal", dep_code, latitude, longitude, région, département')
+          .order('Ville', { ascending: true })
           .limit(15);
 
-        const cleanSearch = debouncedSearch.trim().replace(/[%,]/g, '');
+        const cleanSearch = debouncedSearch.trim().replace(/[%,()"\\]/g, '');
 
         if (/^\d+$/.test(cleanSearch)) {
            // NUMERIC SEARCH (Zip or Dep code)
@@ -78,6 +79,11 @@ const CityAutocomplete = ({ value, onCitySelect, placeholder = "Ville, région o
           if (!exists) return acc.concat([current]);
           return acc;
         }, []);
+
+        // Les villes dont le nom commence par la saisie passent avant celles trouvées par région/département
+        const typed = cleanSearch.toLowerCase();
+        const rank = (c) => (c.Ville.toLowerCase() === typed ? 0 : c.Ville.toLowerCase().startsWith(typed) ? 1 : 2);
+        uniqueCities.sort((a, b) => rank(a) - rank(b));
 
         setSuggestions(uniqueCities);
         // Only open if we have results and user is focused

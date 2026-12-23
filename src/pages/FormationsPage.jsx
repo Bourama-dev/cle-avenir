@@ -19,7 +19,7 @@ import { useNavigate } from 'react-router-dom';
 import { extractFormationKeywords } from '@/utils/formationKeywords';
 import { fetchFormations } from '@/services/parcoursup';
 import FormationDetailsPanel from '@/components/FormationDetailsPanel';
-import { calculateDistance } from '@/services/LocationFilterService';
+import { searchCommunes } from '@/services/geoService';
 import EnhancedFormationFilters from '@/components/formation-explorer/EnhancedFormationFilters';
 import { normalizeStr } from '@/utils/stringUtils';
 
@@ -51,7 +51,7 @@ const FormationsPage = ({ setAllFormations }) => {
   const [sectorFilter, setSectorFilter] = useState('all');
   const [levelFilter, setLevelFilter] = useState('all');
   const [formationTypeFilter, setFormationTypeFilter] = useState('all');
-  const [distanceFilter, setDistanceFilter] = useState('100');
+  const [distanceFilter, setDistanceFilter] = useState('30');
   const [remoteFilter, setRemoteFilter] = useState(false);
 
   // Active search params (snapshot used for actual fetching) — pre-fill from ?q= URL param
@@ -60,12 +60,11 @@ const FormationsPage = ({ setAllFormations }) => {
     ville: '',
     latitude: null,
     longitude: null,
-    radius: '100',
   }));
 
   // --- Refs ---
   const offsetRef = useRef(0);
-  const isFetchingRef = useRef(false);
+  const requestRef = useRef(0);
 
   const navigate = useNavigate();
   const reduce = useReducedMotion();
@@ -105,10 +104,10 @@ const FormationsPage = ({ setAllFormations }) => {
 
   // --- 1. Fetching Logic ---
   const fetchBatch = useCallback(async (offset = 0, reset = false) => {
-    if (isFetchingRef.current) return;
+    // Un changement de filtre remplace la recherche en cours : seule la dernière réponse est affichée.
+    const requestId = ++requestRef.current;
 
     try {
-      isFetchingRef.current = true;
       if (reset) {
         setInitialLoading(true);
       } else {
@@ -120,10 +119,17 @@ const FormationsPage = ({ setAllFormations }) => {
         limit: API_BATCH_SIZE,
         offset: offset,
         q: activeSearchParams.q || undefined,
-        ville: activeSearchParams.ville || undefined
+        ville: activeSearchParams.ville || undefined,
+        latitude: activeSearchParams.latitude,
+        longitude: activeSearchParams.longitude,
+        radius: distanceFilter,
+        sector: sectorFilter,
+        niveau: levelFilter,
+        source: formationTypeFilter === 'Alternance' ? 'apprentissage' : undefined
       };
 
       const response = await fetchFormations(params);
+      if (requestId !== requestRef.current) return;
 
       if (response.success) {
         const newResults = response.results || [];
@@ -159,11 +165,12 @@ const FormationsPage = ({ setAllFormations }) => {
         setAllFetchedFormations([]);
       }
     } finally {
-      isFetchingRef.current = false;
-      setInitialLoading(false);
-      setIsFetchingBatch(false);
+      if (requestId === requestRef.current) {
+        setInitialLoading(false);
+        setIsFetchingBatch(false);
+      }
     }
-  }, [activeSearchParams, setAllFormations]);
+  }, [activeSearchParams, distanceFilter, sectorFilter, levelFilter, formationTypeFilter, setAllFormations]);
 
   // --- 2. Effects ---
   useEffect(() => {
@@ -176,27 +183,7 @@ const FormationsPage = ({ setAllFormations }) => {
   const filteredFetchedData = useMemo(() => {
     let data = allFetchedFormations;
 
-    if (sectorFilter && sectorFilter !== 'all') {
-      data = data.filter(f => {
-        const title = normalizeStr(f.libelle_formation);
-        const fili = normalizeStr(f.fili || '');
-        if (sectorFilter === 'informatique') return title.includes('informatique') || title.includes('numerique') || title.includes('web') || title.includes('developpeur') || title.includes('systeme') || title.includes('reseau') || fili.includes('informatique');
-        if (sectorFilter === 'sante') return title.includes('infirmier') || title.includes('sante') || title.includes('medecin') || title.includes('pharmacie') || title.includes('kinesitherapeute') || title.includes('aide soignant') || fili.includes('sante');
-        if (sectorFilter === 'commerce') return title.includes('commerce') || title.includes('vente') || title.includes('marketing') || title.includes('gestion') || title.includes('management') || title.includes('comptabilite') || fili.includes('commerce');
-        if (sectorFilter === 'sciences') return title.includes('science') || title.includes('chimie') || title.includes('physique') || title.includes('ingenieur') || title.includes('mathematique') || fili.includes('ing') || fili.includes('science');
-        if (sectorFilter === 'droit') return title.includes('droit') || title.includes('juridique') || title.includes('notaire') || title.includes('politique') || fili.includes('droit');
-        if (sectorFilter === 'arts') return title.includes('art') || title.includes('design') || title.includes('communication') || title.includes('graphisme') || title.includes('audiovisuel') || fili.includes('art');
-        if (sectorFilter === 'education') return title.includes('education') || title.includes('enseignement') || title.includes('professeur') || title.includes('pedagogie') || fili.includes('education');
-        if (sectorFilter === 'tourisme') return title.includes('tourisme') || title.includes('hotel') || title.includes('restauration') || title.includes('cuisinier') || fili.includes('tourisme');
-        return true;
-      });
-    }
-
-    if (levelFilter && levelFilter !== 'all') {
-      // Use niveau from API when available, otherwise derive from title
-      data = data.filter(f => (f.niveau || getFormationLevel(f)) === levelFilter);
-    }
-
+    // Mot-clé, ville, rayon, secteur et niveau sont déjà appliqués par le serveur sur tout le catalogue.
     if (formationTypeFilter && formationTypeFilter !== 'all') {
       data = data.filter(f => {
         const title = normalizeStr(f.libelle_formation);
@@ -217,14 +204,15 @@ const FormationsPage = ({ setAllFormations }) => {
       });
     }
 
-    // Parcoursup data has no GPS coordinates, so client-side radius filtering is
-    // not possible. Location filtering is handled server-side by the ville parameter
-    // (via handleSearchSubmit → fetchBatch). No client-side location filter needed.
-
     return data;
-  }, [allFetchedFormations, sectorFilter, levelFilter, formationTypeFilter, remoteFilter]);
+  }, [allFetchedFormations, formationTypeFilter, remoteFilter]);
 
   const totalPagesInFetched = Math.ceil(filteredFetchedData.length / UI_PAGE_SIZE);
+  const allLoaded = allFetchedFormations.length >= serverTotalCount;
+  // Le serveur connaît le total ; seuls les filtres locaux obligent à compter ce qui est chargé.
+  const totalPages = Math.max(1, remoteFilter || formationTypeFilter !== 'all'
+    ? totalPagesInFetched
+    : Math.ceil(Math.min(serverTotalCount, 10000) / UI_PAGE_SIZE));
 
   const displayedFormations = useMemo(() => {
     const startIndex = (currentPage - 1) * UI_PAGE_SIZE;
@@ -234,27 +222,34 @@ const FormationsPage = ({ setAllFormations }) => {
 
 
   // --- 4. Handlers ---
-  const handleCityChange = (text, data) => {
-    setCityInputValue(text);
-    setSelectedCityData(data);
-  };
-
-  const handleSearchSubmit = () => {
-    const lat = selectedCityData ? selectedCityData.latitude : null;
-    const lon = selectedCityData ? selectedCityData.longitude : null;
-
+  const applySearch = (city = selectedCityData, cityText = cityInputValue) => {
     setActiveSearchParams({
       q: searchTerm,
-      ville: cityInputValue,
-      latitude: lat,
-      longitude: lon,
-      radius: distanceFilter
+      ville: cityText,
+      latitude: city?.latitude ?? null,
+      longitude: city?.longitude ?? null
     });
-
-    setCurrentPage(1);
-    offsetRef.current = 0;
     setSelectedFormation(null); // Close panel on new search
   };
+
+  const handleCityChange = async (text, data) => {
+    setCityInputValue(text);
+    setSelectedCityData(data);
+    if (!data) {
+      if (!text) applySearch(null, '');
+      return;
+    }
+    let city = data;
+    if (!city.latitude || !city.longitude) {
+      // Certaines grandes villes (Lyon…) n'ont pas de coordonnées dans notre table
+      const [match] = await searchCommunes(text).catch(() => []);
+      if (match) city = { ...data, latitude: match.lat, longitude: match.lon };
+      setSelectedCityData(city);
+    }
+    applySearch(city, text);
+  };
+
+  const handleSearchSubmit = () => applySearch();
 
   const handlePageChange = async (newPage) => {
     setCurrentPage(newPage);
@@ -285,7 +280,7 @@ const FormationsPage = ({ setAllFormations }) => {
     setSectorFilter('all');
     setLevelFilter('all');
     setFormationTypeFilter('all');
-    setDistanceFilter('100');
+    setDistanceFilter('30');
     setRemoteFilter(false);
     setCurrentPage(1);
     offsetRef.current = 0;
@@ -294,8 +289,7 @@ const FormationsPage = ({ setAllFormations }) => {
       q: '',
       ville: '',
       latitude: null,
-      longitude: null,
-      radius: '100'
+      longitude: null
     });
   };
 
@@ -429,7 +423,18 @@ const FormationsPage = ({ setAllFormations }) => {
             <div className="xl:col-span-2 text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
               <Search className="h-12 w-12 text-slate-300 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-slate-900 dark:text-white">Aucune formation trouvée</h3>
-              <p className="text-slate-500 dark:text-slate-400">Essayez de modifier vos critères de recherche.</p>
+              <p className="text-slate-500 dark:text-slate-400 px-4">
+                {formationTypeFilter === 'Alternance'
+                  ? "Parcoursup publie très peu de formations en alternance. Consultez l'onglet Alternance des offres."
+                  : ['CAP/BEP', 'BAC'].includes(levelFilter)
+                    ? 'Ce catalogue ne contient que des formations après le bac. Pour un CAP ou un bac, cherchez un lycée.'
+                    : 'Essayez de modifier vos critères de recherche.'}
+              </p>
+              {(formationTypeFilter === 'Alternance' || ['CAP/BEP', 'BAC'].includes(levelFilter)) && (
+                <Button variant="outline" className="mt-4 h-11" onClick={() => navigate(formationTypeFilter === 'Alternance' ? '/offres-emploi' : '/lycees')}>
+                  {formationTypeFilter === 'Alternance' ? 'Voir les offres' : 'Voir les lycées'}
+                </Button>
+              )}
             </div>
           ) : (
             displayedFormations.map((formation, idx) => {
@@ -528,13 +533,13 @@ const FormationsPage = ({ setAllFormations }) => {
             <ChevronLeft className="h-5 w-5" />
           </Button>
           <span className="text-sm font-medium text-slate-600 dark:text-slate-400">
-            Page {currentPage} sur {Math.max(totalPagesInFetched, 1)}
+            Page {currentPage} sur {totalPages}
           </span>
           <Button
             variant="outline"
             size="icon"
             onClick={() => handlePageChange(currentPage + 1)}
-            disabled={currentPage === totalPagesInFetched && allFetchedFormations.length >= serverTotalCount}
+            disabled={isFetchingBatch || (currentPage >= totalPages && allLoaded) || currentPage >= 500}
             className="rounded-full h-11 w-11"
           >
             <ChevronRight className="h-5 w-5" />

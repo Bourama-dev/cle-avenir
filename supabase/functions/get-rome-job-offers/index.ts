@@ -78,21 +78,24 @@ Deno.serve(guarded("get-rome-job-offers", async (req) => {
       return emptyResult();
     }
 
-    // France Travail API uses range header for pagination: "0-<limit-1>"
+    // La pagination France Travail passe par le paramètre `range` (l'en-tête HTTP Range est ignoré).
     const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 50);
     const rangeEnd = safeLimit - 1;
 
     const url = new URL(JOBS_API);
     url.searchParams.set('codeROME', String(code));
     url.searchParams.set('sort', '1'); // sort by date
+    url.searchParams.set('range', `0-${rangeEnd}`);
 
     const res = await fetch(url.toString(), {
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: 'application/json',
-        Range: `0-${rangeEnd}`,
       },
+      signal: AbortSignal.timeout(12_000),
     });
+
+    if (res.status === 204) return emptyResult(); // aucune offre pour ce métier
 
     if (!res.ok) {
       const text = await res.text();

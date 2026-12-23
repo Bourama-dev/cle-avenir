@@ -1,4 +1,4 @@
-// v1.4 — real Parcoursup admission stats + working city filter (ville_etab)
+// v1.5 — recherche ODSQL (`where`), rayon géographique, niveau et secteur côté serveur, fiche par identifiant
 import { corsHeaders } from "./cors.ts";
 import { guarded } from "../_shared/guard.ts";
 
@@ -111,7 +111,8 @@ function normalizeParcoursup(r: Record<string, unknown>): Formation {
 
   return {
     parcoursup,
-    id_formation: uai ? `psup_${uai}_${fili || "x"}` : slugId("psup", title),
+    // cod_aff_form est unique par formation ; UAI + filière confondait toutes les licences d'une université.
+    id_formation: r["cod_aff_form"] ? `psup_${str(r["cod_aff_form"])}` : slugId("psup", `${uai}_${title}`),
     g_ea_lib_vx: etab,
     libelle_formation: title,
     description: buildPsupDesc(r, fili),
@@ -119,7 +120,7 @@ function normalizeParcoursup(r: Record<string, unknown>): Formation {
     etablissements: [{ nom: etab, ville }],
     source,
     lien: lien || undefined,
-    niveau: filiToNiveau(fili),
+    niveau: /^formation bac \+ 3/i.test(title) ? "BAC+3" : filiToNiveau(fili), // bachelors d'écoles d'ingénieurs
     tags,
   };
 }
@@ -144,41 +145,115 @@ function buildPsupDesc(r: Record<string, unknown>, fili: string): string {
   return parts.join(" — ") || "Formation supérieure disponible sur Parcoursup.";
 }
 
-async function fetchParcoursup(params: { q: string; ville: string; limit: number; offset: number; extraSearch?: string }) {
-  const { q, ville, limit, offset, extraSearch } = params;
-  const sp = new URLSearchParams();
-  sp.set("limit", String(Math.min(limit, 100)));
-  sp.set("offset", String(offset));
-  sp.set("lang", "fr");
-  sp.set("timezone", "Europe/Paris");
+// ── Construction de la requête ───────────────────────────────────────────────
+// L'API v2.1 ignore le paramètre `search` : sans clause `where`, elle renvoie tout le catalogue.
+const API_WINDOW = 10_000; // offset + limit maximum accepté par l'API
 
-  const searchTerm = extraSearch ? `${extraSearch}${q ? " " + q : ""}` : q;
-  if (searchTerm) sp.set("search", searchTerm);
-  // The dataset's city field is ville_etab (e.g. "Paris 20e  Arrondissement"); search() is case-insensitive.
-  const safeVille = ville.replace(/['"\\%]/g, "").slice(0, 100);
-  if (safeVille) sp.set("where", `search(ville_etab, '${safeVille}')`);
+const STOPWORDS = new Set([
+  "de", "du", "des", "le", "la", "les", "et", "ou", "en", "au", "aux", "un", "une", "par", "pour", "sur",
+  "dans", "avec", "sans", "formation", "formations", "agent", "agente", "employe", "employee", "charge",
+  "chargee", "responsable", "technicien", "technicienne", "metier", "metiers", "etude", "etudes", "accueil", "conseil",
+]);
 
-  const url = `${PARCOURSUP_API}?${sp.toString()}`;
-  console.log("[psup] GET", url);
+const SECTOR_TERMS: Record<string, string[]> = {
+  informatique: ["informatique", "numérique", "web", "réseaux", "cybersécurité"],
+  sante: ["santé", "infirmier", "sanitaire", "social", "orthophoniste", "pharmacie"],
+  commerce: ["commerce", "commercial", "gestion", "management", "comptabilité", "marketing"],
+  sciences: ["sciences", "ingénieur", "physique", "chimie", "mathématiques"],
+  droit: ["droit", "juridique", "politique"],
+  arts: ["art", "design", "communication", "audiovisuel"],
+  education: ["éducation", "enseignement", "professorat"],
+  tourisme: ["tourisme", "hôtellerie", "restauration"],
+};
 
-  try {
-    const res = await fetch(url, {
-      headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(10_000),
-    });
-    const text = await res.text();
-    if (!res.ok) {
-      console.error("[psup] error", res.status, text.slice(0, 300));
-      return { results: [], total: 0 };
-    }
-    const data = JSON.parse(text);
-    const records: Record<string, unknown>[] = Array.isArray(data?.results) ? data.results : [];
-    console.log("[psup] records", records.length, "total", data?.total_count);
-    return { results: records.map(normalizeParcoursup), total: data?.total_count ?? records.length };
-  } catch (e) {
-    console.error("[psup] fetch failed", e);
-    return { results: [], total: 0 };
+// Mêmes correspondances que filiToNiveau(), exprimées en valeurs du champ `fili`.
+const NIVEAU_WHERE: Record<string, string> = {
+  "BAC+2": 'fili in ("BTS","CPGE")',
+  "BAC+3": '(not (fili in ("BTS","CPGE","Ecole d\'Ingénieur")) or startswith(lib_for_voe_ins, "Formation Bac + 3"))',
+  "BAC+5": '(fili = "Ecole d\'Ingénieur" and not startswith(lib_for_voe_ins, "Formation Bac + 3"))',
+};
+
+const clean = (v: string) => v.replace(/["'\\%*?()]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
+
+function keywordsOf(q: string): string[] {
+  const words = clean(q).split(/[\s/,;:.\-–]+/).filter((w) => {
+    const n = w.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return n.length >= 3 && !STOPWORDS.has(n);
+  });
+  return [...new Set(words.map((w) => w.toLowerCase()))].slice(0, 6);
+}
+
+interface Search {
+  q: string; ville: string; sector: string; niveau: string; source: string;
+  lat: number | null; lon: number | null; radius: number;
+  limit: number; offset: number;
+}
+
+const APPRENTISSAGE_WHERE = '(search("apprentissage") or search("alternance"))';
+
+function buildWhere(p: Search, words: string[], operator: "and" | "or"): { where: string; orderBy: string } {
+  const clauses: string[] = [];
+  const orderBy = "cod_aff_form"; // ordre stable : indispensable pour paginer sans doublon
+
+  if (words.length > 0) clauses.push(`(${words.map((w) => `search("${w}")`).join(` ${operator} `)})`);
+  if (SECTOR_TERMS[p.sector]) clauses.push(`(${SECTOR_TERMS[p.sector].map((t) => `search(lib_for_voe_ins, "${t}")`).join(" or ")})`);
+  if (NIVEAU_WHERE[p.niveau]) clauses.push(NIVEAU_WHERE[p.niveau]);
+  if (p.source === "apprentissage") clauses.push(APPRENTISSAGE_WHERE);
+
+  if (p.lat !== null && p.lon !== null) {
+    const point = `geom'POINT(${p.lon} ${p.lat})'`;
+    clauses.push(`within_distance(g_olocalisation_des_formations, ${point}, ${p.radius}km)`);
+  } else if (clean(p.ville)) {
+    clauses.push(`search(ville_etab, "${clean(p.ville)}")`);
   }
+  return { where: clauses.join(" and "), orderBy };
+}
+
+async function queryParcoursup(params: Record<string, string>) {
+  const url = `${PARCOURSUP_API}?${new URLSearchParams({ timezone: "Europe/Paris", ...params })}`;
+  let lastError = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, 500));
+    try {
+      const res = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(10_000) });
+      if (res.ok) {
+        const data = await res.json();
+        const records: Record<string, unknown>[] = Array.isArray(data?.results) ? data.results : [];
+        return { results: records.map(normalizeParcoursup), total: Number(data?.total_count ?? records.length) };
+      }
+      lastError = `HTTP ${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}`;
+      if (res.status < 500 && res.status !== 429) break;
+    } catch (e) {
+      lastError = String(e);
+    }
+  }
+  console.error("[psup] query failed", lastError, url);
+  throw new Error("upstream_error");
+}
+
+async function searchFormations(p: Search) {
+  // Le catalogue ne contient que du post-bac : aucun CAP/BEP ni bac à proposer.
+  if (p.niveau && !NIVEAU_WHERE[p.niveau]) return { results: [] as Formation[], total: 0 };
+  if (p.offset >= API_WINDOW) return { results: [] as Formation[], total: 0 };
+  const limit = Math.min(p.limit, API_WINDOW - p.offset);
+  const words = keywordsOf(p.q);
+
+  const run = (terms: string[], operator: "and" | "or" = "and") => {
+    const { where, orderBy } = buildWhere(p, terms, operator);
+    return queryParcoursup({
+      limit: String(limit),
+      offset: String(p.offset),
+      order_by: orderBy,
+      ...(where ? { where } : {}),
+    });
+  };
+
+  let found = await run(words);
+  // Aucun intitulé ne contient tous les mots : on garde le mot principal (le premier, en français),
+  // puis à défaut n'importe lequel d'entre eux.
+  if (found.total === 0 && words.length > 1) found = await run([words[0]]);
+  if (found.total === 0 && words.length > 1) found = await run(words, "or");
+  return found;
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
@@ -197,53 +272,43 @@ Deno.serve(guarded("parcoursup-api", async (req) => {
       : await req.json().catch(() => ({}));
 
     const action = str(body.action) || "formations";
-    const q = str(body.q);
-    const ville = str(body.ville);
-    const limit = Math.min(Math.max(Number(body.limit) || 50, 1), 100);
-    const offset = Math.max(Number(body.offset) || 0, 0);
 
+    if (action === "formation_details") {
+      const code = str(body.id).replace(/^psup_/, "");
+      if (!/^\d{1,8}$/.test(code)) return json({ success: false, error: "invalid_id" }, 400);
+      const { results } = await queryParcoursup({ limit: "1", where: `cod_aff_form = "${code}"` });
+      return results[0] ? json({ success: true, result: results[0] }) : json({ success: false, error: "not_found" });
+    }
     if (action !== "formations") {
       return json({ success: false, error: 'unknown_action' }, 400);
     }
 
-    const half = Math.ceil(limit / 2);
-    const halfOffset = Math.floor(offset / 2);
+    const coord = (v: unknown, max: number) => {
+      const n = Number(v);
+      return v !== null && v !== undefined && v !== "" && Number.isFinite(n) && n !== 0 && Math.abs(n) <= max ? n : null;
+    };
+    const lat = coord(body.latitude, 90);
+    const lon = coord(body.longitude, 180);
 
-    // Two parallel Parcoursup queries: general + alternance-specific
-    const [general, alternance] = await Promise.allSettled([
-      fetchParcoursup({ q, ville, limit: half, offset: halfOffset }),
-      fetchParcoursup({ q, ville, limit: half, offset: halfOffset, extraSearch: "apprentissage alternance" }),
-    ]);
-
-    const generalData = general.status === "fulfilled" ? general.value : { results: [], total: 0 };
-    const altData = alternance.status === "fulfilled" ? alternance.value : { results: [], total: 0 };
-
-    if (general.status === "rejected") console.error("[psup-general] rejected", general.reason);
-    if (alternance.status === "rejected") console.error("[psup-alt] rejected", alternance.reason);
-
-    // Interleave so both types appear together
-    const merged: Formation[] = [];
-    const max = Math.max(generalData.results.length, altData.results.length);
-    for (let i = 0; i < max; i++) {
-      if (i < generalData.results.length) merged.push(generalData.results[i]);
-      if (i < altData.results.length) merged.push(altData.results[i]);
-    }
-
-    const seen = new Set<string>();
-    const deduped = merged.filter(f => {
-      if (seen.has(f.id_formation)) return false;
-      seen.add(f.id_formation);
-      return true;
+    const { results, total } = await searchFormations({
+      q: str(body.q),
+      ville: str(body.ville),
+      sector: str(body.sector),
+      niveau: str(body.niveau),
+      source: str(body.source),
+      lat: lat !== null && lon !== null ? lat : null,
+      lon: lat !== null && lon !== null ? lon : null,
+      radius: Math.min(Math.max(Number(body.radius) || 30, 1), 200),
+      limit: Math.min(Math.max(Number(body.limit) || 50, 1), 100),
+      offset: Math.max(Math.floor(Number(body.offset) || 0), 0),
     });
 
-    const altCount = deduped.filter(f => f.source === "apprentissage").length;
-    console.log(`[parcoursup-api] OK — general:${generalData.results.length} alt:${altData.results.length} alternance_final:${altCount} total:${deduped.length}`);
-
+    const apprentissage = results.filter((f) => f.source === "apprentissage").length;
     return json({
       success: true,
-      results: deduped,
-      total: generalData.total + altData.total,
-      sources: { parcoursup: deduped.filter(f => f.source === "parcoursup").length, apprentissage: altCount },
+      results,
+      total,
+      sources: { parcoursup: results.length - apprentissage, apprentissage },
     });
 
   } catch (err) {

@@ -4,7 +4,9 @@ import { guarded } from "../_shared/guard.ts";
 type TokenCache = { token: string; expiresAt: number };
 let TOKEN_CACHE: TokenCache | null = null;
 
-const API_PAGE_SIZE = 100; // France Travail max per Range request
+const API_PAGE_SIZE = 100; // France Travail accepte au plus 150 résultats par appel
+const API_START_MAX = 3000; // France Travail refuse un début de plage au-delà de 3000
+const DEFAULT_DISTANCE_KM = 25;
 const JOBS_API = "https://api.francetravail.io/partenaire/offresdemploi/v2/offres/search";
 
 const AUTH_URLS = [
@@ -59,18 +61,75 @@ async function getToken(clientId: string, secret: string): Promise<string> {
   throw new Error(`Auth failed: ${lastErr}`);
 }
 
-// Converts a French postal code to an INSEE commune code using the official geo API.
-// France Travail API requires INSEE codes (e.g. "33063") not postal codes ("33000").
-async function resolveInseeCode(postalCode: string): Promise<string | null> {
+// Convertit un code postal ou un nom de ville en code INSEE via l'API Géo officielle :
+// France Travail n'accepte que des codes INSEE ("33063"), ni code postal ni nom.
+async function resolveInseeCode(input: string): Promise<string | null> {
+  const criterion = /^\d{5}$/.test(input)
+    ? `codePostal=${input}`
+    : `nom=${encodeURIComponent(input)}&boost=population`;
   try {
-    const url = `https://geo.api.gouv.fr/communes?codePostal=${encodeURIComponent(postalCode)}&fields=code&limit=1`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(3_000) });
+    const url = `https://geo.api.gouv.fr/communes?${criterion}&fields=code&limit=1`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(4_000) });
     if (!res.ok) return null;
     const communes = await res.json() as Array<{ code: string }>;
     return communes[0]?.code ?? null;
   } catch {
     return null;
   }
+}
+
+// Les titres de métiers contiennent des signes que la recherche France Travail prend au pied de la
+// lettre : "Infirmier(e) H/F" ne renvoie rien alors que "Infirmier" fonctionne.
+function cleanKeywords(raw: string): string {
+  return raw
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\b[HF]\s*\/\s*[HF]\b/gi, " ")
+    .replace(/[()"«»\[\]{}<>|;:!?]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(" ")
+    .slice(0, 7)
+    .join(" ")
+    .slice(0, 120);
+}
+
+type SearchResult = { ok: boolean; status: number; results: unknown[]; total: number };
+
+// Une recherche France Travail, avec une seconde tentative en cas d'incident passager.
+async function searchOffers(params: URLSearchParams, start: number, size: number, clientId: string, clientSecret: string): Promise<SearchResult> {
+  const query = new URLSearchParams(params);
+  // La pagination passe par le paramètre `range` ; l'en-tête HTTP Range est ignoré par l'API.
+  query.set("range", `${start}-${start + size - 1}`);
+  const url = `${JOBS_API}?${query}`;
+
+  let status = 0;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, 600));
+    const token = await getToken(clientId, clientSecret);
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+        signal: AbortSignal.timeout(12_000),
+      });
+    } catch (e) {
+      console.error("[get-jobs] network error:", e);
+      status = 0;
+      continue;
+    }
+    if (res.status === 204) return { ok: true, status: 204, results: [], total: 0 };
+    if (res.ok) {
+      const data = await res.json();
+      const results = Array.isArray(data?.resultats) ? data.resultats : [];
+      const total = parseTotalFromContentRange(res.headers.get("Content-Range")) ?? start + results.length;
+      return { ok: true, status: res.status, results, total };
+    }
+    status = res.status;
+    console.error(`[get-jobs] API error ${status}: ${(await res.text().catch(() => "")).slice(0, 300)} — ${url}`);
+    if (status === 401) { TOKEN_CACHE = null; continue; } // jeton expiré : on en redemande un
+    if (status !== 429 && status < 500) break;
+  }
+  return { ok: false, status, results: [], total: 0 };
 }
 
 Deno.serve(guarded("get-jobs", async (req) => {
@@ -100,9 +159,8 @@ Deno.serve(guarded("get-jobs", async (req) => {
       return empty("credentials_missing");
     }
 
-    let token: string;
     try {
-      token = await getToken(clientId, clientSecret);
+      await getToken(clientId, clientSecret);
     } catch (e) {
       console.error("[get-jobs] auth error:", e);
       return empty(`auth_failed`);
@@ -112,32 +170,24 @@ Deno.serve(guarded("get-jobs", async (req) => {
     const params = new URLSearchParams();
 
     // Keywords / search
-    const keywords = str(body.search);
-    if (keywords) params.set("motsCles", keywords);
+    const words: string[] = [];
+    const keywords = cleanKeywords(str(body.search) ?? "");
+    if (keywords) words.push(keywords);
+    // L'API n'a pas de critère télétravail : on cherche le mot dans l'annonce.
+    if (body.teletravauxOnly === true || body.teletravauxOnly === "true") words.push("télétravail");
 
     // Sort (0=relevance, 1=date, 2=distance)
     const sort = [0, 1, 2].includes(Number(body.sort)) ? Number(body.sort) : 1;
     params.set("sort", String(sort));
 
-    // Location — three possible inputs, in priority order:
-    //   1. body.inseeCode  — pre-resolved INSEE code sent by frontend (use directly, no API call)
-    //   2. body.commune    — postal code (5 digits) → resolve to INSEE via geo.api.gouv.fr
-    //   3. body.commune    — city name string → pass through (France Travail handles it poorly,
-    //                        but better than nothing when no code is available)
+    // Lieu : code INSEE envoyé par le site, sinon code postal ou nom de ville à convertir.
     const directInsee = str(body.inseeCode);
     const rawCommune  = str(body.commune);
-    const locationInput = directInsee || rawCommune;
 
-    if (locationInput) {
-      let inseeCode: string;
-
-      if (directInsee) {
-        inseeCode = directInsee;
-      } else if (/^\d{5}$/.test(rawCommune)) {
-        inseeCode = (await resolveInseeCode(rawCommune)) ?? rawCommune;
-      } else {
-        inseeCode = rawCommune;
-      }
+    if (directInsee || rawCommune) {
+      const inseeCode = directInsee ?? await resolveInseeCode(rawCommune!);
+      // Ville inconnue : mieux vaut le dire que renvoyer les offres de toute la France.
+      if (!inseeCode) return empty("location_not_found");
 
       // Paris (75056), Lyon (69123) and Marseille (13055) are meta-communes in the INSEE
       // system. France Travail indexes jobs under arrondissement codes (75101, 69381, 13201).
@@ -150,17 +200,15 @@ Deno.serve(guarded("get-jobs", async (req) => {
       const resolvedCode = PLM_REMAP[inseeCode] ?? inseeCode;
 
       params.set("commune", resolvedCode);
-      // France Travail requires distance when commune is set (400 without it).
-      // Use 200 (API max) when the user chose "no limit".
-      const dist = str(body.distance);
-      params.set("distance", dist ?? "200");
-      console.log(`[get-jobs] location: inseeCode=${directInsee || "—"} → resolved=${resolvedCode} distance=${dist ?? "200"}`);
+      const dist = Number(str(body.distance) ?? DEFAULT_DISTANCE_KM);
+      // 0 km est une vraie valeur ("localisation exacte"), à ne pas confondre avec "non renseigné".
+      params.set("distance", String(Number.isFinite(dist) ? Math.min(Math.max(dist, 0), 200) : DEFAULT_DISTANCE_KM));
     }
 
     // Contract types mapping:
     //   typeContrat: CDI, CDD, MIS (intérim), LIB (freelance)
     //   natureContrat: E2 (apprentissage), FS (professionnalisation) → alternance
-    //   Stage is not a standard France Travail typeContrat filter
+    //   Stage : pas de code dédié, recherché par mot-clé
     const TYPE_CONTRAT_MAP: Record<string, string> = {
       cdi: "CDI",
       cdd: "CDD",
@@ -178,25 +226,20 @@ Deno.serve(guarded("get-jobs", async (req) => {
 
     const typeCodes: string[] = [];
     const natureCodes: string[] = [];
+    let wantsStage = false;
 
     for (const c of contractsRaw) {
-      const key = c.toLowerCase();
+      const key = String(c).toLowerCase();
       if (key in NATURE_CONTRAT_MAP) {
         // Alternance → natureContrat (split comma values)
         NATURE_CONTRAT_MAP[key].split(",").forEach(n => natureCodes.push(n));
       } else if (key in TYPE_CONTRAT_MAP) {
         typeCodes.push(TYPE_CONTRAT_MAP[key]);
-      } else if (key !== "stage") {
-        // Unknown type passed through; skip "stage" (not supported by API)
-        typeCodes.push(c.toUpperCase());
+      } else if (key === "stage") {
+        wantsStage = true;
+      } else {
+        typeCodes.push(String(c).toUpperCase());
       }
-    }
-
-    if ([...new Set(typeCodes)].length > 0) {
-      params.set("typeContrat", [...new Set(typeCodes)].join(","));
-    }
-    if ([...new Set(natureCodes)].length > 0) {
-      params.set("natureContrat", [...new Set(natureCodes)].join(","));
     }
 
     // Experience: UI sends '0'–'4', API expects '1' (débutant), '2' (1-3 ans), '3' (3+ ans)
@@ -209,59 +252,55 @@ Deno.serve(guarded("get-jobs", async (req) => {
       const apiVals = [...new Set(
         experiencesRaw.map((e: unknown) => EXPERIENCE_MAP[String(e)]).filter(Boolean)
       )].sort();
-      if (apiVals.length > 0) params.set("experience", apiVals[0]); // most inclusive
+      if (apiVals.length > 0) params.set("experience", apiVals.join(","));
     }
 
-    // Télétravail filter
-    if (body.teletravauxOnly === true || body.teletravauxOnly === "true") {
-      params.set("modesTravail", "T"); // T = télétravail
-    }
+    // France Travail combine typeContrat et natureContrat par un ET : "CDI + Alternance" donnerait
+    // seulement les alternances en CDI. On lance donc une recherche par famille de contrat, en parallèle.
+    const variants: URLSearchParams[] = [];
+    const addVariant = (extra: Record<string, string>, extraWord?: string) => {
+      const v = new URLSearchParams(params);
+      for (const [k, val] of Object.entries(extra)) v.set(k, val);
+      const all = extraWord ? [...words, extraWord] : words;
+      if (all.length > 0) v.set("motsCles", all.join(" "));
+      variants.push(v);
+    };
+    if (typeCodes.length > 0) addVariant({ typeContrat: [...new Set(typeCodes)].join(",") });
+    if (natureCodes.length > 0) addVariant({ natureContrat: [...new Set(natureCodes)].join(",") });
+    if (wantsStage) addVariant({}, "stage");
+    if (variants.length === 0) addVariant({});
 
-    // --- Pagination via Range header (required by France Travail API) ---
-    const page = Math.max(1, Number(body.page) || 1);
     const limit = Math.min(Math.max(Number(body.limit) || 20, 1), API_PAGE_SIZE);
-    const rangeStart = (page - 1) * limit;
-    const rangeEnd = rangeStart + limit - 1;
+    const share = Math.ceil(limit / variants.length);
+    const maxPage = Math.floor(API_START_MAX / share) + 1;
+    const page = Math.min(Math.max(1, Math.floor(Number(body.page) || 1)), maxPage);
 
-    const url = `${JOBS_API}?${params.toString()}`;
-    console.log(`[get-jobs] GET ${url} Range: ${rangeStart}-${rangeEnd}`);
+    const found = await Promise.all(
+      variants.map((v) => searchOffers(v, (page - 1) * share, share, clientId, clientSecret)),
+    );
 
-    const res = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/json",
-        Range: `${rangeStart}-${rangeEnd}`, // Required by France Travail API
-      },
-    });
+    const failed = found.find((f) => !f.ok);
+    if (failed && found.every((f) => !f.ok)) return empty(`api_error_${failed.status}`);
 
-    // 204 = no content (no results)
-    if (res.status === 204) {
-      return new Response(
-        JSON.stringify({ data: { resultats: [] }, meta: { total: 0 } }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+    // Alterne les familles de contrat et retire les doublons.
+    const seen = new Set<string>();
+    const resultats: unknown[] = [];
+    for (let i = 0; i < share; i++) {
+      for (const f of found) {
+        const offer = f.results[i] as { id?: string } | undefined;
+        if (!offer) continue;
+        const id = String(offer.id ?? "");
+        if (id && seen.has(id)) continue;
+        seen.add(id);
+        resultats.push(offer);
+      }
     }
 
-    if (!res.ok) {
-      const text = await res.text();
-      console.error(`[get-jobs] API error ${res.status}: ${text}`);
-      console.error(`[get-jobs] Request URL was: ${url}`);
-      return new Response(
-        JSON.stringify({ data: { resultats: [] }, meta: { total: 0 }, warning: `api_error_${res.status}`, debug: text.slice(0, 300) }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    const data = await res.json();
-    const resultats = Array.isArray(data?.resultats) ? data.resultats : [];
-
-    // Total from Content-Range header: "items 0-19/1234"
-    const total = parseTotalFromContentRange(res.headers.get("Content-Range")) ?? resultats.length;
-
-    console.log(`[get-jobs] OK: ${resultats.length} results, total=${total}`);
+    const total = found.reduce((sum, f) => sum + f.total, 0);
+    const totalPages = Math.min(maxPage, Math.ceil(Math.max(...found.map((f) => f.total)) / share));
 
     return new Response(
-      JSON.stringify({ data: { resultats }, meta: { total } }),
+      JSON.stringify({ data: { resultats }, meta: { total, page, totalPages } }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
 

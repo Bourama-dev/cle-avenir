@@ -34,7 +34,9 @@ const SectionSkeleton = () => (
 );
 
 const FormationDetailPage = () => {
-  const { id } = useParams();
+  const { slug } = useParams();
+  // Identifiants Parcoursup ("psup_12345"), éventuellement précédés d'un libellé
+  const id = slug?.match(/psup_\d+$/)?.[0] ?? slug;
   const navigate = useNavigate();
   const location = useLocation();
   const { user, loading: authLoading } = useAuth();

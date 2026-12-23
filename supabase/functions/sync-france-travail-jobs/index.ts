@@ -83,12 +83,12 @@ async function fetchJobsForRomeCode(
   const url = new URL(JOBS_API);
   url.searchParams.set('codeROME', romeCode);
   url.searchParams.set('sort', '1'); // sort by date
+  url.searchParams.set('range', `0-${safeLimit - 1}`); // l'en-tête HTTP Range est ignoré par l'API
 
   const res = await fetch(url.toString(), {
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: 'application/json',
-      Range: `0-${safeLimit - 1}`,
     },
   });
 

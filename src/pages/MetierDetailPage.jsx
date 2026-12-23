@@ -35,6 +35,8 @@ import MetierErrorState from '@/components/MetierErrorState';
 import { useMetierDataFetcher } from '@/utils/metierDataFetcher';
 import { JobMarketTrends, SalaryComparisonChart, SkillsRadarChart } from '@/components/cleo/charts/CleoChartLibrary';
 import { formatSalary, getMetierSalary } from '@/utils/salaryUtils';
+import { fetchFormations as fetchParcoursupFormations } from '@/services/parcoursup';
+import { extractFormationKeywords } from '@/utils/formationKeywords';
 import { slugToMetierCode } from '@/utils/slugUtils';
 import { AnimatedSection, AnimatedItem } from '@/components/ui/AnimatedSection';
 import MagneticButton from '@/components/ui/MagneticButton';
@@ -161,7 +163,7 @@ const MetierDetailPage = () => {
         const fetchCode = data.code || data.code_rome;
         if (fetchCode) {
            fetchJobs(fetchCode);
-           fetchFormations(fetchCode);
+           fetchFormations(data.libelle || data.name);
         }
       }
     } catch (err) {
@@ -206,32 +208,12 @@ const MetierDetailPage = () => {
     }
   };
 
-  const fetchFormations = async (romeCode) => {
+  const fetchFormations = async (libelle) => {
     setLoadingFormations(true);
     try {
-      const { data, error } = await supabase.functions.invoke('get-rome-training-courses', { body: { code: romeCode } });
-
-      if (error) {
-        console.error('Edge Function Error (get-rome-training-courses):', error);
-        setFormations([]);
-        return;
-      }
-
-      if (data?.data && Array.isArray(data.data)) {
-        setFormations(data.data.slice(0, 10).map(f => ({
-            id: f.id || Math.random().toString(),
-            intitule: f.title,
-            organisme: { nom: f.company?.name },
-            adresse: { libelleCommune: f.place?.city },
-            url: f.url
-        })));
-      } else {
-        console.warn('Unexpected data format from get-rome-training-courses:', data);
-        setFormations([]);
-      }
-    } catch (err) {
-      console.error("Formation fetch error:", err);
-      setFormations([]);
+      const { metierKeyword } = extractFormationKeywords(libelle || '');
+      const { results } = await fetchParcoursupFormations({ q: metierKeyword || libelle, limit: 10 });
+      setFormations(results);
     } finally {
       setLoadingFormations(false);
     }
@@ -532,7 +514,12 @@ const MetierDetailPage = () => {
                     ) : formations.length > 0 ? (
                         <div className="grid md:grid-cols-2 gap-4">
                           {formations.map((f, idx) => (
-                            <FormationCard key={idx} formation={f} />
+                            <FormationCard
+                              key={f.id_formation || idx}
+                              formation={f}
+                              source="parcoursup"
+                              onViewDetails={() => navigate(`/formation/${f.id_formation}`)}
+                            />
                           ))}
                         </div>
                     ) : (

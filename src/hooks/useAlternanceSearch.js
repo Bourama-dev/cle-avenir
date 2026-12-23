@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { supabase } from '@/lib/customSupabaseClient';
+import { invokeEdge } from '@/lib/edgeFunctions';
 
 const PAGE_SIZE = 20;
 const FETCH_ALL_LIMIT = 100;
@@ -20,6 +20,7 @@ const matchesKeywords = (item, tokens) => {
 const useAlternanceSearch = ({ location, romeCodes, distance, keywords }) => {
   const tokens = norm(keywords).split(/\s+/).filter((t) => t.length > 1);
   const tokensKey = tokens.join(' ');
+  const requestRef = useRef(0);
   const allCache = useRef({ key: null, jobs: [], recruiters: [] });
   const [jobs, setJobs] = useState([]);
   const [recruiters, setRecruiters] = useState([]);
@@ -30,6 +31,10 @@ const useAlternanceSearch = ({ location, romeCodes, distance, keywords }) => {
   const [totalPages, setTotalPages] = useState(0);
 
   const fetchAlternance = useCallback(async (pageNum = 1) => {
+    // Seule la dernière recherche lancée a le droit d'afficher son résultat
+    const requestId = ++requestRef.current;
+    const isStale = () => requestId !== requestRef.current;
+
     const lat = location?.lat ? Number(location.lat) : null;
     const lon = location?.lon ? Number(location.lon) : null;
     if (!lat || !lon || isNaN(lat) || isNaN(lon)) {
@@ -38,6 +43,7 @@ const useAlternanceSearch = ({ location, romeCodes, distance, keywords }) => {
       setTotal(0);
       setTotalPages(0);
       setError(null);
+      setLoading(false);
       return;
     }
 
@@ -49,10 +55,7 @@ const useAlternanceSearch = ({ location, romeCodes, distance, keywords }) => {
       const invoke = async (page, limit) => {
         const payload = { latitude: lat, longitude: lon, radius: distance ?? 30, page, limit };
         if (romeCodes) payload.romes = romeCodes;
-        const { data: d, error: e } = await supabase.functions.invoke('get-alternance', { body: payload });
-        if (e) throw new Error(e.message);
-        if (!d) throw new Error('Aucune donnée reçue');
-        return d;
+        return invokeEdge('get-alternance', payload);
       };
 
       if (searching) {
@@ -60,11 +63,13 @@ const useAlternanceSearch = ({ location, romeCodes, distance, keywords }) => {
         const cacheKey = [lat, lon, romeCodes, distance].join('|');
         if (allCache.current.key !== cacheKey) {
           const first = await invoke(1, FETCH_ALL_LIMIT);
+          if (isStale()) return;
           if (first.warning) { setError(first.warning); setJobs([]); setRecruiters([]); setTotal(0); setTotalPages(0); return; }
           let all = first.jobs ?? [];
           const pages = first.totalPages ?? 1;
           for (let p = 2; p <= pages; p++) {
             const more = await invoke(p, FETCH_ALL_LIMIT);
+            if (isStale()) return;
             all = all.concat(more.jobs ?? []);
           }
           allCache.current = { key: cacheKey, jobs: all, recruiters: first.recruiters ?? [] };
@@ -79,15 +84,7 @@ const useAlternanceSearch = ({ location, romeCodes, distance, keywords }) => {
       }
 
       const data = await invoke(pageNum, PAGE_SIZE);
-
-      if (data._debug) {
-        console.group('[get-alternance] Debug — structure brute de l\'API LBA');
-        console.log('First raw job:', data._debug.firstRawJob);
-        console.log('First normalised job:', data._debug.firstNormalisedJob);
-        console.log('First raw recruiter:', data._debug.firstRawRecruiter);
-        console.log('First normalised recruiter:', data._debug.firstNormalisedRecruiter);
-        console.groupEnd();
-      }
+      if (isStale()) return;
 
       if (data.warning) {
         setError(data.warning);
@@ -105,11 +102,12 @@ const useAlternanceSearch = ({ location, romeCodes, distance, keywords }) => {
       setPage(pageNum);
 
     } catch (err) {
+      if (isStale()) return;
       console.error('[useAlternanceSearch]', err);
       setError('Impossible de charger les offres en alternance. Veuillez réessayer.');
       setJobs([]);
     } finally {
-      setLoading(false);
+      if (!isStale()) setLoading(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location?.lat, location?.lon, romeCodes, distance, tokensKey]);

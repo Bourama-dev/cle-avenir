@@ -1,76 +1,65 @@
-import { useState, useCallback, useEffect } from 'react';
-import { supabase } from '@/lib/customSupabaseClient';
-import { CacheService } from '@/services/CacheService';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { invokeEdge } from '@/lib/edgeFunctions';
 import { calculateDistance } from '@/services/LocationFilterService';
-import { isValidUUID } from '@/lib/utils';
+
+const STORAGE_KEY = 'job_filters_v4';
+const PAGE_LIMIT = 20;
+// "Sans limite" : rayon maximal accepté par France Travail
+const MAX_DISTANCE_KM = 200;
+
+const DEFAULT_FILTERS = {
+  search: '',
+  location: null, // { name, zipcode, inseeCode, departement, lat, lon }
+  radius: null, // km (0 = ville exacte) ou null pour "sans limite"
+  contractTypes: [],
+  experiences: [],
+  teletravauxOnly: false,
+  page: 1,
+  limit: PAGE_LIMIT,
+};
+
+// Lu dès le premier rendu : évite une première recherche sans filtre, aussitôt remplacée.
+function loadSavedFilters() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!saved || typeof saved !== 'object') return DEFAULT_FILTERS;
+    const lat = Number(saved.location?.lat);
+    const lon = Number(saved.location?.lon);
+    const validLocation = Boolean(saved.location?.inseeCode) && Number.isFinite(lat) && Number.isFinite(lon);
+    return {
+      ...DEFAULT_FILTERS,
+      search: typeof saved.search === 'string' ? saved.search : '',
+      location: validLocation ? { ...saved.location, lat, lon } : null,
+      radius: validLocation && Number.isFinite(saved.radius) ? saved.radius : null,
+      contractTypes: Array.isArray(saved.contractTypes) ? saved.contractTypes : [],
+      experiences: Array.isArray(saved.experiences) ? saved.experiences : [],
+      teletravauxOnly: saved.teletravauxOnly === true,
+    };
+  } catch {
+    return DEFAULT_FILTERS;
+  }
+}
 
 const useJobFilters = () => {
-  // Enhanced filter state structure
-  const [filters, setFilters] = useState({
-    search: '',
-    location: null, // object: { name, zipcode, lat, lon }
-    radius: null, // number (km) or null for unlimited
-    contractTypes: [],
-    experiences: [],
-    teletravauxOnly: false,
-    page: 1,
-    limit: 20 // Default limit 20
-  });
+  const [filters, setFilters] = useState(loadSavedFilters);
+  const requestRef = useRef(0);
 
   const [jobs, setJobs] = useState([]);
-  const [filteredJobs, setFilteredJobs] = useState([]); 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true); // une recherche part dès l'ouverture
   const [error, setError] = useState(null);
   const [totalCount, setTotalCount] = useState(0); 
-  const [filteredCount, setFilteredCount] = useState(0); 
   const [totalPages, setTotalPages] = useState(0);
 
-  // Load filters from localStorage on mount
   useEffect(() => {
-    const savedFilters = localStorage.getItem('job_filters_v4');
-    if (savedFilters) {
-      try {
-        const parsed = JSON.parse(savedFilters);
-
-        if (parsed.location) {
-          const lat = Number(parsed.location.lat);
-          const lon = Number(parsed.location.lon);
-          // Discard location if coordinates are invalid OR if it lacks an inseeCode
-          // (old Nominatim-based locations had no inseeCode and sent city names to FT API)
-          if (isNaN(lat) || isNaN(lon) || !parsed.location.inseeCode) {
-            parsed.location = null;
-            parsed.radius = null;
-          } else {
-            parsed.location.lat = lat;
-            parsed.location.lon = lon;
-          }
-        }
-
-        setFilters(prev => ({ ...prev, ...parsed, limit: 20 }));
-      } catch (e) {
-        console.error('Failed to parse saved filters', e);
-      }
-    } else {
-      setFilters(prev => ({ ...prev, limit: 20 }));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(filters));
+    } catch {
+      // stockage indisponible (navigation privée) : les filtres restent valables pour la visite
     }
-  }, []);
-
-  // Save filters to localStorage whenever they change
-  useEffect(() => {
-    localStorage.setItem('job_filters_v4', JSON.stringify(filters));
   }, [filters]);
 
   const resetFilters = useCallback(() => {
-    setFilters({
-      search: '',
-      location: null,
-      radius: null,
-      contractTypes: [],
-      experiences: [],
-      teletravauxOnly: false,
-      page: 1,
-      limit: 20
-    });
+    setFilters(DEFAULT_FILTERS);
   }, []);
 
   const handleFilterChange = useCallback((newFilters) => {
@@ -82,15 +71,6 @@ const useJobFilters = () => {
   }, []);
 
   const updateFilter = useCallback((key, value) => {
-    if (key === 'location' && value) {
-        value.lat = Number(value.lat);
-        value.lon = Number(value.lon);
-        if (isNaN(value.lat) || isNaN(value.lon)) {
-            console.warn('Invalid location coordinates provided to updateFilter');
-        }
-    }
-
-    // Use handleFilterChange logic effectively by creating object
     handleFilterChange({ [key]: value });
   }, [handleFilterChange]);
 
@@ -105,103 +85,67 @@ const useJobFilters = () => {
       handleFilterChange({ search: query });
   }, [handleFilterChange]);
 
-  const fetchJobs = useCallback(async (isLoadMore = false) => {
+  const fetchJobs = useCallback(async () => {
+    // Seule la dernière recherche lancée a le droit d'afficher son résultat.
+    const requestId = ++requestRef.current;
+    const isStale = () => requestId !== requestRef.current;
+
+    setLoading(true);
+    setError(null);
+
+    const showNothing = (message) => {
+      setJobs([]);
+      setTotalCount(0);
+      setTotalPages(0);
+      setError(message);
+    };
+
     try {
-      setLoading(true);
-      setError(null);
+      const { location } = filters;
+      const hasLocation = Boolean(location?.inseeCode || location?.zipcode || location?.name);
 
-      // Location: send pre-resolved INSEE code as dedicated field so the edge function
-      // never runs resolveInseeCode on an already-resolved value (which would query
-      // geo.api.gouv.fr with an INSEE code as if it were a postal code).
-      let inseeCodeParam = undefined;
-      let communeParam   = undefined;  // fallback for postal code / city name
-
-      if (filters.location) {
-        if (filters.location.inseeCode) {
-          inseeCodeParam = filters.location.inseeCode;
-        } else if (filters.location.zipcode) {
-          communeParam = filters.location.zipcode;
-        } else if (filters.location.name) {
-          communeParam = filters.location.name;
-        }
-      }
-
-      const hasLocation = Boolean(inseeCodeParam || communeParam);
-
-      const payload = {
+      const data = await invokeEdge('get-jobs', {
         search: filters.search?.trim() || undefined,
-        inseeCode: inseeCodeParam,                                   // direct INSEE — highest priority
-        commune:   inseeCodeParam ? undefined : communeParam,        // postal/name — only if no inseeCode
-        distance:  (hasLocation && filters.radius) ? filters.radius : undefined,
+        inseeCode: location?.inseeCode || undefined,
+        commune: location?.inseeCode ? undefined : (location?.zipcode || location?.name || undefined),
+        // 0 est une valeur valide ("Localisation exacte")
+        distance: hasLocation ? (filters.radius ?? MAX_DISTANCE_KM) : undefined,
         contracts: filters.contractTypes.length > 0 ? filters.contractTypes : undefined,
         experiences: filters.experiences.length > 0 ? filters.experiences : undefined,
         teletravauxOnly: filters.teletravauxOnly,
         page: filters.page,
         limit: filters.limit,
-        sort: 1
-      };
-
-      const cacheKey = CacheService.generateKey(`jobs_search_v3_${filters.page}_${filters.limit}`, payload);
-      
-      let data;
-      
-      const { data: apiData, error: apiError } = await supabase.functions.invoke('get-jobs', {
-        body: payload
+        sort: 1,
       });
+      if (isStale()) return;
 
-      if (apiError) {
-        console.error('Edge Function Error:', apiError);
-        throw new Error(apiError.message || 'Erreur lors de la récupération des offres');
-      }
-      
-      if (!apiData) {
-          throw new Error('Aucune donnée reçue du serveur');
-      }
-
-      data = apiData;
-
-      // === DIAGNOSTIC — visible dans DevTools > Console ===
-      console.group('[get-jobs] Réponse brute');
-      console.log('warning:', data?.warning);
-      if (data?.debug) console.error('[get-jobs] France Travail error detail:', data.debug);
-      console.log('total:', data?.meta?.total);
-      console.log('resultats count:', data?.data?.resultats?.length ?? 0);
-      console.log('full response:', JSON.stringify(data).slice(0, 500));
-      console.groupEnd();
-
-      // Detect warnings returned as HTTP 200
-      if (data?.warning) {
-        console.warn('[useJobFilters] get-jobs warning:', data.warning);
-        const w = data.warning;
-        setJobs([]);
-        setFilteredJobs([]);
-        setTotalCount(0);
-        setFilteredCount(0);
-        setTotalPages(0);
-        if (w === 'credentials_missing') {
-          setError('credentials_missing');
-        } else if (w === 'auth_failed') {
-          setError('auth_failed');
-        } else if (w && w.startsWith('api_error_')) {
-          setError(w); // e.g. 'api_error_401', 'api_error_403'
+      if (data.warning) {
+        console.warn('[get-jobs]', data.warning);
+        if (['credentials_missing', 'auth_failed', 'api_error_401', 'api_error_403'].includes(data.warning)) {
+          showNothing(data.warning);
+        } else if (data.warning === 'location_not_found') {
+          showNothing("Cette ville n'a pas été reconnue. Choisissez-la dans la liste proposée.");
         } else {
-          setError('api_unavailable');
+          showNothing('France Travail ne répond pas pour le moment. Veuillez réessayer.');
         }
         return;
       }
 
-      const mappedJobs = (data?.data?.resultats || []).map(job => {
-        let jobLat = job.lieuTravail?.latitude ? Number(job.lieuTravail.latitude) : null;
-        let jobLon = job.lieuTravail?.longitude ? Number(job.lieuTravail.longitude) : null;
+      const userLat = location ? Number(location.lat) : NaN;
+      const userLon = location ? Number(location.lon) : NaN;
+      const canMeasure = Number.isFinite(userLat) && Number.isFinite(userLon);
 
+      setJobs((data.data?.resultats ?? []).map((job) => {
+        const latitude = job.lieuTravail?.latitude ? Number(job.lieuTravail.latitude) : null;
+        const longitude = job.lieuTravail?.longitude ? Number(job.lieuTravail.longitude) : null;
         return {
           id: job.id,
           title: job.intitule,
           company: job.entreprise?.nom || 'Entreprise confidentielle',
           company_logo: job.entreprise?.logo,
           location: job.lieuTravail?.libelle,
-          latitude: jobLat,
-          longitude: jobLon,
+          latitude,
+          longitude,
           contract_type: job.typeContratLibelle,
           salary_range: job.salaire?.libelle,
           experience_level: job.experienceLibelle,
@@ -210,72 +154,22 @@ const useJobFilters = () => {
           url: job.origineOffre?.urlOrigine,
           is_remote: job.teletravail || false,
           sector: job.romeCode,
-          skills: job.competences?.map(c => c.libelle) || [],
+          skills: job.competences?.map((c) => c.libelle) || [],
           contract_duration: job.dureeTravailLibelleConverti || job.dureeTravailLibelle,
-          applicant_count: Math.floor(Math.random() * 20)
+          distanceToUser: canMeasure && latitude && longitude
+            ? calculateDistance(userLat, userLon, latitude, longitude)
+            : null,
         };
-      });
+      }));
 
-      // Calculate distances
-      const userLat = filters.location?.lat ? Number(filters.location.lat) : null;
-      const userLon = filters.location?.lon ? Number(filters.location.lon) : null;
-      
-      let jobsWithDistance = mappedJobs;
-      if (userLat !== null && userLon !== null) {
-          jobsWithDistance = mappedJobs.map(job => {
-              let dist = null;
-              if (job.latitude && job.longitude) {
-                  dist = calculateDistance(
-                      userLat, 
-                      userLon, 
-                      job.latitude, 
-                      job.longitude
-                  );
-              }
-              return { ...job, distanceToUser: dist };
-          });
-      }
-
-      const totalResults = data?.meta?.total || jobsWithDistance.length;
-      setTotalCount(totalResults);
-
-      // Apply Radius Filter Client-Side
-      const userRadius = filters.radius ? Number(filters.radius) : null;
-      let filtered = jobsWithDistance;
-
-      if (userRadius !== null && userLat !== null && userLon !== null) {
-          filtered = jobsWithDistance.filter(job => {
-              if (job.distanceToUser !== null) {
-                  return job.distanceToUser <= userRadius;
-              }
-              return true; // keep jobs without coordinates rather than hiding them
-          });
-      }
-
-      if (isLoadMore) {
-          setJobs(prev => [...prev, ...jobsWithDistance]);
-          setFilteredJobs(prev => [...prev, ...filtered]);
-      } else {
-          setJobs(jobsWithDistance);
-          setFilteredJobs(filtered);
-      }
-
-      setFilteredCount(filtered.length);
-      // Base pagination on total server results to avoid cutting off pages when radius filter is active
-      setTotalPages(Math.ceil(totalResults / filters.limit));
-
+      // Le rayon est appliqué par France Travail : le total est donc déjà le bon.
+      const total = data.meta?.total ?? 0;
+      setTotalCount(total);
+      setTotalPages(data.meta?.totalPages ?? Math.ceil(total / filters.limit));
     } catch (err) {
-      console.error('Error fetching jobs:', err);
-      setError("Impossible de charger les offres. Veuillez réessayer.");
-      if (!isLoadMore) {
-        setJobs([]);
-        setFilteredJobs([]);
-        setTotalCount(0);
-        setFilteredCount(0);
-        setTotalPages(0);
-      }
+      if (!isStale()) showNothing(err.message);
     } finally {
-      setLoading(false);
+      if (!isStale()) setLoading(false);
     }
   }, [filters]);
 
@@ -286,16 +180,13 @@ const useJobFilters = () => {
     updateFilter,
     handleFilterChange,
     resetFilters,
-    jobs: filteredJobs, 
-    allJobs: jobs, 
+    jobs,
     loading,
     error,
     fetchJobs,
-    totalCount, 
-    filteredCount, 
+    totalCount,
     totalPages,
     setPage,
-    hasMore: false
   };
 };
 
