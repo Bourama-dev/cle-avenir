@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "src/components/DynamicBackground.jsx": {
-    "mtime": 1797807338.46911,
-    "seen": 1797807459.8762362,
-    "ast_hash": "d2c04c7b3f83a56b21119c9572919758",
+    "mtime": 1798039735.577979,
+    "seen": 1798039741.6102755,
+    "ast_hash": "f281ad0a2bc3fef9c21e052adbf55180",
     "semantic_hash": ""
   },
   "src/components/ErrorBoundary.jsx": {
@@ -246,8 +246,8 @@
     "semantic_hash": ""
   },
   "src/components/HomePage.jsx": {
-    "mtime": 1798038528.8219554,
-    "seen": 1798038535.8121476,
+    "mtime": 1798038785.1218255,
+    "seen": 1798039741.6103091,
     "ast_hash": "f2448a60c47f7bca7ccc5c4037702621",
     "semantic_hash": ""
   },
@@ -3942,8 +3942,8 @@
     "semantic_hash": ""
   },
   "src/pages/admin/ContentManagementPage.jsx": {
-    "mtime": 1798038528.823612,
-    "seen": 1798038535.8146713,
+    "mtime": 1798038785.1226301,
+    "seen": 1798039741.616969,
     "ast_hash": "b5cf76ecb5327eb60a6c09c1b926e839",
     "semantic_hash": ""
   },
@@ -3972,8 +3972,8 @@
     "semantic_hash": ""
   },
   "src/pages/legal/CookiePolicyPage.jsx": {
-    "mtime": 1798038528.822812,
-    "seen": 1798038535.8146896,
+    "mtime": 1798038785.123319,
+    "seen": 1798039741.6169884,
     "ast_hash": "45a795ea618960a3d4384592fd6f92f1",
     "semantic_hash": ""
   },
@@ -5952,8 +5952,8 @@
     "semantic_hash": ""
   },
   "src/components/YouTubeVideo.jsx": {
-    "mtime": 1798038528.7837882,
-    "seen": 1798038535.8123605,
+    "mtime": 1798038785.1221573,
+    "seen": 1798039741.6105754,
     "ast_hash": "b22d3609d13549027ba221f7b1310d87",
     "semantic_hash": ""
   },
