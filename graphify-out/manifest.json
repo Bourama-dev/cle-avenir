@@ -744,8 +744,8 @@
     "semantic_hash": ""
   },
   "src/components/admin/sections/AdminDataRequests.jsx": {
-    "mtime": 1798015858.7738585,
-    "seen": 1798015922.037921,
+    "mtime": 1798016246.7417636,
+    "seen": 1798017513.07743,
     "ast_hash": "a2b966a1813e3ae039a5d8c7fa8c1d05",
     "semantic_hash": ""
   },
@@ -762,8 +762,8 @@
     "semantic_hash": ""
   },
   "src/components/admin/sections/AdminGdprOps.jsx": {
-    "mtime": 1798015858.7876666,
-    "seen": 1798015922.0379264,
+    "mtime": 1798016246.7422898,
+    "seen": 1798017513.0774348,
     "ast_hash": "8cf0623f6dfb0b4b8c4ddece1664b0be",
     "semantic_hash": ""
   },
@@ -828,8 +828,8 @@
     "semantic_hash": ""
   },
   "src/components/admin/sections/AdminSupport.jsx": {
-    "mtime": 1798015858.788076,
-    "seen": 1798015922.0379484,
+    "mtime": 1798016246.74251,
+    "seen": 1798017513.0774724,
     "ast_hash": "ed85148bde7d568104d165353e9c9ea3",
     "semantic_hash": ""
   },
@@ -1566,9 +1566,9 @@
     "semantic_hash": ""
   },
   "src/components/dashboard/DashboardRightSidebar.jsx": {
-    "mtime": 1797807338.4781265,
-    "seen": 1797807459.8764496,
-    "ast_hash": "8fbfaa40b696ce812a0d310a2b3ed11b",
+    "mtime": 1798017433.445697,
+    "seen": 1798017513.0777066,
+    "ast_hash": "4a392fde5404c0c305213c3e366da808",
     "semantic_hash": ""
   },
   "src/components/dashboard/DashboardSidebar.jsx": {
@@ -3624,9 +3624,9 @@
     "semantic_hash": ""
   },
   "src/pages/ContactPage.jsx": {
-    "mtime": 1797807338.4910526,
-    "seen": 1797807459.8768775,
-    "ast_hash": "72de73eab026adf5a3b99d5f14cad471",
+    "mtime": 1798017478.560613,
+    "seen": 1798017513.0782242,
+    "ast_hash": "10e0b3cebdd0c48a3015aa318d6875aa",
     "semantic_hash": ""
   },
   "src/pages/CoverLetterBuilderPage.jsx": {
@@ -4014,8 +4014,8 @@
     "semantic_hash": ""
   },
   "src/pages/user/RgpdPage.jsx": {
-    "mtime": 1798015858.7870424,
-    "seen": 1798015922.0392575,
+    "mtime": 1798016246.7426968,
+    "seen": 1798017513.0783195,
     "ast_hash": "8485ab91ebb870c1ae6c34507603570a",
     "semantic_hash": ""
   },
@@ -4548,9 +4548,9 @@
     "semantic_hash": ""
   },
   "src/services/emailService.js": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.8770316,
-    "ast_hash": "929737299a9c5333a45c5d8da9698947",
+    "mtime": 1798017478.561473,
+    "seen": 1798017513.0784702,
+    "ast_hash": "f860abf5d3a77b071ea3fa3f89d2603d",
     "semantic_hash": ""
   },
   "src/services/emailTemplates.js": {
@@ -5910,20 +5910,20 @@
     "semantic_hash": ""
   },
   "src/components/PrivacyRequestForm.jsx": {
-    "mtime": 1798015858.7718976,
-    "seen": 1798015922.0377803,
+    "mtime": 1798016246.7414682,
+    "seen": 1798017513.0773296,
     "ast_hash": "ff46a6fc1b56add8f694f6a431b4ad6d",
     "semantic_hash": ""
   },
   "src/services/privacyRequestService.js": {
-    "mtime": 1798015858.7702723,
-    "seen": 1798015922.0395331,
+    "mtime": 1798016246.7426968,
+    "seen": 1798017513.078568,
     "ast_hash": "2db1515dd6fc8227de7b95b9bfd9365f",
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1798015889.5417044,
-    "seen": 1798015922.0398955,
+    "mtime": 1798017330.6122773,
+    "seen": 1798017513.078769,
     "ast_hash": "132c5d0e80b179ad755de43d2f8f581e",
     "semantic_hash": ""
   }

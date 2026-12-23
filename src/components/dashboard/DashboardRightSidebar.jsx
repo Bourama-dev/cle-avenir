@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
-import { EmailService } from '@/services/emailService';
 
 const DashboardRightSidebar = ({ userProfile, user, onOpenProfile }) => {
   const navigate = useNavigate();
@@ -51,7 +50,7 @@ const DashboardRightSidebar = ({ userProfile, user, onOpenProfile }) => {
       }
 
       // 2. Save to database
-      const { data: ticket, error: dbError } = await supabase
+      const { error: dbError } = await supabase
         .from('support_requests')
         .insert({
           user_id: userId,
@@ -60,22 +59,11 @@ const DashboardRightSidebar = ({ userProfile, user, onOpenProfile }) => {
           subject: formData.subject,
           message: formData.message,
           status: 'new'
-        })
-        .select()
-        .single();
+        });
 
       if (dbError) throw dbError;
 
-      // 3. Send email notification (non-blocking but errors are logged)
-      EmailService.sendSupportNotification({
-        id: ticket.id,
-        name,
-        email,
-        subject: formData.subject,
-        message: formData.message
-      }).catch(err => console.error('[Support] Email notification failed:', err));
-
-      // 4. Success feedback
+      // 3. Success feedback (l'alerte email part de la base, voir notify_privacy_request)
       toast({
         title: "Message envoyé !",
         description: "Notre équipe vous répondra dans les plus brefs délais.",

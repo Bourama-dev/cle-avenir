@@ -1,15 +1,16 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Prévient l'équipe par email qu'une demande RGPD vient d'être déposée.
+// Prévient l'équipe par email qu'une demande RGPD ou un message de support vient d'être déposé (support_requests).
 // Appelée par le déclencheur notify_privacy_request de la base, avec le seul identifiant de la demande.
 //
 // Aucun secret n'est nécessaire (verify_jwt = false) : le destinataire et le texte sont fixes, l'identifiant
-// doit désigner une demande RGPD toute récente, et Resend ignore les doublons (Idempotency-Key).
+// doit désigner une demande toute récente, et Resend ignore les doublons (Idempotency-Key).
 // L'email ne contient ni nom, ni adresse, ni message : ces données restent dans l'administration.
 
 const RECIPIENT = 'contact@cleavenir.com';
 const FRESH_MS = 10 * 60_000;
 const MAX_PER_USER_PER_DAY = 5;
+const MAX_ANONYMOUS_PER_DAY = 20; // messages sans compte, tous visiteurs confondus
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const LABELS: Record<string, string> = {
@@ -47,22 +48,42 @@ Deno.serve(async (req) => {
     if (error) throw error;
 
     const received = new Date(request?.created_at ?? 0);
-    if (!request?.type?.startsWith('rgpd_') || Date.now() - received.getTime() > FRESH_MS) {
+    if (!request || Date.now() - received.getTime() > FRESH_MS) {
       return json({ error: 'Demande introuvable' }, 404);
     }
 
-    // Un même compte ne peut pas inonder la boîte : au-delà, les demandes restent visibles dans l'administration.
-    const { count, error: countError } = await admin
-      .from('support_requests').select('id', { count: 'exact', head: true })
-      .eq('user_id', request.user_id).like('type', 'rgpd_%')
+    const privacy = request.type?.startsWith('rgpd_') ?? false;
+
+    // Personne ne peut inonder la boîte : au-delà, les demandes restent visibles dans l'administration.
+    // Les messages de support ne consomment pas le quota des demandes RGPD, et inversement.
+    let recent = admin.from('support_requests').select('id', { count: 'exact', head: true })
       .gte('created_at', new Date(Date.now() - 86_400_000).toISOString());
+    recent = request.user_id ? recent.eq('user_id', request.user_id) : recent.is('user_id', null);
+    recent = privacy ? recent.like('type', 'rgpd_%') : recent.or('type.is.null,type.not.like.rgpd_*');
+    const { count, error: countError } = await recent;
     if (countError) throw countError;
-    if ((count ?? 0) > MAX_PER_USER_PER_DAY) return json({ sent: false, reason: 'limit' });
+    if ((count ?? 0) > (request.user_id ? MAX_PER_USER_PER_DAY : MAX_ANONYMOUS_PER_DAY)) {
+      return json({ sent: false, reason: 'limit' });
+    }
 
     const key = Deno.env.get('RESEND_API_KEY');
     if (!key) throw new Error('RESEND_API_KEY non configurée');
 
     const label = LABELS[request.type] ?? LABELS.rgpd_other;
+    const mail = privacy
+      ? {
+        subject: `Nouvelle demande RGPD : ${label}`,
+        html: `<p>Une nouvelle demande RGPD a été déposée sur CléAvenir.</p>
+<p><strong>Type :</strong> ${label}<br><strong>Reçue le :</strong> ${formatDate(received)}<br>
+<strong>À traiter avant le :</strong> ${formatDate(deadline(received))}</p>
+<p><a href="https://www.cleavenir.com/admin/gdpr">Ouvrir les demandes RGPD</a></p>`,
+      }
+      : {
+        subject: 'Nouveau message de support',
+        html: `<p>Un nouveau message est arrivé au support CléAvenir le ${formatDate(received)}.</p>
+<p><a href="https://www.cleavenir.com/admin/support">Lire le message</a></p>`,
+      };
+
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -70,15 +91,7 @@ Deno.serve(async (req) => {
         Authorization: `Bearer ${key}`,
         'Idempotency-Key': `privacy-request-${request.id}`,
       },
-      body: JSON.stringify({
-        from: 'CléAvenir <noreply@cleavenir.com>',
-        to: RECIPIENT,
-        subject: `Nouvelle demande RGPD : ${label}`,
-        html: `<p>Une nouvelle demande RGPD a été déposée sur CléAvenir.</p>
-<p><strong>Type :</strong> ${label}<br><strong>Reçue le :</strong> ${formatDate(received)}<br>
-<strong>À traiter avant le :</strong> ${formatDate(deadline(received))}</p>
-<p><a href="https://www.cleavenir.com/admin/gdpr">Ouvrir les demandes RGPD</a></p>`,
-      }),
+      body: JSON.stringify({ from: 'CléAvenir <noreply@cleavenir.com>', to: RECIPIENT, ...mail }),
     });
     if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text().catch(() => '')}`);
     return json({ sent: true });

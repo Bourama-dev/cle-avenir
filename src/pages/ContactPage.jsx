@@ -11,13 +11,20 @@ import { Mail, MessageSquare, Send } from 'lucide-react';
 import { AnimatedSection, AnimatedItem } from '@/components/ui/AnimatedSection';
 import MagneticButton from '@/components/ui/MagneticButton';
 
+const TOPICS = {
+  general: 'Question générale',
+  support: 'Support technique',
+  billing: 'Facturation',
+  partnership: 'Partenariat',
+  data: 'Données personnelles',
+};
+
 const ContactPage = () => {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    subject: '',
     message: '',
     type: 'general'
   });
@@ -27,7 +34,7 @@ const ContactPage = () => {
     setIsLoading(true);
 
     try {
-      const { error } = await supabase.from('contacts').insert([formData]);
+      const { error } = await supabase.from('support_requests').insert({ ...formData, subject: TOPICS[formData.type] });
 
       if (error) throw error;
 
@@ -36,7 +43,7 @@ const ContactPage = () => {
         description: "Nous vous répondrons dans les plus brefs délais.",
         className: "bg-green-50"
       });
-      setFormData({ name: '', email: '', subject: '', message: '', type: 'general' });
+      setFormData({ name: '', email: '', message: '', type: 'general' });
     } catch (error) {
       toast({
         variant: "destructive",
@@ -134,11 +141,9 @@ const ContactPage = () => {
                         value={formData.type}
                         onChange={e => setFormData({...formData, type: e.target.value})}
                       >
-                        <option value="general">Question générale</option>
-                        <option value="support">Support technique</option>
-                        <option value="billing">Facturation</option>
-                        <option value="partnership">Partenariat</option>
-                        <option value="data">Données personnelles</option>
+                        {Object.entries(TOPICS).map(([value, label]) => (
+                          <option key={value} value={value}>{label}</option>
+                        ))}
                       </select>
                     </div>
                   </div>

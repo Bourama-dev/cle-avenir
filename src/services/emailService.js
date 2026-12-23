@@ -5,8 +5,7 @@ const EMAIL_TYPES = new Set([
   'invoice',
   'partnership_confirmation',
   'contact_confirmation',
-  'welcome',
-  'support_notification' // Added new type
+  'welcome'
 ]);
 
 const isEmail = (v) => {
@@ -56,18 +55,6 @@ export class EmailService {
     });
   }
 
-  // New method for support request
-  static async sendSupportNotification(ticketData) {
-    // Send to admin
-    return this.sendEmail('contact@cleavenir.com', 'support_notification', {
-      user_email: ticketData.email,
-      user_name: ticketData.name,
-      subject: ticketData.subject,
-      message: ticketData.message,
-      ticket_id: ticketData.id
-    });
-  }
-
   static async sendEmail(to, type, data = {}) {
     try {
       // ---- Validations
@@ -102,11 +89,6 @@ export class EmailService {
 
       if (type === 'contact_confirmation') {
         payload.name = String(payload.name || '').trim();
-      }
-      
-      if (type === 'support_notification') {
-        payload.subject = String(payload.subject || '').trim();
-        payload.message = String(payload.message || '').trim();
       }
 
       const { data: result, error } = await supabase.functions.invoke('send-email', {
