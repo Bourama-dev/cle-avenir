@@ -17,6 +17,8 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { useTestResults } from '@/hooks/useTestResults';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { calcCompletion } from '@/lib/profileCompletion';
+import { normalizeStatus, normalizeEducationLevel } from '@/data/profileOptions';
 import { RIASEC_META as RIASEC_META_SOURCE } from '@/data/optimizedQuestions';
 
 // Adapt to the shape used in this file (adds `light` and `desc` shorthands)
@@ -27,25 +29,6 @@ const RIASEC_META = Object.fromEntries(
     desc: v.traits?.[0] || v.label,
   }])
 );
-
-// ── Profile completion ────────────────────────────────────────────────────────
-const PROFILE_FIELDS = [
-  { key: 'first_name',      label: 'Prénom' },
-  { key: 'last_name',       label: 'Nom' },
-  { key: 'region',          label: 'Région' },
-  { key: 'education_level', label: "Niveau d'études" },
-  { key: 'user_status',     label: 'Situation actuelle' },
-  { key: 'age_range',       label: "Tranche d'âge" },
-  { key: 'interests',       label: "Centres d'intérêt", check: v => Array.isArray(v) && v.length > 0 },
-  { key: 'phone',           label: 'Téléphone' },
-];
-
-const calcCompletion = (profile) => {
-  if (!profile) return { pct: 0, done: [], missing: PROFILE_FIELDS.map(f => f.label) };
-  const done = PROFILE_FIELDS.filter(f => f.check ? f.check(profile[f.key]) : !!profile[f.key]);
-  const missing = PROFILE_FIELDS.filter(f => !(f.check ? f.check(profile[f.key]) : !!profile[f.key]));
-  return { pct: Math.round((done.length / PROFILE_FIELDS.length) * 100), done: done.map(f => f.label), missing: missing.map(f => f.label) };
-};
 
 // ── RIASEC Bar Chart ──────────────────────────────────────────────────────────
 const RiasecChart = ({ riasecProfile }) => {
@@ -172,7 +155,7 @@ const ProfileResultsPage = () => {
             </div>
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-bold leading-tight">
+            <h1 className="truncate text-lg font-bold leading-tight text-white">
               {profile?.first_name || profile?.last_name ? `${profile.first_name ?? ''} ${profile.last_name ?? ''}`.trim() : 'Mon profil'}
             </h1>
             <p className="truncate text-xs text-indigo-100">{user?.email}</p>
@@ -273,7 +256,7 @@ const ProfileResultsPage = () => {
               </div>
               <div className="flex items-center gap-2.5 text-sm">
                 <GraduationCap className="h-4 w-4 text-slate-400 shrink-0" />
-                <span className="text-slate-600">{profile?.education_level || <span className="text-slate-400 italic">Niveau non renseigné</span>}</span>
+                <span className="text-slate-600">{normalizeEducationLevel(profile?.education_level) || <span className="text-slate-400 italic">Niveau non renseigné</span>}</span>
               </div>
               <div className="flex items-center gap-2.5 text-sm">
                 <Mail className="h-4 w-4 text-slate-400 shrink-0" />
@@ -281,7 +264,7 @@ const ProfileResultsPage = () => {
               </div>
               <div className="flex items-center gap-2.5 text-sm">
                 <Briefcase className="h-4 w-4 text-slate-400 shrink-0" />
-                <span className="text-slate-600">{profile?.user_status || <span className="text-slate-400 italic">Situation non renseignée</span>}</span>
+                <span className="text-slate-600">{normalizeStatus(profile?.user_status) || <span className="text-slate-400 italic">Situation non renseignée</span>}</span>
               </div>
             </div>
 

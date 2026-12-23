@@ -4,12 +4,13 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 
 export function useUserProfile() {
   const { user } = useAuth();
+  const userId = user?.id;
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const fetchProfile = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setProfile(null);
       setLoading(false);
       return;
@@ -22,7 +23,7 @@ export function useUserProfile() {
       const { data, error: fetchError } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', user.id)
+        .eq('id', userId)
         .maybeSingle();
 
       if (fetchError) throw fetchError;
@@ -33,7 +34,7 @@ export function useUserProfile() {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [userId]);
 
   useEffect(() => {
     fetchProfile();

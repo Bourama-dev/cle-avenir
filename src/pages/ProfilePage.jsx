@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
@@ -9,26 +9,26 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { calculateAge, MIN_AGE } from '@/lib/age';
+import {
+  STATUS_OPTIONS, EDUCATION_LEVELS, INTEREST_OPTIONS,
+  normalizeStatus, normalizeEducationLevel, normalizeInterests, withCurrent,
+} from '@/data/profileOptions';
 import {
   Loader2, User, GraduationCap, Heart, ChevronRight, ChevronLeft,
   MapPin, Briefcase, Clock, Wifi, Sun, Banknote,
   ShoppingBag, Monitor, BookOpen, Palette, Wrench, Users, Leaf,
-  CheckCircle2, Sparkles,
+  CheckCircle2, Sparkles, FlaskConical, AlertCircle, RefreshCw,
 } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const INTERESTS = [
-  { value: 'Commerce/Vente', label: 'Commerce / Vente', Icon: ShoppingBag },
-  { value: 'Informatique',   label: 'Informatique',      Icon: Monitor     },
-  { value: 'Santé',          label: 'Santé',             Icon: Heart       },
-  { value: 'Éducation',      label: 'Éducation',         Icon: BookOpen    },
-  { value: 'Art/Design',     label: 'Art / Design',      Icon: Palette     },
-  { value: 'Ingénierie',     label: 'Ingénierie',        Icon: Wrench      },
-  { value: 'Social',         label: 'Social',            Icon: Users       },
-  { value: 'Environnement',  label: 'Environnement',     Icon: Leaf        },
-];
+const INTEREST_ICONS = {
+  'Commerce/Vente': ShoppingBag, Informatique: Monitor, 'Santé': Heart, Sciences: FlaskConical, 'Éducation': BookOpen,
+  'Art/Design': Palette, 'Ingénierie': Wrench, Social: Users, Environnement: Leaf,
+};
+const INTERESTS = INTEREST_OPTIONS.map(option => ({ ...option, Icon: INTEREST_ICONS[option.value] }));
 
 const CONSTRAINTS = [
   { value: 'Mobilité géographique', label: 'Mobilité géo.',      Icon: MapPin  },
@@ -147,7 +147,8 @@ const StudyChoiceCard = ({ option, selected, onSelect }) => {
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 const ProfilePage = () => {
-  const { user } = useAuth();
+  const { user, refreshProfile } = useAuth();
+  const userId = user?.id;
   const navigate  = useNavigate();
   const { toast } = useToast();
 
@@ -155,6 +156,8 @@ const ProfilePage = () => {
   const [direction,   setDirection]   = useState(1);   // 1 = forward, -1 = backward
   const [isLoading,   setIsLoading]   = useState(false);
   const [isFetching,  setIsFetching]  = useState(true);
+  const [loadFailed,  setLoadFailed]  = useState(false);
+  const [errors,      setErrors]      = useState({});
   const [isEditing,   setIsEditing]   = useState(false); // profile was already completed
   const [existingProfile, setExistingProfile] = useState(null); // raw row, used to merge JSON columns
 
@@ -172,41 +175,66 @@ const ProfilePage = () => {
     constraints: [],
   });
 
-  useEffect(() => {
-    const loadExistingProfile = async () => {
-      if (!user) return;
-      try {
-        const { data } = await AuthService.getProfile(user.id);
-        if (data) {
-          setExistingProfile(data);
-          setIsEditing(!!data.profile_completed);
-          setFormData({
-            first_name:          data.first_name          || '',
-            last_name:           data.last_name           || '',
-            age:                 data.age_range ? data.age_range.split('-')[0] : '',
-            region:              data.region              || '',
-            city:                data.city                || '',
-            current_status:      data.user_status         || '',
-            education_level:     data.education_level     || '',
-            education_specialty: data.specialization      || '',
-            wants_long_studies:
-              data.answers?.wants_long_studies === true  ? 'Oui' :
-              data.answers?.wants_long_studies === false ? 'Non' : 'Indécis',
-            interests:   data.interests               || [],
-            constraints: data.constraints?.selected   || [],
-          });
-        }
-      } catch {
-        // silent — non-critical
-      } finally {
-        setIsFetching(false);
+  // Dépend de l'identifiant seul : l'objet user change à chaque retour sur l'onglet,
+  // et recharger le formulaire effacerait la saisie en cours.
+  const loadExistingProfile = useCallback(async () => {
+    if (!userId) return;
+    setIsFetching(true);
+    setLoadFailed(false);
+    try {
+      const { data, error } = await AuthService.getProfile(userId);
+      // PGRST116 : pas encore de profil. Toute autre erreur : ne pas proposer un formulaire
+      // vide, son enregistrement effacerait les données existantes.
+      if (error && error.code !== 'PGRST116') {
+        setLoadFailed(true);
+        return;
       }
-    };
-    loadExistingProfile();
-  }, [user]);
+      if (data) {
+        setExistingProfile(data);
+        setIsEditing(!!data.profile_completed);
+        setFormData({
+          first_name:          data.first_name          || '',
+          last_name:           data.last_name           || '',
+          age:                 String(calculateAge(data.date_of_birth) ?? data.age_range?.split('-')[0] ?? ''),
+          region:              data.region              || '',
+          city:                data.city                || '',
+          current_status:      normalizeStatus(data.user_status),
+          education_level:     normalizeEducationLevel(data.education_level),
+          education_specialty: data.specialization      || '',
+          wants_long_studies:
+            data.answers?.wants_long_studies === true  ? 'Oui' :
+            data.answers?.wants_long_studies === false ? 'Non' : 'Indécis',
+          interests:   normalizeInterests(data.interests),
+          constraints: data.constraints?.selected   || [],
+        });
+      }
+    } catch {
+      setLoadFailed(true);
+    } finally {
+      setIsFetching(false);
+    }
+  }, [userId]);
 
-  const handleChange = (name, value) =>
+  useEffect(() => { loadExistingProfile(); }, [loadExistingProfile]);
+
+  const handleChange = (name, value) => {
     setFormData(prev => ({ ...prev, [name]: value }));
+    setErrors(prev => ({ ...prev, [name]: undefined }));
+  };
+
+  /** L'âge vient de la date de naissance ; il n'est saisi que si elle manque. */
+  const hasBirthDate = !!existingProfile?.date_of_birth;
+
+  const validateIdentity = () => {
+    const found = {};
+    if (!formData.first_name.trim()) found.first_name = 'Prénom requis';
+    if (!hasBirthDate) {
+      const age = Number(formData.age);
+      if (!Number.isInteger(age) || age < MIN_AGE || age > 99) found.age = `Âge entre ${MIN_AGE} et 99 ans`;
+    }
+    setErrors(found);
+    return Object.keys(found).length === 0;
+  };
 
   const handleToggle = (type, item) =>
     setFormData(prev => {
@@ -214,7 +242,7 @@ const ProfilePage = () => {
       return { ...prev, [type]: arr.includes(item) ? arr.filter(i => i !== item) : [...arr, item] };
     });
 
-  const goNext = () => { setDirection(1);  setCurrentStep(s => Math.min(s + 1, 3)); };
+  const goNext = () => { if (currentStep === 1 && !validateIdentity()) return; setDirection(1);  setCurrentStep(s => Math.min(s + 1, 3)); };
   const goPrev = () => { setDirection(-1); setCurrentStep(s => Math.max(s - 1, 1)); };
 
   const handleSubmit = async (e) => {
@@ -236,8 +264,8 @@ const ProfilePage = () => {
 
       const { error: profileError } = await supabase.from('profiles').upsert({
         id:               user.id,
-        first_name:       formData.first_name,
-        last_name:        formData.last_name,
+        first_name:       formData.first_name.trim(),
+        last_name:        formData.last_name.trim(),
         region:           formData.region,
         city:             formData.city,
         education_level:  formData.education_level,
@@ -280,6 +308,7 @@ const ProfilePage = () => {
         }
       }
 
+      await refreshProfile().catch(() => {});
       toast({ title: isEditing ? 'Profil mis à jour !' : 'Profil enregistré !' });
       navigate(isEditing ? '/dashboard' : '/test-results', { replace: true });
 
@@ -294,9 +323,25 @@ const ProfilePage = () => {
     }
   };
 
+  // Intérêts enregistrés hors liste : affichés pour pouvoir être retirés
+  const extraInterests = normalizeInterests(existingProfile?.interests)
+    .filter(value => !INTERESTS.some(item => item.value === value))
+    .map(value => ({ value, label: value, Icon: Sparkles }));
+
   // Build avatar initials from name, fall back to email initial
   const initials = [formData.first_name?.[0], formData.last_name?.[0]]
     .filter(Boolean).join('').toUpperCase() || user?.email?.[0]?.toUpperCase() || '?';
+
+  if (loadFailed) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4 text-center">
+        <AlertCircle className="w-12 h-12 text-red-500" />
+        <h1 className="text-lg font-semibold text-slate-900">Votre profil n'a pas pu être chargé</h1>
+        <p className="text-slate-600 max-w-md">Vos informations sont conservées. Vérifiez votre connexion, puis réessayez.</p>
+        <Button onClick={loadExistingProfile} variant="outline"><RefreshCw className="mr-2 h-4 w-4" /> Réessayer</Button>
+      </div>
+    );
+  }
 
   const stepVariants = {
     enter:  (dir) => ({ opacity: 0, x: dir > 0 ? 44 : -44 }),
@@ -371,8 +416,10 @@ const ProfilePage = () => {
                             value={formData.first_name}
                             onChange={e => handleChange('first_name', e.target.value)}
                             placeholder="Jean"
+                            aria-invalid={!!errors.first_name}
                             className="bg-slate-50 border-slate-200 focus:bg-white transition-colors"
                           />
+                          {errors.first_name && <p role="alert" className="text-xs text-red-600">{errors.first_name}</p>}
                         </div>
                         <div className="space-y-1.5">
                           <Label htmlFor="last_name" className="text-sm font-semibold text-slate-700">Nom</Label>
@@ -392,10 +439,13 @@ const ProfilePage = () => {
                             min="13" max="99"
                             value={formData.age}
                             onChange={e => handleChange('age', e.target.value)}
-                            required
+                            disabled={hasBirthDate}
+                            aria-invalid={!!errors.age}
                             placeholder="22"
                             className="bg-slate-50 border-slate-200 focus:bg-white transition-colors"
                           />
+                          {hasBirthDate && <p className="text-xs text-slate-500">Calculé depuis votre date de naissance</p>}
+                          {errors.age && <p role="alert" className="text-xs text-red-600">{errors.age}</p>}
                         </div>
                         <div className="space-y-1.5">
                           <Label htmlFor="current_status" className="text-sm font-semibold text-slate-700">Statut actuel</Label>
@@ -404,11 +454,9 @@ const ProfilePage = () => {
                               <SelectValue placeholder="Sélectionnez…" />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="Élève">Élève</SelectItem>
-                              <SelectItem value="Étudiant">Étudiant</SelectItem>
-                              <SelectItem value="En recherche d'emploi">En recherche d'emploi</SelectItem>
-                              <SelectItem value="Salarié">Salarié</SelectItem>
-                              <SelectItem value="Autre">Autre</SelectItem>
+                              {withCurrent(STATUS_OPTIONS, formData.current_status).map(option => (
+                                <SelectItem key={option} value={option}>{option}</SelectItem>
+                              ))}
                             </SelectContent>
                           </Select>
                         </div>
@@ -459,19 +507,15 @@ const ProfilePage = () => {
                               <SelectValue placeholder="Sélectionnez…" />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="Collège">Collège</SelectItem>
-                              <SelectItem value="Seconde">Seconde</SelectItem>
-                              <SelectItem value="Première">Première</SelectItem>
-                              <SelectItem value="Terminal">Terminale</SelectItem>
-                              <SelectItem value="Bac+1">Bac+1</SelectItem>
-                              <SelectItem value="Bac+2">Bac+2</SelectItem>
-                              <SelectItem value="Bac+3+">Bac+3 ou plus</SelectItem>
+                              {withCurrent(EDUCATION_LEVELS, formData.education_level).map(option => (
+                                <SelectItem key={option} value={option}>{option}</SelectItem>
+                              ))}
                             </SelectContent>
                           </Select>
                         </div>
 
                         <AnimatePresence>
-                          {['Première', 'Terminal', 'Bac+1'].includes(formData.education_level) && (
+                          {['Première', 'Terminale', 'Bac+1'].includes(formData.education_level) && (
                             <motion.div
                               initial={{ opacity: 0, y: -8 }}
                               animate={{ opacity: 1, y: 0 }}
@@ -541,7 +585,7 @@ const ProfilePage = () => {
                           )}
                         </div>
                         <div className="flex flex-wrap gap-2">
-                          {INTERESTS.map(item => (
+                          {[...INTERESTS, ...extraInterests].map(item => (
                             <PillToggle
                               key={item.value}
                               item={item}
@@ -610,7 +654,7 @@ const ProfilePage = () => {
                   {isLoading ? (
                     <><Loader2 size={15} className="animate-spin" /> Enregistrement…</>
                   ) : (
-                    <><CheckCircle2 size={15} /> {isEditing ? 'Enregistrer les modifications' : 'Découvrir mes résultats'}</>
+                    <><CheckCircle2 size={15} /> {isEditing ? 'Enregistrer' : 'Découvrir mes résultats'}</>
                   )}
                 </Button>
               )}

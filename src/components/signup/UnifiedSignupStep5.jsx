@@ -8,12 +8,8 @@ import { Switch } from '@/components/ui/switch';
 import { ArrowLeft, ArrowRight, X, Plus, Building, Check, Loader2, AlertCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { verifyEstablishmentCode } from '@/services/establishmentCodeValidationService';
+import { INTEREST_OPTIONS } from '@/data/profileOptions';
 import { useToast } from '@/components/ui/use-toast';
-
-const INTERESTS_LIST = [
-  "Technologie", "Santé", "Business", "Art & Design",
-  "Sciences", "Social", "Environnement", "Education"
-];
 
 const UnifiedSignupStep5 = ({ formData, handleFieldChange, errors, onNext, onPrev }) => {
   const [skillInput, setSkillInput] = useState('');
@@ -105,7 +101,7 @@ const UnifiedSignupStep5 = ({ formData, handleFieldChange, errors, onNext, onPre
         <div className="space-y-3">
             <Label className="text-base font-semibold text-slate-700">Centres d'intérêt principaux</Label>
             <div className="flex flex-wrap gap-2">
-                {INTERESTS_LIST.map(interest => (
+                {INTEREST_OPTIONS.map(({ value: interest, label }) => (
                     <Badge
                         key={interest}
                         onClick={() => toggleInterest(interest)}
@@ -116,7 +112,7 @@ const UnifiedSignupStep5 = ({ formData, handleFieldChange, errors, onNext, onPre
                             }
                         `}
                     >
-                        {interest}
+                        {label}
                         {formData.interests?.includes(interest) && <Check className="ml-1.5 w-3.5 h-3.5" />}
                     </Badge>
                 ))}

@@ -11,30 +11,9 @@ import {
   Activity,
 } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
+import { calcCompletion } from '@/lib/profileCompletion';
+import { normalizeStatus, normalizeEducationLevel } from '@/data/profileOptions';
 import WidgetErrorBoundary from './WidgetErrorBoundary';
-
-// ── Profile completion ──────────────────────────────────────────────────────
-const PROFILE_FIELDS = [
-  { key: 'first_name',      label: 'Prénom' },
-  { key: 'last_name',       label: 'Nom' },
-  { key: 'region',          label: 'Région' },
-  { key: 'education_level', label: "Niveau d'études" },
-  { key: 'user_status',     label: 'Situation actuelle' },
-  { key: 'age_range',       label: "Tranche d'âge" },
-  { key: 'interests',       label: "Centres d'intérêt", check: v => Array.isArray(v) && v.length > 0 },
-];
-
-const calcCompletion = (profile) => {
-  const done = PROFILE_FIELDS.filter(f =>
-    f.check ? f.check(profile?.[f.key]) : !!profile?.[f.key]
-  );
-  return {
-    pct: Math.round((done.length / PROFILE_FIELDS.length) * 100),
-    missing: PROFILE_FIELDS
-      .filter(f => !(f.check ? f.check(profile?.[f.key]) : !!profile?.[f.key]))
-      .map(f => f.label),
-  };
-};
 
 // ── RIASEC helpers ──────────────────────────────────────────────────────────
 const RIASEC_LABELS = {
@@ -368,8 +347,8 @@ const DashboardOverview = ({ user, userProfile, subscriptionTier, isAdmin, onNav
               { icon: User,          label: 'Nom',       value: `${userProfile?.first_name ?? ''} ${userProfile?.last_name ?? ''}`.trim() || null },
               { icon: Mail,          label: 'Email',     value: user?.email },
               { icon: MapPin,        label: 'Région',    value: userProfile?.region },
-              { icon: GraduationCap, label: 'Niveau',    value: userProfile?.education_level },
-              { icon: Briefcase,     label: 'Situation', value: userProfile?.user_status },
+              { icon: GraduationCap, label: 'Niveau',    value: normalizeEducationLevel(userProfile?.education_level) },
+              { icon: Briefcase,     label: 'Situation', value: normalizeStatus(userProfile?.user_status) },
               { icon: Target,        label: 'Accès',     value: 'Complet · gratuit' },
             ].map(({ icon: Icon, label, value }) => (
               <div key={label} className="flex items-start gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 shrink-0 w-[60%] min-w-[180px] md:w-auto">

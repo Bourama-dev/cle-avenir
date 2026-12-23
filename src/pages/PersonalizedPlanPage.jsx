@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { planService } from '@/services/planService';
@@ -6,6 +6,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { getTestDataFromSource } from '@/utils/testDataExtractor';
 import { getUserEducationLevel, EDUCATION_ORDER } from '@/utils/educationUtils';
+import { planStatus } from '@/data/profileOptions';
 import { fetchFormations } from '@/services/parcoursup';
 
 import { Helmet } from 'react-helmet-async';
@@ -33,7 +34,8 @@ const PersonalizedPlanPage = () => {
   const reduceMotion = useReducedMotion();
 
   // ── User profile ────────────────────────────────────────────────────────
-  const { profile: userProfile, loading: profileLoading } = useUserProfile();
+  const { profile, loading: profileLoading } = useUserProfile();
+  const userProfile = useMemo(() => profile && { ...profile, user_status: planStatus(profile.user_status) }, [profile]);
 
   // ── Plan data ────────────────────────────────────────────────────────────
   const [planData, setPlanData] = useState(null);

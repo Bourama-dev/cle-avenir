@@ -4,12 +4,13 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 
 export function useTestResults() {
   const { user } = useAuth();
+  const userId = user?.id;
   const [testResult, setTestResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const fetchTestResults = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setTestResult(null);
       setLoading(false);
       return;
@@ -22,7 +23,7 @@ export function useTestResults() {
       const { data, error: fetchError } = await supabase
         .from('test_results')
         .select('*')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -35,7 +36,7 @@ export function useTestResults() {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [userId]);
 
   useEffect(() => {
     fetchTestResults();

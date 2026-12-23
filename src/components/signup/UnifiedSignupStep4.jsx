@@ -4,20 +4,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, ArrowRight, GraduationCap, Briefcase, Search, User } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Briefcase, Search, User } from 'lucide-react';
+import { STATUS_OPTIONS, EDUCATION_LEVELS } from '@/data/profileOptions';
+
+const STATUS_ICONS = {
+  'Élève': BookOpen, 'Étudiant': GraduationCap, "En recherche d'emploi": Search, 'Salarié': Briefcase, 'Autre': User,
+};
+const statuses = STATUS_OPTIONS.map((label, i) => ({ id: `status-${i}`, label, icon: STATUS_ICONS[label] }));
 
 const UnifiedSignupStep4 = ({ formData, handleFieldChange, errors, onNext, onPrev }) => {
-  const statuses = [
-    { id: 'student', label: 'Étudiant', icon: GraduationCap },
-    { id: 'job_seeker', label: 'Recherche d\'emploi', icon: Search },
-    { id: 'employed', label: 'En poste', icon: Briefcase },
-    { id: 'other', label: 'Autre', icon: User },
-  ];
-
-  const levels = [
-    "Collège", "Lycée", "Bac", "Bac +2", "Bac +3", "Bac +5", "Doctorat"
-  ];
-
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-right-8 duration-500">
       <div className="text-center mb-6">
@@ -35,18 +30,18 @@ const UnifiedSignupStep4 = ({ formData, handleFieldChange, errors, onNext, onPre
                 className="grid grid-cols-2 gap-3"
             >
                 {statuses.map((status) => (
-                    <div key={status.id}>
-                        <RadioGroupItem value={status.id} id={status.id} className="peer sr-only" />
+                    <div key={status.id} className="last:col-span-2">
+                        <RadioGroupItem value={status.label} id={status.id} className="peer sr-only" />
                         <Label
                             htmlFor={status.id}
                             className={`flex flex-col items-center justify-center p-4 rounded-xl border-2 cursor-pointer transition-all hover:bg-slate-50 h-24 shadow-sm
-                            ${formData.current_status === status.id
+                            ${formData.current_status === status.label
                                 ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-md ring-1 ring-blue-200'
                                 : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                             }
                             `}
                         >
-                            <status.icon className={`w-6 h-6 mb-2 ${formData.current_status === status.id ? 'text-blue-600' : 'text-slate-400'}`} />
+                            <status.icon className={`w-6 h-6 mb-2 ${formData.current_status === status.label ? 'text-blue-600' : 'text-slate-400'}`} />
                             <span className="font-medium text-sm text-center">{status.label}</span>
                         </Label>
                     </div>
@@ -66,7 +61,7 @@ const UnifiedSignupStep4 = ({ formData, handleFieldChange, errors, onNext, onPre
                         <SelectValue placeholder="Sélectionner" />
                     </SelectTrigger>
                     <SelectContent>
-                        {levels.map((lvl) => (
+                        {EDUCATION_LEVELS.map((lvl) => (
                             <SelectItem key={lvl} value={lvl}>{lvl}</SelectItem>
                         ))}
                     </SelectContent>
@@ -95,15 +90,15 @@ const UnifiedSignupStep4 = ({ formData, handleFieldChange, errors, onNext, onPre
                 className="grid grid-cols-2 gap-3"
             >
                 {[
-                    { id: 'yes', label: 'Oui' },
-                    { id: 'no', label: 'Non' }
+                    { id: 'long-studies-yes', label: 'Oui' },
+                    { id: 'long-studies-no', label: 'Non' }
                 ].map((option) => (
                     <div key={option.id}>
-                        <RadioGroupItem value={option.id} id={option.id} className="peer sr-only" />
+                        <RadioGroupItem value={option.label} id={option.id} className="peer sr-only" />
                         <Label
                             htmlFor={option.id}
                             className={`flex items-center justify-center p-4 rounded-xl border-2 cursor-pointer transition-all h-24 shadow-sm
-                            ${formData.wants_long_studies === option.id
+                            ${formData.wants_long_studies === option.label
                                 ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-md ring-1 ring-blue-200'
                                 : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                             }
