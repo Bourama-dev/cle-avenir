@@ -3,6 +3,19 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
 import { corsFor, json, getAuthedUser } from "../_shared/auth.ts";
 
 const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
+const LINK_DAYS = 7;
+const MAX_PER_DAY = 5;
+
+/** Même boîte malgré les majuscules ou un suffixe « +alias ». */
+const mailbox = (v: string) => v.trim().toLowerCase().replace(/\+[^@]*@/, '@');
+
+/** Moins de 15 ans à la date du jour (AAAA-MM-JJ). */
+function isUnder15(dateOfBirth: string) {
+  const limit = new Date();
+  limit.setUTCFullYear(limit.getUTCFullYear() - 15);
+  return dateOfBirth > limit.toISOString().slice(0, 10);
+}
+
 const escHtml = (v: unknown) =>
   String(v ?? "")
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -21,35 +34,51 @@ serve(async (req) => {
     const user = await getAuthedUser(req);
     if (!user) return json({ error: 'Unauthorized' }, 401, corsHeaders);
 
-    // Email + token come from the DB row created for THIS user, never from the request body
-    const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-    const { data: request } = await admin
-      .from('parental_consent_requests')
-      .select('parent_email, token, status, expires_at')
-      .eq('user_id', user.id)
-      .eq('status', 'pending')
-      .gt('expires_at', new Date().toISOString())
-      .order('expires_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const fail = (message: string, status: number) => json({ error: 'refused', message }, status, corsHeaders);
 
-    if (!request?.token || !request?.parent_email || !EMAIL_RE.test(request.parent_email)) {
-      return json({ error: 'No pending consent request' }, 404, corsHeaders);
+    const body = await req.json().catch(() => ({}));
+    const parentEmail = String(body?.parent_email ?? '').trim().toLowerCase();
+    if (parentEmail.length > 254 || !EMAIL_RE.test(parentEmail)) return fail("L'email du parent est invalide.", 400);
+    if (mailbox(parentEmail) === mailbox(user.email ?? '')) {
+      return fail("Indiquez l'email de votre parent, pas le vôtre.", 400);
     }
-    const token = request.token;
-    const parentEmail = request.parent_email;
 
-    const { data: profile } = await admin
-      .from('profiles').select('first_name').eq('id', user.id).maybeSingle();
-    const childFirstName = profile?.first_name || (user.user_metadata as any)?.first_name;
+    const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const { data: profile, error: profileError } = await admin
+      .from('profiles').select('first_name, date_of_birth, parental_consent_status').eq('id', user.id).maybeSingle();
+    if (profileError) throw profileError;
+    if (!profile?.date_of_birth || !isUnder15(profile.date_of_birth)) return fail("Aucun accord parental n'est nécessaire.", 409);
+    if (profile.parental_consent_status === 'approved') return fail('Votre parent a déjà donné son accord.', 409);
+    if (profile.parental_consent_status === 'rejected') return fail('Votre parent a refusé la demande.', 403);
+
+    const { count, error: countError } = await admin
+      .from('parental_consent_requests').select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id).gte('created_at', new Date(Date.now() - 86_400_000).toISOString());
+    if (countError) throw countError;
+    if ((count ?? 0) >= MAX_PER_DAY) return fail('Trop de demandes envoyées aujourd\'hui. Réessayez demain.', 429);
+
+    // Le code du lien est créé ici et n'est jamais renvoyé au navigateur de l'enfant.
+    const token = crypto.randomUUID();
+    const { data: request, error: insertError } = await admin.from('parental_consent_requests').insert({
+      user_id: user.id,
+      parent_email: parentEmail,
+      token,
+      status: 'pending',
+      expires_at: new Date(Date.now() + LINK_DAYS * 86_400_000).toISOString(),
+    }).select('id').single();
+    if (insertError) throw insertError;
+    const markFailed = () => admin.from('parental_consent_requests').update({ status: 'send_failed' }).eq('id', request.id);
+
+    const childFirstName = profile.first_name;
 
     const siteUrl = Deno.env.get('SITE_URL') || 'https://www.cleavenir.com';
     const consentUrl = `${siteUrl}/parental-consent/${encodeURIComponent(token)}`;
     const resendKey = Deno.env.get('RESEND_API_KEY');
 
     if (!resendKey) {
-      console.warn('[send-parental-consent] RESEND_API_KEY not configured — email skipped');
-      return json({ sent: false, reason: 'no_api_key' }, 200, corsHeaders);
+      console.error('[send-parental-consent] RESEND_API_KEY not configured');
+      await markFailed();
+      return json({ sent: false, reason: 'no_api_key' }, 502, corsHeaders);
     }
 
     const childName = escHtml(childFirstName || 'votre enfant');
@@ -94,13 +123,13 @@ serve(async (req) => {
            style="display:inline-block;background:#4f46e5;color:white;text-decoration:none;
                   padding:16px 40px;border-radius:10px;font-weight:700;font-size:16px;
                   box-shadow:0 4px 12px rgba(79,70,229,0.3);">
-          Donner mon autorisation →
+          Répondre à la demande →
         </a>
       </div>
 
       <div style="background:#fef3c7;border-radius:8px;padding:16px;margin-bottom:24px;border-left:4px solid #f59e0b;">
         <p style="margin:0;color:#92400e;font-size:13px;line-height:1.6;">
-          ⏱️ Ce lien est valable <strong>7 jours</strong>.<br>
+          ⏱️ Vous avez <strong>7 jours</strong> pour répondre. Gardez cet email : son lien permet aussi de retirer votre accord plus tard.<br>
           Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet email.
         </p>
       </div>
@@ -137,10 +166,18 @@ serve(async (req) => {
     });
 
     if (!res.ok) {
-      const body = await res.text();
-      console.error('[send-parental-consent] Resend error:', body);
+      console.error('[send-parental-consent] Resend error:', res.status, await res.text().catch(() => ''));
+      await markFailed();
       return json({ sent: false, reason: 'resend_error' }, 502, corsHeaders);
     }
+
+    // Seul le dernier lien envoyé reste valable
+    const { error: oldError } = await admin.from('parental_consent_requests')
+      .update({ status: 'superseded' }).eq('user_id', user.id).eq('status', 'pending').neq('id', request.id);
+    if (oldError) throw oldError;
+    const { error: statusError } = await admin.from('profiles')
+      .update({ parental_consent_status: 'pending' }).eq('id', user.id).in('parental_consent_status', ['required', 'pending']);
+    if (statusError) throw statusError;
 
     return json({ sent: true }, 200, corsHeaders);
 

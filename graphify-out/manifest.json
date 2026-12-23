@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "src/App.jsx": {
-    "mtime": 1797810211.634332,
-    "seen": 1797984494.973118,
-    "ast_hash": "17641127abb288d71afce7c85ebcd0e2",
+    "mtime": 1798019082.8185022,
+    "seen": 1798019306.8707108,
+    "ast_hash": "1ccd301c6ad05a131e9b7c63f0f4053c",
     "semantic_hash": ""
   },
   "src/components/AboutPage.jsx": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "src/components/CleoWidget.jsx": {
-    "mtime": 1797807338.46911,
-    "seen": 1797807459.8762312,
-    "ast_hash": "c8f72c79765682dc215c080381fec75a",
+    "mtime": 1798019244.0830705,
+    "seen": 1798019306.8707407,
+    "ast_hash": "f4fbc6c4d9276d0c269b4f2998409e37",
     "semantic_hash": ""
   },
   "src/components/CookieConsent.jsx": {
@@ -1566,8 +1566,8 @@
     "semantic_hash": ""
   },
   "src/components/dashboard/DashboardRightSidebar.jsx": {
-    "mtime": 1798017433.445697,
-    "seen": 1798017513.0777066,
+    "mtime": 1798017628.838759,
+    "seen": 1798019306.871098,
     "ast_hash": "4a392fde5404c0c305213c3e366da808",
     "semantic_hash": ""
   },
@@ -2436,15 +2436,15 @@
     "semantic_hash": ""
   },
   "src/components/signup/UnifiedSignupStep3.jsx": {
-    "mtime": 1797807338.4841537,
-    "seen": 1797807459.8765962,
-    "ast_hash": "bfcaf9fc05b4416214308ada83e84df0",
+    "mtime": 1798019082.819917,
+    "seen": 1798019306.871258,
+    "ast_hash": "db67bc82c80b6f6c9a0f60592b18de52",
     "semantic_hash": ""
   },
   "src/components/signup/UnifiedSignupStep4.jsx": {
-    "mtime": 1797807338.4841537,
-    "seen": 1797807459.8765972,
-    "ast_hash": "05c091576ee1a9955495efc56d4d18ac",
+    "mtime": 1798019082.8201294,
+    "seen": 1798019306.871259,
+    "ast_hash": "02a461b684a8a9bb7ff4708984d95467",
     "semantic_hash": ""
   },
   "src/components/signup/UnifiedSignupStep5.jsx": {
@@ -3096,9 +3096,9 @@
     "semantic_hash": ""
   },
   "src/contexts/SupabaseAuthContext.jsx": {
-    "mtime": 1798015635.313269,
-    "seen": 1798015922.0388918,
-    "ast_hash": "0ffa4603b266855fc8596dfe5b3e0a65",
+    "mtime": 1798019082.8187153,
+    "seen": 1798019306.8713584,
+    "ast_hash": "80cbf37a6eb30043fbf191f950c85a89",
     "semantic_hash": ""
   },
   "src/contexts/SystemSettingsContext.jsx": {
@@ -3438,9 +3438,9 @@
     "semantic_hash": ""
   },
   "src/lib/ProtectedRoute.jsx": {
-    "mtime": 1797807338.4905746,
-    "seen": 1797807459.8768353,
-    "ast_hash": "ab4ab83d03c233ac814183f44f21dbc9",
+    "mtime": 1798019082.8180974,
+    "seen": 1798019306.8714106,
+    "ast_hash": "96768d260d0d84da3f9a201aad64aac3",
     "semantic_hash": ""
   },
   "src/lib/customSupabaseClient.js": {
@@ -3624,8 +3624,8 @@
     "semantic_hash": ""
   },
   "src/pages/ContactPage.jsx": {
-    "mtime": 1798017478.560613,
-    "seen": 1798017513.0782242,
+    "mtime": 1798017628.838759,
+    "seen": 1798019306.8714461,
     "ast_hash": "10e0b3cebdd0c48a3015aa318d6875aa",
     "semantic_hash": ""
   },
@@ -3810,9 +3810,9 @@
     "semantic_hash": ""
   },
   "src/pages/ParentalConsentPage.jsx": {
-    "mtime": 1797807338.491765,
-    "seen": 1797807459.8769107,
-    "ast_hash": "5a276fe98d4c0316658d68df4c6006fd",
+    "mtime": 1798019082.8205256,
+    "seen": 1798019306.8714826,
+    "ast_hash": "d8501de7e223db1f9e0e917ce8a7f71a",
     "semantic_hash": ""
   },
   "src/pages/PartnershipPage.jsx": {
@@ -3888,9 +3888,9 @@
     "semantic_hash": ""
   },
   "src/pages/SignupPage.jsx": {
-    "mtime": 1797807338.491765,
-    "seen": 1797807459.8769255,
-    "ast_hash": "da3ecd2effca1ea7ecfd817636d8fb32",
+    "mtime": 1798019082.8196137,
+    "seen": 1798019306.871495,
+    "ast_hash": "c62ebb6939aae09a35f824d90b07e29a",
     "semantic_hash": ""
   },
   "src/pages/StatusPage.jsx": {
@@ -4416,9 +4416,9 @@
     "semantic_hash": ""
   },
   "src/services/authService.js": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.8770132,
-    "ast_hash": "095d3e3a279f5df7e968a91a91331059",
+    "mtime": 1798019082.8190305,
+    "seen": 1798019306.871616,
+    "ast_hash": "a83418029b77096ef8df05f6e3006205",
     "semantic_hash": ""
   },
   "src/services/buildUserVector.js": {
@@ -4548,8 +4548,8 @@
     "semantic_hash": ""
   },
   "src/services/emailService.js": {
-    "mtime": 1798017478.561473,
-    "seen": 1798017513.0784702,
+    "mtime": 1798017628.838759,
+    "seen": 1798019306.871637,
     "ast_hash": "f860abf5d3a77b071ea3fa3f89d2603d",
     "semantic_hash": ""
   },
@@ -5921,9 +5921,27 @@
     "ast_hash": "2db1515dd6fc8227de7b95b9bfd9365f",
     "semantic_hash": ""
   },
+  "src/components/AccountGate.jsx": {
+    "mtime": 1798019244.0834005,
+    "seen": 1798019306.870715,
+    "ast_hash": "12e3c4eda56dbadf0aab5bd904dd703b",
+    "semantic_hash": ""
+  },
+  "src/lib/age.js": {
+    "mtime": 1798019082.7980814,
+    "seen": 1798019306.871412,
+    "ast_hash": "6fb5ca71b91ba17ccda4ddf88cd73ac4",
+    "semantic_hash": ""
+  },
+  "src/services/parentalConsentService.js": {
+    "mtime": 1798019082.7994776,
+    "seen": 1798019306.8716748,
+    "ast_hash": "48cd5fd57a0f6a022e08bc29904befa8",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
-    "mtime": 1798017330.6122773,
-    "seen": 1798017513.078769,
+    "mtime": 1798019107.137657,
+    "seen": 1798019306.8718936,
     "ast_hash": "132c5d0e80b179ad755de43d2f8f581e",
     "semantic_hash": ""
   }

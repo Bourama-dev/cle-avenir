@@ -409,7 +409,7 @@ const PageContent = () => {
                   <Route path="/manage-subscription" element={<ProtectedRoute><PageTransition><ManageSubscriptionPage /></PageTransition></ProtectedRoute>} />
                   <Route path="/upgrade" element={<ProtectedRoute><UpgradePlan /></ProtectedRoute>} />
                   <Route path="/upgrade-plan" element={<Navigate to="/upgrade" replace />} />
-                  <Route path="/user/rgpd" element={<ProtectedRoute><PageTransition><RgpdPage /></PageTransition></ProtectedRoute>} />
+                  <Route path="/user/rgpd" element={<ProtectedRoute skipAccountGate><PageTransition><RgpdPage /></PageTransition></ProtectedRoute>} />
                   <Route path="/user/cookies-preferences" element={<ProtectedRoute><PageTransition><CookiesPreferencesPage /></PageTransition></ProtectedRoute>} />
                   
                   {/* Admin Routes */}

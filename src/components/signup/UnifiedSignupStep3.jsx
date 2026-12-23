@@ -54,6 +54,20 @@ const UnifiedSignupStep3 = ({ formData, handleFieldChange, errors, onNext, onPre
           </div>
         )}
 
+        {isGoogleFlow && (
+          <div className="space-y-2">
+            <Label htmlFor="dateOfBirth">Date de naissance</Label>
+            <Input
+              id="dateOfBirth"
+              type="date"
+              value={formData.dateOfBirth}
+              onChange={(e) => handleFieldChange('dateOfBirth', e.target.value)}
+              className={errors.dateOfBirth ? "border-red-500 bg-red-50" : ""}
+            />
+            {errors.dateOfBirth && <p className="text-xs text-red-500 font-medium">{errors.dateOfBirth}</p>}
+          </div>
+        )}
+
         {!isGoogleFlow && (
           <div className="space-y-2">
             <Label htmlFor="address">Adresse</Label>

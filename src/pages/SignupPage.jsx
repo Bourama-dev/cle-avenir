@@ -3,9 +3,11 @@ import { useNavigate, useSearchParams, useLocation, Link } from 'react-router-do
 import { AuthService } from '@/services/authService';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
-import { Loader2, ArrowLeft, ArrowRight, Mail, Clock } from 'lucide-react';
+import { Loader2, ArrowLeft, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { ParentalConsentService } from '@/services/parentalConsentService';
+import { birthDateError, calculateAge, CONSENT_AGE } from '@/lib/age';
 
 import SignupProgress from '@/components/signup/SignupProgress';
 import ParentalConsentModal from '@/components/signup/ParentalConsentModal';
@@ -24,17 +26,17 @@ const SignupPage = () => {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const { toast } = useToast();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, refreshProfile } = useAuth();
 
   const isGoogleFlow = searchParams.get('google') === 'true';
   const redirectTo = location.state?.from || '/dashboard';
   const FIRST_STEP = isGoogleFlow ? 3 : 1;
+  const BIRTH_STEP = isGoogleFlow ? 3 : 2;
 
   const [currentStep, setCurrentStep] = useState(isGoogleFlow ? 3 : 1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
   const [showParentalModal, setShowParentalModal] = useState(false);
-  const [awaitingParentalConsent, setAwaitingParentalConsent] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -45,7 +47,6 @@ const SignupPage = () => {
     parentEmail: '',
     region: '',
     city: '',
-    age: '',
     current_status: '',
     education_level: '',
     education_specialty: '',
@@ -54,15 +55,7 @@ const SignupPage = () => {
     constraints: []
   });
 
-  const calculateAge = (dateOfBirth) => {
-    if (!dateOfBirth) return null;
-    const birth = new Date(dateOfBirth);
-    const today = new Date();
-    let age = today.getFullYear() - birth.getFullYear();
-    const m = today.getMonth() - birth.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-    return age;
-  };
+  const needsParent = calculateAge(formData.dateOfBirth) !== null && calculateAge(formData.dateOfBirth) < CONSENT_AGE;
 
   // Load saved draft — only in normal (non-Google) flow
   useEffect(() => {
@@ -119,11 +112,10 @@ const SignupPage = () => {
     if (step === 2 && !isGoogleFlow) {
       if (!formData.first_name?.trim()) newErrors.first_name = "Prénom requis";
       if (!formData.last_name?.trim()) newErrors.last_name = "Nom requis";
-      if (!formData.dateOfBirth) newErrors.dateOfBirth = "Date de naissance requise";
-      else {
-        const age = calculateAge(formData.dateOfBirth);
-        if (age < 13) newErrors.dateOfBirth = "Vous devez avoir au moins 13 ans pour créer un compte";
-      }
+    }
+    if (step === BIRTH_STEP) {
+      const birthError = birthDateError(formData.dateOfBirth);
+      if (birthError) newErrors.dateOfBirth = birthError;
     }
     if (step === 3) {
       if (isGoogleFlow && !formData.first_name?.trim()) newErrors.first_name = "Prénom requis";
@@ -132,8 +124,6 @@ const SignupPage = () => {
       if (!formData.city?.trim()) newErrors.city = "Ville requise";
     }
     if (step === 4) {
-      if (!formData.age) newErrors.age = "Âge requis";
-      else if (formData.age < 13 || formData.age > 80) newErrors.age = "L'âge doit être entre 13 et 80 ans";
       if (!formData.current_status) newErrors.current_status = "Statut requis";
       if (!formData.education_level) newErrors.education_level = "Niveau d'études requis";
       if (!formData.wants_long_studies) newErrors.wants_long_studies = "Veuillez choisir une option";
@@ -153,13 +143,10 @@ const SignupPage = () => {
 
   const handleNext = () => {
     if (!validateStep(currentStep)) return;
-    // After step 2: check if under 15 and parental consent not yet collected
-    if (currentStep === 2 && !isGoogleFlow && !formData.parentEmail) {
-      const age = calculateAge(formData.dateOfBirth);
-      if (age !== null && age < 15) {
-        setShowParentalModal(true);
-        return;
-      }
+    // Moins de 15 ans : il faut l'email d'un parent avant de continuer
+    if (currentStep === BIRTH_STEP && needsParent && !formData.parentEmail) {
+      setShowParentalModal(true);
+      return;
     }
     setCurrentStep(prev => Math.min(prev + 1, TOTAL_STEPS));
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -177,8 +164,28 @@ const SignupPage = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  /** Compte créé : prévient le parent si besoin, puis ouvre la page suivante. */
+  const finishSignup = async (nextPath, welcome) => {
+    if (needsParent && formData.parentEmail) {
+      try {
+        await ParentalConsentService.send(formData.parentEmail);
+        toast({ title: 'Demande envoyée', description: `Un email a été envoyé à ${formData.parentEmail}.` });
+      } catch (err) {
+        toast({ variant: 'destructive', title: 'Email non envoyé', description: err.message });
+      }
+      await refreshProfile();
+      // Le tableau de bord affiche l'attente de l'accord et permet de renvoyer l'email
+      navigate('/dashboard', { replace: true });
+      return;
+    }
+    await refreshProfile();
+    toast(welcome);
+    navigate(nextPath, { replace: true });
+  };
+
   const handleSubmit = async () => {
     setIsSubmitting(true);
+    const profileData = { ...formData, age: calculateAge(formData.dateOfBirth) };
 
     if (isGoogleFlow) {
       if (!user) {
@@ -187,9 +194,9 @@ const SignupPage = () => {
         navigate('/login');
         return;
       }
-      const { error } = await AuthService.completeGoogleProfile(user.id, formData, user);
-      setIsSubmitting(false);
+      const { error } = await AuthService.completeGoogleProfile(user.id, profileData, user);
       if (error) {
+        setIsSubmitting(false);
         toast({
           variant: 'destructive',
           title: 'Erreur',
@@ -197,16 +204,16 @@ const SignupPage = () => {
         });
         return;
       }
-      toast({ title: 'Profil complété !', description: 'Bienvenue sur CléAvenir !' });
-      navigate(redirectTo, { replace: true });
+      await finishSignup(redirectTo, { title: 'Profil complété !', description: 'Bienvenue sur CléAvenir !' });
+      setIsSubmitting(false);
       return;
     }
 
     // Normal signup flow
-    const { data, error } = await AuthService.signup(formData.email, formData.password, formData);
-    setIsSubmitting(false);
+    const { error } = await AuthService.signup(formData.email, formData.password, profileData);
 
     if (error) {
+      setIsSubmitting(false);
       toast({
         variant: "destructive",
         title: "Erreur d'inscription",
@@ -219,19 +226,8 @@ const SignupPage = () => {
 
     localStorage.removeItem('signup_draft');
 
-    // Parental consent required: send request email and show waiting screen
-    if (formData.parentEmail && data?.user) {
-      await AuthService.createParentalConsentRequest(
-        data.user.id,
-        formData.parentEmail,
-        formData.first_name
-      );
-      setAwaitingParentalConsent(true);
-      return;
-    }
-
-    toast({ title: "Bienvenue !", description: "Votre profil a été créé avec succès." });
-    navigate('/results');
+    await finishSignup('/results', { title: 'Bienvenue !', description: 'Votre profil a été créé avec succès.' });
+    setIsSubmitting(false);
   };
 
   const renderStep = () => {
@@ -247,34 +243,6 @@ const SignupPage = () => {
       default: return null;
     }
   };
-
-  if (awaitingParentalConsent) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center space-y-5">
-          <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto">
-            <Mail className="w-8 h-8 text-amber-600" />
-          </div>
-          <h2 className="text-2xl font-bold text-slate-900">Demande envoyée !</h2>
-          <p className="text-slate-600 leading-relaxed">
-            Un email a été envoyé à <strong>{formData.parentEmail}</strong> pour demander l'autorisation parentale.
-          </p>
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-left">
-            <div className="flex items-start gap-2">
-              <Clock className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
-              <p className="text-sm text-amber-800 leading-relaxed">
-                Votre compte sera activé dès que votre parent ou tuteur légal aura approuvé la demande.
-                Le lien est valable <strong>7 jours</strong>.
-              </p>
-            </div>
-          </div>
-          <p className="text-xs text-slate-400">
-            Des questions ? <a href="mailto:dpo@cleavenir.com" className="text-indigo-600">dpo@cleavenir.com</a>
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <>

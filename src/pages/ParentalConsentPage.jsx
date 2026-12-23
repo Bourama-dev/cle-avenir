@@ -1,35 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { supabase } from '@/lib/customSupabaseClient';
+import { useParams } from 'react-router-dom';
+import { ParentalConsentService } from '@/services/parentalConsentService';
 import { Button } from '@/components/ui/button';
 import { Loader2, CheckCircle, XCircle, Shield } from 'lucide-react';
 
 const ParentalConsentPage = () => {
   const { token } = useParams();
-  const navigate = useNavigate();
   const [request, setRequest] = useState(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
   const [decision, setDecision] = useState(null); // 'approved' | 'rejected'
   const [error, setError] = useState(null);
+  const [saveError, setSaveError] = useState(false);
 
   useEffect(() => {
     const fetchRequest = async () => {
       try {
-        const { data, error: fetchError } = await supabase
-          .from('parental_consent_requests')
-          .select('*, profiles(first_name, last_name)')
-          .eq('token', token)
-          .maybeSingle();
-
-        if (fetchError) throw fetchError;
-        if (!data) throw new Error('Lien invalide ou expiré.');
-
-        // Already processed
-        if (data.status !== 'pending') setDecision(data.status);
+        const data = await ParentalConsentService.get(token);
+        if (!data) { setError('Ce lien est incorrect.'); return; }
         setRequest(data);
+        showStatus(data.status);
       } catch (err) {
-        setError(err.message);
+        console.error('[ParentalConsentPage]', err);
+        setError('La demande ne peut pas être affichée pour le moment. Réessayez dans quelques minutes.');
       } finally {
         setLoading(false);
       }
@@ -37,28 +30,27 @@ const ParentalConsentPage = () => {
     fetchRequest();
   }, [token]);
 
+  const showStatus = (status) => {
+    if (status === 'expired') setError('Ce lien a expiré ou a été remplacé. Demandez à votre enfant de renvoyer la demande depuis son compte.');
+    else if (status !== 'pending') setDecision(status);
+  };
+
   const handleDecision = async (choice) => {
     setProcessing(true);
+    setSaveError(false);
     try {
-      const { error: updateError } = await supabase
-        .from('parental_consent_requests')
-        .update({ status: choice, decided_at: new Date().toISOString() })
-        .eq('token', token);
-
-      if (updateError) throw updateError;
-
-      await supabase
-        .from('profiles')
-        .update({ parental_consent_status: choice })
-        .eq('id', request.user_id);
-
-      setDecision(choice);
+      showStatus(await ParentalConsentService.decide(token, choice));
     } catch (err) {
-      setError(err.message);
+      console.error('[ParentalConsentPage]', err);
+      setSaveError(true);
     } finally {
       setProcessing(false);
     }
   };
+
+  const saveErrorMessage = saveError && (
+    <p role="alert" className="text-sm text-center text-red-600">Votre réponse n'a pas été enregistrée. Réessayez.</p>
+  );
 
   if (loading) {
     return (
@@ -73,7 +65,7 @@ const ParentalConsentPage = () => {
       <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
         <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center space-y-4">
           <XCircle className="w-12 h-12 text-red-500 mx-auto" />
-          <h2 className="text-xl font-bold text-slate-900">Lien invalide</h2>
+          <h2 className="text-xl font-bold text-slate-900">Demande indisponible</h2>
           <p className="text-slate-600">{error}</p>
           <p className="text-sm text-slate-400">
             Pour toute aide : <a href="mailto:dpo@cleavenir.com" className="text-indigo-600">dpo@cleavenir.com</a>
@@ -83,9 +75,7 @@ const ParentalConsentPage = () => {
     );
   }
 
-  const childName = request?.profiles?.first_name
-    ? `${request.profiles.first_name} ${request.profiles.last_name || ''}`.trim()
-    : 'votre enfant';
+  const childName = request?.first_name || 'votre enfant';
 
   if (decision === 'approved') {
     return (
@@ -95,8 +85,13 @@ const ParentalConsentPage = () => {
           <h2 className="text-2xl font-bold text-slate-900">Autorisation accordée</h2>
           <p className="text-slate-600 leading-relaxed">
             Vous avez approuvé la création du compte de <strong>{childName}</strong>.
-            Il peut maintenant accéder à CléAvenir.
+            Son compte est maintenant ouvert.
           </p>
+          <Button variant="outline" onClick={() => handleDecision('rejected')} disabled={processing} className="text-red-600 border-red-200">
+            {processing && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Retirer mon autorisation
+          </Button>
+          {saveErrorMessage}
+          <p className="text-xs text-slate-500">Gardez l'email reçu : son lien permet de retirer votre autorisation à tout moment.</p>
           <p className="text-xs text-slate-400">
             Vous pouvez demander la suppression des données à tout moment :{' '}
             <a href="mailto:dpo@cleavenir.com" className="text-indigo-600">dpo@cleavenir.com</a>
@@ -113,8 +108,11 @@ const ParentalConsentPage = () => {
           <XCircle className="w-16 h-16 text-red-500 mx-auto" />
           <h2 className="text-2xl font-bold text-slate-900">Autorisation refusée</h2>
           <p className="text-slate-600 leading-relaxed">
-            Le compte de <strong>{childName}</strong> a été suspendu conformément à votre décision.
-            Aucune donnée ne sera conservée.
+            Le compte de <strong>{childName}</strong> est bloqué, conformément à votre décision.
+          </p>
+          <p className="text-sm text-slate-500">
+            Pour faire effacer ses données ou revenir sur votre décision, écrivez-nous à{' '}
+            <a href="mailto:contact@cleavenir.com" className="text-indigo-600">contact@cleavenir.com</a>.
           </p>
         </div>
       </div>
@@ -197,6 +195,8 @@ const ParentalConsentPage = () => {
               J'approuve
             </Button>
           </div>
+
+          {saveErrorMessage}
 
           <p className="text-xs text-center text-slate-400 leading-relaxed">
             En approuvant, vous confirmez être le parent ou tuteur légal de {childName} et

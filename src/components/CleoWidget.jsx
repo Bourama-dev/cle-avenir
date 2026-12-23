@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { MessageSquare, X, Send, Sparkles, Lock, ExternalLink, CheckCircle2, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { missingAccountStep } from '@/lib/age';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSubscriptionAccess } from '@/hooks/useSubscriptionAccess';
 import { FEATURES } from '@/constants/subscriptionTiers';
@@ -114,7 +115,7 @@ const CleoWidget = () => {
     scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
-  if (!user) return null;
+  if (!user || missingAccountStep(userProfile)) return null;
 
   const sendMessage = async (text) => {
     const content = (text ?? input).trim();

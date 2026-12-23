@@ -26,22 +26,6 @@ const UnifiedSignupStep4 = ({ formData, handleFieldChange, errors, onNext, onPre
       </div>
 
       <div className="space-y-6">
-        {/* Age Input */}
-        <div className="space-y-2">
-            <Label htmlFor="age" className="font-semibold text-slate-700">Âge</Label>
-            <Input
-                id="age"
-                type="number"
-                value={formData.age || ''}
-                onChange={(e) => handleFieldChange('age', e.target.value ? parseInt(e.target.value) : '')}
-                className={`bg-white border-slate-200 ${errors.age ? "border-red-500 ring-red-100" : ""}`}
-                placeholder="Ex: 25"
-                min="13"
-                max="80"
-            />
-            {errors.age && <p className="text-xs text-red-500 font-medium">{errors.age}</p>}
-        </div>
-
         {/* Status Selection - Wrapped in RadioGroup */}
         <div className="space-y-3">
             <Label className="text-base font-semibold text-slate-700">Situation actuelle</Label>

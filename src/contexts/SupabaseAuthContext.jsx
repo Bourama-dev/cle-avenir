@@ -202,6 +202,12 @@ export const AuthProvider = ({ children }) => {
 
   // --- Public Methods ---
 
+  /** Relit le profil après une modification, sans repasser par l'écran de chargement. */
+  const refreshProfile = useCallback(async () => {
+    const { data: { session: current } } = await supabase.auth.getSession();
+    if (current) await handleSession(current);
+  }, [handleSession]);
+
   const refreshSubscription = async () => {
     if (!user) return;
     setLoading(true);
@@ -291,6 +297,7 @@ export const AuthProvider = ({ children }) => {
     signUp,
     signIn,
     signOut,
+    refreshProfile,
     refreshSubscription
   }), [user, userProfile, subscriptionPlan, subscriptionTier, session, loading, isAdmin, isInstitutionManager, isEmailVerified, signIn]);
 

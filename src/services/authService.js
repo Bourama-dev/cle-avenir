@@ -41,6 +41,8 @@ export const AuthService = {
 
           user_status: profileData.current_status,
 
+          date_of_birth: profileData.dateOfBirth || null,
+
           age_range: profileData.age
             ? `${profileData.age}-${profileData.age}`
             : null,
@@ -223,6 +225,7 @@ export const AuthService = {
           education_level: profileData.education_level,
           specialization: profileData.education_specialty,
           user_status: profileData.current_status,
+          date_of_birth: profileData.dateOfBirth || null,
           age_range: profileData.age ? `${profileData.age}-${profileData.age}` : null,
           interests: profileData.interests || [],
           constraints: { selected: profileData.constraints || [] },
@@ -245,40 +248,6 @@ export const AuthService = {
     } catch (error) {
       console.error('Complete Google profile error:', error.message);
       return { error };
-    }
-  },
-
-  async createParentalConsentRequest(userId, parentEmail, childFirstName) {
-    try {
-      const token = crypto.randomUUID();
-      const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
-
-      const { error: insertError } = await supabase
-        .from('parental_consent_requests')
-        .insert({
-          user_id: userId,
-          parent_email: parentEmail,
-          token,
-          status: 'pending',
-          expires_at: expiresAt,
-        });
-
-      if (insertError) throw insertError;
-
-      await supabase
-        .from('profiles')
-        .update({ parental_consent_status: 'pending' })
-        .eq('id', userId);
-
-      // Send email — non-blocking, failure doesn't break signup
-      supabase.functions.invoke('send-parental-consent', {
-        body: { token, parentEmail, childFirstName },
-      }).catch(err => console.warn('[authService] Parental consent email failed:', err));
-
-      return { token, error: null };
-    } catch (error) {
-      console.error('Parental consent request error:', error.message);
-      return { token: null, error };
     }
   },
 

@@ -2,8 +2,10 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { Loader2 } from 'lucide-react';
+import AccountGate from '@/components/AccountGate';
+import { missingAccountStep } from '@/lib/age';
 
-const ProtectedRoute = ({ children, allowedRoles = [], requiredRole = null }) => {
+const ProtectedRoute = ({ children, allowedRoles = [], requiredRole = null, skipAccountGate = false }) => {
   const { user, userProfile, loading, isAdmin } = useAuth();
   const location = useLocation();
   
@@ -42,7 +44,11 @@ const ProtectedRoute = ({ children, allowedRoles = [], requiredRole = null }) =>
      }
   }
 
-  // 5. Authorized - Render content
+  // 5. Âge inconnu, ou accord parental manquant avant 15 ans
+  const missingStep = skipAccountGate ? null : missingAccountStep(userProfile);
+  if (missingStep) return <AccountGate step={missingStep} />;
+
+  // 6. Authorized - Render content
   return children;
 };
 
