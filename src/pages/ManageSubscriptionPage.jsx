@@ -29,7 +29,7 @@ const ManageSubscriptionPage = () => {
             <div className="mx-auto bg-violet-100 p-4 rounded-full w-fit mb-4">
               <Sparkles className="h-8 w-8 text-violet-600" />
             </div>
-            <h1 className="text-2xl font-bold text-slate-900 mb-2">Votre compte est 100% gratuit</h1>
+            <h1 className="text-2xl font-bold text-slate-900 mb-2">Votre compte est gratuit</h1>
             <p className="text-slate-500 mb-6 max-w-md mx-auto">
               CléAvenir ne propose aucun abonnement payant. Vous avez un accès complet et illimité
               à toutes les fonctionnalités, sans restriction.

@@ -202,11 +202,10 @@ const AboutPage = () => {
       {/* Statistics */}
       <section className="about-stats">
         <AnimatedSection>
-          <div className="stats-grid">
+          <div className="stats-grid md:!grid-cols-3">
             {[
               { value: '1 500+', label: 'Fiches Métiers' },
               { value: '3', label: 'Sources Officielles' },
-              { value: '100%', label: 'Gratuit' },
               { value: '24/7', label: 'Coach IA Cléo' },
             ].map((stat, index) => (
               <AnimatedItem key={index}>

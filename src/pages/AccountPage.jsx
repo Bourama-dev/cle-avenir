@@ -165,7 +165,7 @@ const AccountPage = () => {
             </CardHeader>
             <CardContent className="flex flex-col md:flex-row justify-between items-center gap-4">
               <div>
-                <p className="font-semibold text-lg">100% Gratuit</p>
+                <p className="font-semibold text-lg">Compte gratuit</p>
                 <p className="text-sm text-slate-500">
                   Statut: <Badge variant="outline" className="text-green-600 border-green-200 bg-green-50">Accès complet</Badge>
                 </p>

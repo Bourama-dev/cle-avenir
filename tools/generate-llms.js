@@ -13,11 +13,11 @@ const LLMS_TXT_CONTENT = `# CléAvenir
 
 > CléAvenir est une plateforme française d'orientation professionnelle et scolaire, gratuite, qui combine un test de personnalité RIASEC, une IA d'analyse de profil ("Cléo") et une base de données de milliers de fiches métiers, formations (Parcoursup, alternance) et offres d'emploi en France.
 
-CléAvenir aide les lycéens, étudiants et personnes en reconversion à répondre à la question "quel métier faire ?" en croisant leurs centres d'intérêt et compétences avec des données officielles sur les métiers, les formations et le marché de l'emploi. Le service est gratuit, sans inscription obligatoire pour passer le test, et disponible en français.
+CléAvenir aide les lycéens, étudiants et personnes en reconversion à répondre à la question "quel métier faire ?" en croisant leurs centres d'intérêt et compétences avec des données officielles sur les métiers, les formations et le marché de l'emploi. Le service est gratuit et disponible en français.
 
 ## Ce que fait le site
 
-- Test d'orientation RIASEC gratuit (5 minutes, test sans inscription ; un compte gratuit est demandé pour voir les résultats) qui identifie un profil de personnalité professionnelle
+- Test d'orientation RIASEC gratuit (5 minutes ; un compte gratuit est demandé pour voir les résultats) qui identifie un profil de personnalité professionnelle
 - Analyse IA du profil par l'assistant Cléo, avec recommandations personnalisées de métiers et formations
 - Plus de 1000 fiches métiers détaillées (missions, salaires, débouchés, évolution de carrière)
 - Plus de 10 000 formations référencées (Parcoursup, alternance, apprentissage, reconversion)

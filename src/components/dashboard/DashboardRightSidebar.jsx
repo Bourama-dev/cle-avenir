@@ -95,9 +95,9 @@ const DashboardRightSidebar = ({ userProfile, user, onOpenProfile }) => {
             <Zap className="h-4 w-4" />
             CléAvenir
           </div>
-          <CardTitle className="text-2xl font-bold">100% Gratuit</CardTitle>
+          <CardTitle className="text-2xl font-bold">Accès complet</CardTitle>
           <p className="text-violet-100 text-sm mt-1 opacity-90">
-            Accès complet et illimité à toutes les fonctionnalités.
+            Toutes les fonctionnalités, sans limite.
           </p>
         </CardHeader>
       </Card>

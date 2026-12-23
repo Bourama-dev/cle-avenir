@@ -52,7 +52,7 @@ const UpgradePanel = ({ onNavigate }) => {
       </Button>
 
       <p className="text-center text-[10px] text-slate-400">
-        Tout est gratuit · Accès complet inclus
+        Accès complet inclus
       </p>
     </div>
   );
