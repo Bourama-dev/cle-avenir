@@ -18,6 +18,18 @@ export const currentLegalVersions = async () => {
   };
 };
 
+/** true ou false ; undefined si la réponse n'a pas pu être lue (on ne bloque alors personne). */
+export const hasAcceptedTerms = async (userId) => {
+  const { data, error } = await supabase
+    .from('consent_logs')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('consent_type', 'terms_acceptance')
+    .eq('agreed', true)
+    .limit(1);
+  return error || !data ? undefined : data.length > 0;
+};
+
 /**
  * Garde la preuve de l'accord dans consent_logs : la date est celle de la base,
  * et l'utilisateur ne peut ni modifier ni supprimer la ligne.

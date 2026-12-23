@@ -3090,9 +3090,9 @@
     "semantic_hash": ""
   },
   "src/contexts/SupabaseAuthContext.jsx": {
-    "mtime": 1798019946.2129745,
-    "seen": 1798025136.5018575,
-    "ast_hash": "80cbf37a6eb30043fbf191f950c85a89",
+    "mtime": 1798030571.877808,
+    "seen": 1798030578.455443,
+    "ast_hash": "9af6246cef3447d02c67b95f81325e29",
     "semantic_hash": ""
   },
   "src/contexts/SystemSettingsContext.jsx": {
@@ -3834,8 +3834,8 @@
     "semantic_hash": ""
   },
   "src/pages/PrivacyPage.jsx": {
-    "mtime": 1798030088.4976377,
-    "seen": 1798030096.1275475,
+    "mtime": 1798030354.439062,
+    "seen": 1798030578.4559653,
     "ast_hash": "bfd5dd9c21cbf3f33e2e622e8c962282",
     "semantic_hash": ""
   },
@@ -3894,8 +3894,8 @@
     "semantic_hash": ""
   },
   "src/pages/TermsPage.jsx": {
-    "mtime": 1798030088.49705,
-    "seen": 1798030096.1275682,
+    "mtime": 1798030354.439062,
+    "seen": 1798030578.4559994,
     "ast_hash": "20becfc8381235e530886f06bf4e1af7",
     "semantic_hash": ""
   },
@@ -4128,8 +4128,8 @@
     "semantic_hash": ""
   },
   "src/services/SignupDataManager.js": {
-    "mtime": 1798030088.4962177,
-    "seen": 1798030096.1276498,
+    "mtime": 1798030354.439062,
+    "seen": 1798030578.4561381,
     "ast_hash": "d00e39ce926a2f2850aa131f585f38b1",
     "semantic_hash": ""
   },
@@ -4404,8 +4404,8 @@
     "semantic_hash": ""
   },
   "src/services/authService.js": {
-    "mtime": 1798030088.495555,
-    "seen": 1798030096.1277702,
+    "mtime": 1798030354.439062,
+    "seen": 1798030578.4563313,
     "ast_hash": "c5d3fbc1930daf7c341880c1ea4e13a8",
     "semantic_hash": ""
   },
@@ -5910,15 +5910,15 @@
     "semantic_hash": ""
   },
   "src/components/AccountGate.jsx": {
-    "mtime": 1798019946.2106073,
-    "seen": 1798025136.5004292,
-    "ast_hash": "12e3c4eda56dbadf0aab5bd904dd703b",
+    "mtime": 1798030571.8785229,
+    "seen": 1798030578.4535224,
+    "ast_hash": "891a1c0acffe3f638e543ebe8e3ccdfe",
     "semantic_hash": ""
   },
   "src/lib/age.js": {
-    "mtime": 1798019946.2139673,
-    "seen": 1798025136.5019813,
-    "ast_hash": "6fb5ca71b91ba17ccda4ddf88cd73ac4",
+    "mtime": 1798030571.8780534,
+    "seen": 1798030578.4556463,
+    "ast_hash": "cab4a0d5d281c3295be3d511a7abdbee",
     "semantic_hash": ""
   },
   "src/services/parentalConsentService.js": {
@@ -5946,9 +5946,9 @@
     "semantic_hash": ""
   },
   "src/lib/termsAcceptance.js": {
-    "mtime": 1798030218.013295,
-    "seen": 1798030224.0628076,
-    "ast_hash": "d40f14eac829a66da6a91e93b3a59a0b",
+    "mtime": 1798030571.877382,
+    "seen": 1798030578.4556947,
+    "ast_hash": "33de502a75c13817ea4a6b9cbb3b3870",
     "semantic_hash": ""
   },
   "package-lock.json": {

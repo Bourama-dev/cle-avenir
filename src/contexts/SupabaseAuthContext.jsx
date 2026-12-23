@@ -3,6 +3,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { useSafeToast } from '@/hooks/useSafeToast';
 import { PLAN_TYPES } from '@/lib/subscriptionUtils';
 import { AuthService } from '@/services/authService';
+import { hasAcceptedTerms } from '@/lib/termsAcceptance';
 
 const AuthContext = createContext(undefined);
 
@@ -20,16 +21,15 @@ export const AuthProvider = ({ children }) => {
 
   const fetchUserProfile = async (userId) => {
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .maybeSingle();
+      const [{ data, error }, termsAccepted] = await Promise.all([
+        supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
+        hasAcceptedTerms(userId),
+      ]);
 
       if (error) throw error;
 
       // CléAvenir is fully free — force full access regardless of stored tier.
-      return data ? { ...data, subscription_tier: PLAN_TYPES.PREMIUM_PLUS } : data;
+      return data ? { ...data, subscription_tier: PLAN_TYPES.PREMIUM_PLUS, terms_accepted: termsAccepted } : data;
     } catch (error) {
       console.error('[AuthContext] Error fetching profile:', error);
       return null;

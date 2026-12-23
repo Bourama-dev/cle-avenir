@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Cake, Loader2, Shield } from 'lucide-react';
+import { Cake, FileText, Loader2, Shield } from 'lucide-react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { ParentalConsentService } from '@/services/parentalConsentService';
+import { currentLegalVersions, recordTermsAcceptance } from '@/lib/termsAcceptance';
 import { birthDateError, CONSENT_AGE } from '@/lib/age';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -135,13 +136,60 @@ const ConsentStep = ({ status }) => {
   );
 };
 
-/** Écran affiché à la place des pages du compte tant que l'âge ou l'accord parental manque. */
+const TermsStep = () => {
+  const { user, refreshProfile } = useAuth();
+  const [accepted, setAccepted] = useState(false);
+  const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    const { error: saveError } = await recordTermsAcceptance(user.id, await currentLegalVersions(), 'existing_account');
+    if (saveError) {
+      console.error('[AccountGate]', saveError);
+      setError("Votre accord n'a pas pu être enregistré. Réessayez.");
+    } else {
+      await refreshProfile();
+    }
+    setSaving(false);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <FileText className="w-12 h-12 text-indigo-600 mx-auto" />
+      <h1 className="text-2xl font-bold text-slate-900 text-center">Nos conditions d'utilisation</h1>
+      <p className="text-slate-600 text-center">
+        Pour continuer à utiliser votre compte, lisez et acceptez nos conditions. Nous ne vous le demanderons qu'une fois.
+      </p>
+      <label className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 text-sm text-slate-700 cursor-pointer">
+        <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)}
+          className="mt-0.5 h-5 w-5 shrink-0 accent-indigo-600" />
+        <span>
+          J'accepte les{' '}
+          <Link to="/terms" target="_blank" className="font-medium text-indigo-600 underline">conditions générales d'utilisation</Link>
+          {' '}et la{' '}
+          <Link to="/privacy" target="_blank" className="font-medium text-indigo-600 underline">politique de confidentialité</Link>.
+        </span>
+      </label>
+      {error && <p role="alert" className="text-sm text-red-600 text-center">{error}</p>}
+      <Button type="submit" className="w-full" disabled={!accepted || saving}>
+        {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Continuer
+      </Button>
+    </form>
+  );
+};
+
+/** Écran affiché à la place des pages du compte tant que l'âge, l'accord parental ou celui aux conditions manque. */
 const AccountGate = ({ step }) => {
   const { userProfile, signOut } = useAuth();
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 pb-28 md:pb-4">
       <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 max-w-md w-full">
-        {step === 'birthdate' ? <BirthDateStep /> : <ConsentStep status={userProfile?.parental_consent_status} />}
+        {step === 'birthdate' && <BirthDateStep />}
+        {step === 'consent' && <ConsentStep status={userProfile?.parental_consent_status} />}
+        {step === 'terms' && <TermsStep />}
         <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap justify-between gap-3 text-sm">
           <Link to="/user/rgpd" className="text-slate-500 hover:underline">Mes données et suppression du compte</Link>
           <button type="button" onClick={signOut} className="text-slate-500 hover:underline">Se déconnecter</button>

@@ -5946,9 +5946,9 @@
     "semantic_hash": ""
   },
   "src/lib/termsAcceptance.js": {
-    "mtime": 1798030088.47307,
-    "seen": 1798030096.1273937,
-    "ast_hash": "d17b590e76b3162827a3f81272f59025",
+    "mtime": 1798030218.013295,
+    "seen": 1798030224.0628076,
+    "ast_hash": "d40f14eac829a66da6a91e93b3a59a0b",
     "semantic_hash": ""
   },
   "package-lock.json": {

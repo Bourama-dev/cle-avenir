@@ -20,7 +20,7 @@ export function birthDateError(dateOfBirth) {
 }
 
 /**
- * Ce qui manque avant de pouvoir utiliser le compte : 'birthdate', 'consent' ou null.
+ * Ce qui manque avant de pouvoir utiliser le compte : 'birthdate', 'consent', 'terms' ou null.
  * Un profil non chargé (sans la colonne) ne bloque pas l'utilisateur.
  */
 export function missingAccountStep(profile) {
@@ -28,5 +28,6 @@ export function missingAccountStep(profile) {
   if (profile.role === 'admin' || profile.role === 'organization') return null;
   if (!profile.date_of_birth) return 'birthdate';
   const needsConsent = calculateAge(profile.date_of_birth) < CONSENT_AGE;
-  return needsConsent && profile.parental_consent_status !== 'approved' ? 'consent' : null;
+  if (needsConsent && profile.parental_consent_status !== 'approved') return 'consent';
+  return profile.terms_accepted === false ? 'terms' : null;
 }
