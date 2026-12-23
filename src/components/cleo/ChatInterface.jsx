@@ -10,7 +10,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import CleoAvatar from './CleoAvatar';
 import CleoStateVisualizer from './CleoStateVisualizer';
 import { CleoChart, CleoActionPlan } from './CleoRichContent';
-import { ChoiceGroup, ComparisonCard, RealityCheck, RiskAlert } from './CleoInteractives';
+import { ChoiceGroup, ComparisonCard, RiskAlert } from './CleoInteractives';
 import MetierCards from './responses/MetierCards';
 import FormationCards from './responses/FormationCards';
 import CTACard from './responses/CTACard';
@@ -30,7 +30,7 @@ const MessageBubble = ({ message, isLast, onInteraction, widgets }) => {
       animate={{ opacity: 1, x: 0, y: 0 }}
       transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 350, damping: 28 }}
       className={cn(
-        "flex gap-4 mb-8 group w-full max-w-4xl mx-auto px-4 md:px-0",
+        "flex gap-4 mb-8 group w-full max-w-4xl mx-auto px-4 md:px-6",
         isUser ? "flex-row-reverse" : "flex-row"
       )}
     >
@@ -54,7 +54,7 @@ const MessageBubble = ({ message, isLast, onInteraction, widgets }) => {
           "flex items-center gap-2 mb-2 px-1 text-[10px] md:text-xs text-slate-400 uppercase tracking-wide font-bold",
           isUser ? "flex-row-reverse" : "flex-row"
         )}>
-          <span>{isUser ? 'Vous' : 'Cléo'}</span>
+          <span>{isUser ? 'Toi' : 'Cléo'}</span>
         </div>
 
         <div className={cn(
@@ -79,7 +79,6 @@ const MessageBubble = ({ message, isLast, onInteraction, widgets }) => {
                       {widget.type === 'chart' && <CleoChart data={widget.data} />}
                       {widget.type === 'action_plan' && <CleoActionPlan data={widget.data} onStart={() => onInteraction('start_plan', widget.data.id)} />}
                       {widget.type === 'comparison' && <ComparisonCard {...widget.data} />}
-                      {widget.type === 'reality_check' && <RealityCheck {...widget.data} />}
                       {widget.type === 'risk' && <RiskAlert risk={widget.data} />}
                       {widget.type === 'metier_cards' && <MetierCards data={widget.data} />}
                       {widget.type === 'formation_cards' && <FormationCards data={widget.data} />}
@@ -93,10 +92,10 @@ const MessageBubble = ({ message, isLast, onInteraction, widgets }) => {
         </div>
         
         {/* Quick Choice Buttons */}
-        {!isUser && isLast && message.choices && (
+        {!isUser && isLast && message.choices?.length > 0 && (
            <ChoiceGroup 
-             options={message.choices} 
-             onSelect={(val) => onInteraction('choice', val)} 
+             choices={message.choices} 
+             onChoice={(val) => onInteraction('choice', val)} 
            />
         )}
       </div>
@@ -107,6 +106,7 @@ const MessageBubble = ({ message, isLast, onInteraction, widgets }) => {
 const ChatInterface = ({
   messages = [],
   isLoading = false,
+  isHistoryLoading = false,
   onSendMessage = () => {},
   onInteraction = () => {},
   inputValue = "",
@@ -156,7 +156,7 @@ const ChatInterface = ({
         
         <div className="flex items-center gap-2">
            {toggleContextPanel && (
-             <Button variant="ghost" size="icon" onClick={toggleContextPanel} className="text-slate-400 hover:text-slate-700">
+             <Button variant="ghost" size="icon" onClick={toggleContextPanel} aria-label={isContextPanelOpen ? 'Masquer mon profil' : 'Afficher mon profil'} className="hidden 2xl:inline-flex text-slate-400 hover:text-slate-700">
                 {isContextPanelOpen ? <PanelRightClose size={18} /> : <PanelRightOpen size={18} />}
              </Button>
            )}
@@ -165,13 +165,17 @@ const ChatInterface = ({
 
       <ScrollArea className="flex-1 bg-slate-50/30">
         <div className="py-8 min-h-full max-w-5xl mx-auto w-full">
-          {messages.length === 0 && !isLoading ? (
+          {isHistoryLoading ? (
+             <div className="flex justify-center py-16" role="status" aria-label="Chargement de la discussion">
+               <Loader2 className="h-6 w-6 animate-spin text-violet-400" />
+             </div>
+          ) : messages.length === 0 && !isLoading ? (
              <div className="h-full flex flex-col items-center justify-center mt-16 gap-6 px-6 text-center">
                <CleoAvatar size="lg" />
                <div>
                  <p className="font-semibold text-slate-700 text-lg">Bonjour, je suis Cléo !</p>
                  <p className="text-sm text-slate-400 max-w-xs leading-relaxed mt-1">
-                   Votre coach IA spécialisée en orientation professionnelle.
+                   Ta coach IA spécialisée en orientation professionnelle.
                  </p>
                </div>
                <div className="grid grid-cols-2 gap-3 w-full max-w-md mt-2">
@@ -215,7 +219,7 @@ const ChatInterface = ({
                animate={{ opacity: 1, x: 0, y: 0 }}
                exit={{ opacity: 0 }}
                transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 350, damping: 28 }}
-               className="flex gap-4 mb-6 w-full max-w-4xl mx-auto px-4 md:px-0"
+               className="flex gap-4 mb-6 w-full max-w-4xl mx-auto px-4 md:px-6"
              >
                 <div className="shrink-0 flex flex-col items-center mt-1">
                    <CleoAvatar size="md" thinking={true} />
@@ -248,11 +252,10 @@ const ChatInterface = ({
                  value={inputValue}
                  onChange={(e) => { setInputValue(e.target.value); }}
                  onKeyDown={handleKeyDown}
-                 placeholder="Décrivez votre situation ou posez une question…"
-                 className="flex-1 bg-transparent border-none focus:ring-0 resize-none min-h-[44px] py-1 text-sm placeholder:text-slate-400 leading-relaxed"
+                 placeholder="Décris ta situation ou pose une question…"
+                 className="flex-1 bg-transparent border-none outline-none focus:ring-0 focus-visible:outline-none resize-none min-h-[44px] py-1 text-sm placeholder:text-slate-400 leading-relaxed"
                  style={{ scrollbarWidth: 'none' }}
                  rows={1}
-                 disabled={isLoading}
                />
                <AnimatePresence mode="wait">
                  {inputValue.trim() ? (

@@ -5,7 +5,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useNavigate } from 'react-router-dom';
 import {
   PlusCircle, MessageSquare, Settings, History, Lock, Search,
-  Filter, MoreHorizontal, Trash2, Edit2, Zap, Loader2, Check, X
+  RefreshCw, MoreHorizontal, Trash2, Edit2, Zap, Loader2, Check, X
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -13,6 +13,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { useToast } from '@/components/ui/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { cleoService } from '@/services/cleoService';
@@ -39,7 +46,12 @@ const CleoSidebar = ({
   onNewSession,
   onSessionDeleted,
   disabled = false,
+  refreshKey = 0,
+  mobileOpen = false,
+  onMobileOpenChange,
 }) => {
+  const isMobile = useIsMobile();
+  const { toast } = useToast();
   const navigate = useNavigate();
   const [sessions, setSessions]           = useState([]);
   const [isLoading, setIsLoading]         = useState(false);
@@ -47,13 +59,14 @@ const CleoSidebar = ({
   const [renamingId, setRenamingId]       = useState(null);
   const [renameValue, setRenameValue]     = useState('');
   const [showPrefs, setShowPrefs]         = useState(false);
+  const [sessionToDelete, setSessionToDelete] = useState(null);
   const renameInputRef                    = useRef(null);
 
   // ── Load sessions on mount, when userId changes, or when active session changes ──
   useEffect(() => {
     if (!userId || disabled) return;
     loadSessions();
-  }, [userId, disabled, activeSessionId]);
+  }, [userId, disabled, activeSessionId, refreshKey]);
 
   // Focus rename input when it appears
   useEffect(() => {
@@ -79,14 +92,14 @@ const CleoSidebar = ({
   };
 
   // ── Delete session ────────────────────────────────────────────────────────
-  const handleDelete = async (e, sessionId) => {
-    e.stopPropagation();
+  const handleDelete = async (sessionId) => {
     try {
       await cleoService.deleteSession(sessionId);
       setSessions(prev => prev.filter(s => s.id !== sessionId));
       onSessionDeleted?.(sessionId);
     } catch (err) {
       console.error('Error deleting session:', err);
+      toast({ variant: 'destructive', title: 'Erreur', description: "La discussion n'a pas pu être supprimée." });
     }
   };
 
@@ -105,6 +118,7 @@ const CleoSidebar = ({
       setSessions(prev => prev.map(s => s.id === sessionId ? { ...s, title: trimmed } : s));
     } catch (err) {
       console.error('Error renaming session:', err);
+      toast({ variant: 'destructive', title: 'Erreur', description: "La discussion n'a pas pu être renommée." });
     } finally {
       cancelRename();
     }
@@ -127,12 +141,11 @@ const CleoSidebar = ({
     return <MessageSquare size={10} />;
   };
 
-  return (
+  const content = (
     <>
-      <aside className="w-72 bg-white border-r border-slate-200 flex flex-col h-full hidden md:flex shrink-0 font-sans">
 
         {/* Header & New Chat */}
-        <div className="p-4 border-b border-slate-100 bg-slate-50/50">
+        <div className="p-4 pr-12 md:pr-4 border-b border-slate-100 bg-slate-50/50">
           <div className="flex items-center gap-3 mb-5">
             <div className="h-9 w-9 bg-gradient-to-br from-violet-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-violet-200">
               <span className="text-white font-bold text-xl">C</span>
@@ -170,7 +183,9 @@ const CleoSidebar = ({
         </div>
 
         {/* History List */}
-        <ScrollArea className="flex-1 px-3 py-2">
+        {/* Radix lays the content out as a table, which grows with long titles
+            instead of truncating them: force a block. */}
+        <ScrollArea className="flex-1 px-3 py-2 [&>[data-radix-scroll-area-viewport]>div]:!block">
           <div className="space-y-1">
             <div className="flex items-center justify-between px-2 mb-2 mt-2">
               <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">
@@ -179,9 +194,10 @@ const CleoSidebar = ({
               <button
                 onClick={loadSessions}
                 title="Actualiser"
-                className="text-slate-400 hover:text-violet-600 transition-colors"
+                aria-label="Actualiser les discussions"
+                className="p-1 text-slate-400 hover:text-violet-600 transition-colors"
               >
-                <Filter size={12} />
+                <RefreshCw size={12} />
               </button>
             </div>
 
@@ -190,7 +206,7 @@ const CleoSidebar = ({
                 <Lock className="h-6 w-6 text-slate-300 mx-auto mb-2" />
                 <p className="text-xs text-slate-500 font-medium">Historique verrouillé</p>
               </div>
-            ) : isLoading ? (
+            ) : isLoading && sessions.length === 0 ? (
               <div className="flex justify-center py-8">
                 <Loader2 className="h-5 w-5 text-slate-400 animate-spin" />
               </div>
@@ -263,8 +279,8 @@ const CleoSidebar = ({
                   {/* Actions menu (hidden during rename) */}
                   {renamingId !== session.id && (
                     <div className={cn(
-                      'absolute right-2 top-3 opacity-0 group-hover:opacity-100 transition-opacity',
-                      activeSessionId === session.id && 'opacity-100'
+                      'absolute right-2 top-3 md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100 transition-opacity',
+                      activeSessionId === session.id && 'md:opacity-100'
                     )}>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -273,6 +289,7 @@ const CleoSidebar = ({
                             size="icon"
                             className="h-6 w-6 rounded-full hover:bg-white/70"
                             onClick={e => e.stopPropagation()}
+                            aria-label="Options de la discussion"
                           >
                             <MoreHorizontal className="h-4 w-4 text-slate-400" />
                           </Button>
@@ -286,7 +303,7 @@ const CleoSidebar = ({
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="text-xs gap-2 text-red-600 focus:text-red-600 cursor-pointer"
-                            onClick={e => handleDelete(e, session.id)}
+                            onClick={e => { e.stopPropagation(); setSessionToDelete(session); }}
                           >
                             <Trash2 size={12} /> Supprimer
                           </DropdownMenuItem>
@@ -308,18 +325,52 @@ const CleoSidebar = ({
             onClick={() => navigate('/dashboard')}
           >
             <History className="h-4 w-4" />
-            <span className="text-xs font-medium">Retour au Dashboard</span>
+            <span className="text-xs font-medium">Retour au tableau de bord</span>
           </Button>
           <Button
             variant="ghost"
             className="w-full justify-start gap-3 text-slate-500 hover:text-violet-700 hover:bg-violet-50 h-9 px-2"
-            onClick={() => setShowPrefs(true)}
+            onClick={() => { onMobileOpenChange?.(false); setShowPrefs(true); }}
           >
             <Settings className="h-4 w-4" />
             <span className="text-xs font-medium">Préférences IA</span>
           </Button>
         </div>
-      </aside>
+    </>
+  );
+
+  return (
+    <>
+      {isMobile ? (
+        <Sheet open={mobileOpen} onOpenChange={onMobileOpenChange}>
+          <SheetContent side="left" className="w-[85vw] max-w-xs p-0 gap-0 flex flex-col bg-white font-sans">
+            <SheetTitle className="sr-only">Menu de Cléo</SheetTitle>
+            <SheetDescription className="sr-only">Discussions, préférences et retour au tableau de bord</SheetDescription>
+            {content}
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <aside className="w-72 bg-white border-r border-slate-200 hidden md:flex flex-col h-full shrink-0 font-sans">
+          {content}
+        </aside>
+      )}
+
+      <AlertDialog open={!!sessionToDelete} onOpenChange={open => { if (!open) setSessionToDelete(null); }}>
+        <AlertDialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md rounded-xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer cette discussion ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              « {sessionToDelete?.title} » et tous ses messages seront supprimés définitivement.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction className="bg-red-600 hover:bg-red-700 text-white" onClick={() => handleDelete(sessionToDelete.id)}>
+              Supprimer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Preferences modal */}
       <CleoPreferencesModal isOpen={showPrefs} onClose={() => setShowPrefs(false)} />

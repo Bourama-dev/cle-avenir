@@ -21,31 +21,32 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
+const EmptyChart = ({ children }) => (
+  <div className="h-full flex items-center justify-center rounded-xl border border-dashed border-slate-200 px-6 text-center text-sm text-slate-500">
+    {children}
+  </div>
+);
+
 const CleoAnalytics = ({ skills, activities, stats }) => {
   
-  // Transform skills for Radar Chart
-  const radarData = skills.length > 0 ? skills.map(s => ({
+  const radarData = skills.map(s => ({
     subject: s.skill_name.length > 10 ? s.skill_name.substring(0, 10) + '...' : s.skill_name,
     A: s.level,
     fullMark: 100
-  })) : [
-    { subject: 'Tech', A: 20, fullMark: 100 },
-    { subject: 'Soft Skills', A: 50, fullMark: 100 },
-    { subject: 'Gestion', A: 30, fullMark: 100 },
-    { subject: 'Langues', A: 40, fullMark: 100 },
-    { subject: 'Leadership', A: 10, fullMark: 100 },
-  ];
+  }));
 
-  // Mock Progress Data (Real implementation would query historical stats)
-  const progressData = [
-    { name: 'Lun', xp: 20 },
-    { name: 'Mar', xp: 45 },
-    { name: 'Mer', xp: 30 },
-    { name: 'Jeu', xp: 80 },
-    { name: 'Ven', xp: 50 },
-    { name: 'Sam', xp: 90 },
-    { name: 'Dim', xp: stats.total_xp ? stats.total_xp % 100 : 60 },
-  ];
+  // XP of the activities completed on each of the last 7 days
+  const progressData = Array.from({ length: 7 }, (_, i) => {
+    const day = new Date();
+    day.setDate(day.getDate() - (6 - i));
+    return {
+      name: day.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', ''),
+      xp: activities
+        .filter(a => a.completed_at && new Date(a.completed_at).toDateString() === day.toDateString())
+        .reduce((sum, a) => sum + (a.xp_reward || 0), 0),
+    };
+  });
+  const hasRecentXp = progressData.some(d => d.xp > 0);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-1 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -57,9 +58,10 @@ const CleoAnalytics = ({ skills, activities, stats }) => {
             <CardTitle className="flex items-center gap-2 text-base text-slate-800">
               <Activity size={18} className="text-violet-500" /> Empreinte de Compétences
             </CardTitle>
-            <CardDescription>Votre profil multidimensionnel actuel</CardDescription>
+            <CardDescription>Tes points forts aujourd'hui</CardDescription>
           </CardHeader>
           <CardContent className="h-[300px]">
+            {radarData.length > 0 ? (
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
                 <PolarGrid stroke="#e2e8f0" />
@@ -76,6 +78,9 @@ const CleoAnalytics = ({ skills, activities, stats }) => {
                 <Tooltip content={<CustomTooltip />} />
               </RadarChart>
             </ResponsiveContainer>
+            ) : (
+              <EmptyChart>Tes compétences s'afficheront ici après le test d'orientation ou une première activité.</EmptyChart>
+            )}
           </CardContent>
         </Card>
       </motion.div>
@@ -85,11 +90,12 @@ const CleoAnalytics = ({ skills, activities, stats }) => {
         <Card className="border-slate-200 shadow-sm overflow-hidden h-full">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base text-slate-800">
-              <TrendingUp size={18} className="text-emerald-500" /> Vélocité d'Apprentissage
+              <TrendingUp size={18} className="text-emerald-500" /> Progression récente
             </CardTitle>
-            <CardDescription>Points d'expérience gagnés cette semaine</CardDescription>
+            <CardDescription>Points d'expérience gagnés ces 7 derniers jours</CardDescription>
           </CardHeader>
           <CardContent className="h-[300px]">
+            {hasRecentXp ? (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={progressData}
@@ -115,6 +121,9 @@ const CleoAnalytics = ({ skills, activities, stats }) => {
                 />
               </AreaChart>
             </ResponsiveContainer>
+            ) : (
+              <EmptyChart>Aucun point gagné ces 7 derniers jours. Termine une activité pour lancer la courbe.</EmptyChart>
+            )}
           </CardContent>
         </Card>
       </motion.div>
