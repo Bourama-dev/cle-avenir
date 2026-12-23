@@ -33,7 +33,7 @@ const AuthLayout = ({ children, title = "CléAvenir", subtitle = "Votre futur pr
            <div className="flex justify-center mb-4">
              <div className="h-12 w-12 bg-white rounded-xl shadow-lg flex items-center justify-center">
                <img 
-                 src="https://storage.googleapis.com/hostinger-horizons-assets-prod/2a3aa4e1-f89b-4701-ac95-2a5df475caa5/d8ca901e80d017ffe3233aaf1581909b.png" 
+                 src="/favicon-192.png" 
                  alt="Logo" 
                  className="h-8 w-8 object-contain" 
                />

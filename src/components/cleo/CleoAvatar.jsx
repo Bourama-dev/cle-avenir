@@ -43,7 +43,7 @@ const CleoAvatar = ({ size = "md", className, showStatus = true, thinking = fals
         transition={thinking ? { duration: 1.8, repeat: Infinity, ease: "easeInOut" } : {}}
       >
         <img
-          src="https://horizons-cdn.hostinger.com/2a3aa4e1-f89b-4701-ac95-2a5df475caa5/4425979471c3cd45f14210cbf6789013.png"
+          src="/images/cleo/cleo-coucou.webp"
           alt="Cléo Avatar"
           className="w-full h-full object-cover object-top transform scale-110 translate-y-1"
         />

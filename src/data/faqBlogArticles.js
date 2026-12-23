@@ -1,7 +1,7 @@
 import { getPublicBlogImageUrl } from '@/utils/blogImages';
 
 const getImageUrl = (path) => {
-  return getPublicBlogImageUrl(path) || 'https://images.unsplash.com/photo-1499750310159-52f0f83463cc?auto=format&fit=crop&q=80&w=1000';
+  return getPublicBlogImageUrl(path) || '/favicon-512.png';
 };
 
 export const faqBlogArticles = [

@@ -186,7 +186,7 @@ const AdminBlog = () => {
                                src={getPublicBlogImageUrl(post.featured_image) || 'https://via.placeholder.com/150'} 
                                alt="cover" 
                                className="w-full h-full object-cover"
-                               onError={(e) => { e.target.onerror = null; e.target.src = '/images/placeholder-blog.png'; }}
+                               onError={(e) => { e.target.onerror = null; e.target.src = '/favicon-512.png'; }}
                              />
                            </div>
                          </TableCell>

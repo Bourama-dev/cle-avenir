@@ -37,11 +37,6 @@ const RgpdCompliancePage = () => {
           <h1 className="text-3xl font-black text-slate-900">Tableau de bord RGPD</h1>
           <p className="text-slate-600 mt-1">Supervision de la conformité et gestion des données</p>
         </div>
-        <img 
-          src="https://storage.googleapis.com/hostinger-horizons-assets-prod/2a3aa4e1-f89b-4701-ac95-2a5df475caa5/ec4b7fa5052ddce02e7f86decfe648f5.png" 
-          alt="Dashboard Design" 
-          className="w-16 h-16 object-contain hidden md:block opacity-50 mix-blend-multiply"
-        />
       </div>
 
       {loading ? (

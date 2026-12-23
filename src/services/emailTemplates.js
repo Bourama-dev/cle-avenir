@@ -46,7 +46,7 @@ export const emailTemplates = {
                 <tr>
                   <td style="vertical-align:middle;">
                     <img
-                      src="https://storage.googleapis.com/hostinger-horizons-assets-prod/2a3aa4e1-f89b-4701-ac95-2a5df475caa5/d8ca901e80d017ffe3233aaf1581909b.png"
+                      src="https://www.cleavenir.com/favicon-192.png"
                       width="40" height="40"
                       alt="CléAvenir"
                       style="display:block;border:0;outline:none;text-decoration:none;"

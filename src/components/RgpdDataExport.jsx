@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import CleoMascot from '@/components/cleo/CleoMascot';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -76,11 +77,7 @@ const RgpdDataExport = () => {
         </div>
 
         <div className="w-full md:w-auto relative z-10 shrink-0 flex flex-col items-center gap-3">
-           <img 
-             src="https://storage.googleapis.com/hostinger-horizons-assets-prod/2a3aa4e1-f89b-4701-ac95-2a5df475caa5/b7c26de16852bdcd079edd50e06c5899.png" 
-             alt="Data Portability Illustration" 
-             className="w-48 h-auto object-contain mb-2 mix-blend-multiply"
-           />
+          <CleoMascot pose="cv-valide" className="w-32" float={false} decorative />
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button size="lg" className="w-full bg-indigo-600 hover:bg-indigo-700 shadow-md">

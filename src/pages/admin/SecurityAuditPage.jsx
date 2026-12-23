@@ -40,11 +40,6 @@ const SecurityAuditPage = () => {
           <h1 className="text-3xl font-black text-slate-900">Logs d'Audit & Sécurité</h1>
           <p className="text-slate-600 mt-1">Traçabilité complète des actions liées aux données sensibles.</p>
         </div>
-        <img 
-          src="https://storage.googleapis.com/hostinger-horizons-assets-prod/2a3aa4e1-f89b-4701-ac95-2a5df475caa5/67030075d8c2178b8f1cad7f1c5c2f37.png" 
-          alt="Security Design" 
-          className="w-16 h-16 object-contain hidden md:block opacity-40 mix-blend-multiply"
-        />
       </div>
 
       <Card className="border-slate-200">

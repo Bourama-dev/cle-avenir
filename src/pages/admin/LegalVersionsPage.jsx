@@ -18,11 +18,6 @@ const LegalVersionsPage = () => {
           <h1 className="text-3xl font-black text-slate-900">Versions Légales</h1>
           <p className="text-slate-600 mt-1">Gestion du versioning des documents légaux.</p>
         </div>
-        <img 
-          src="https://storage.googleapis.com/hostinger-horizons-assets-prod/2a3aa4e1-f89b-4701-ac95-2a5df475caa5/6cfb25a9b3a069a3bd77fd822530e63f.png" 
-          alt="Versions Reference" 
-          className="w-16 h-16 object-contain hidden md:block opacity-40 mix-blend-multiply"
-        />
       </div>
 
       <Card className="overflow-hidden border-slate-200">

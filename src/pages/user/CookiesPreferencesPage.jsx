@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import CleoMascot from '@/components/cleo/CleoMascot';
 import { Card } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
@@ -64,11 +65,7 @@ const CookiesPreferencesPage = () => {
              <h1 className="text-3xl font-black text-slate-900">Préférences de Cookies</h1>
              <p className="text-slate-600 mt-2">Gérez vos paramètres de confidentialité et les cookies que nous utilisons.</p>
            </div>
-           <img 
-             src="https://storage.googleapis.com/hostinger-horizons-assets-prod/2a3aa4e1-f89b-4701-ac95-2a5df475caa5/562266afc8be6330af6f7c1899eddd00.png" 
-             alt="Cookies Management" 
-             className="w-24 h-24 object-contain hidden sm:block mix-blend-multiply opacity-80"
-           />
+           <CleoMascot pose="presente" className="w-24 shrink-0 hidden sm:block" float={false} decorative />
         </div>
 
         <Card className="overflow-hidden border-slate-200 shadow-sm">
