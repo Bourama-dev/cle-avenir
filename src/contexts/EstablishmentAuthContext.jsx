@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { supabase } from '@/lib/customSupabaseClient';
 import { useSafeToast } from '@/hooks/useSafeToast';
+import { currentLegalVersions, recordTermsAcceptance } from '@/lib/termsAcceptance';
 
 const EstablishmentAuthContext = createContext(undefined);
 
@@ -101,15 +102,23 @@ export const EstablishmentAuthProvider = ({ children }) => {
     }
   }, [toast]);
 
+  /** À n'appeler qu'une fois les conditions acceptées dans le formulaire. */
   const signUp = useCallback(async (email, password) => {
+    const legalVersions = await currentLegalVersions();
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { emailRedirectTo: `${window.location.origin}/establishment/login` },
+      options: {
+        emailRedirectTo: `${window.location.origin}/establishment/login`,
+        data: { ...legalVersions, terms_accepted_at: new Date().toISOString() },
+      },
     });
     if (error) return { success: false, message: translate(error.message) };
     // With email confirmation enabled no session is returned yet.
     if (!data.session) return { success: true, needsConfirmation: true };
+    // L'accord figure aussi dans les métadonnées du compte : un échec ici ne bloque pas l'accès
+    const { error: consentError } = await recordTermsAcceptance(data.user.id, legalVersions, 'establishment');
+    if (consentError) console.error('Terms acceptance not saved:', consentError.message);
     return login(email, password);
   }, [login]);
 

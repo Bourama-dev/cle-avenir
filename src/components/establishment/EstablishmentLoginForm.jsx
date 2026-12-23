@@ -18,6 +18,7 @@ const EstablishmentLoginForm = () => {
   // 'login' or 'signup' (first access with an authorized email)
   const [mode, setMode] = useState('login');
   const [formData, setFormData] = useState({ email: '', password: '' });
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
@@ -53,8 +54,12 @@ const EstablishmentLoginForm = () => {
     setFormError(null);
 
     const validation = validateEstablishmentForm(formData.email, formData.password);
-    if (!validation.isValid) {
-      setErrors(validation.errors);
+    const termsMissing = mode === 'signup' && !termsAccepted;
+    if (!validation.isValid || termsMissing) {
+      setErrors({
+        ...validation.errors,
+        ...(termsMissing && { terms: 'Cochez cette case pour créer votre accès.' }),
+      });
       return;
     }
 
@@ -174,6 +179,29 @@ const EstablishmentLoginForm = () => {
             </div>
           )}
         </div>
+
+        {isSignup && (
+          <div className="space-y-1">
+            <label className="flex items-start gap-3 text-sm text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={termsAccepted}
+                onChange={(e) => { setTermsAccepted(e.target.checked); setErrors(prev => ({ ...prev, terms: null })); }}
+                disabled={loading}
+                aria-invalid={!!errors.terms}
+                aria-describedby={errors.terms ? 'terms-error' : undefined}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
+              />
+              <span>
+                J'accepte les{' '}
+                <Link to="/terms" target="_blank" className="font-medium text-blue-600 underline">conditions générales d'utilisation</Link>
+                {' '}et la{' '}
+                <Link to="/privacy" target="_blank" className="font-medium text-blue-600 underline">politique de confidentialité</Link>.
+              </span>
+            </label>
+            {errors.terms && <p id="terms-error" role="alert" className="text-xs text-red-600">{errors.terms}</p>}
+          </div>
+        )}
 
         <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700" disabled={loading}>
           {loading ? (

@@ -1740,9 +1740,9 @@
     "semantic_hash": ""
   },
   "src/components/establishment/EstablishmentLoginForm.jsx": {
-    "mtime": 1797807338.4790454,
-    "seen": 1797807459.8764741,
-    "ast_hash": "a309d59e1587248a0282fee0e746683d",
+    "mtime": 1798031016.0610957,
+    "seen": 1798031023.1194694,
+    "ast_hash": "7ef3ab25409c45daa4079f0fbd5ba2ba",
     "semantic_hash": ""
   },
   "src/components/establishment/analytics/AdvancedFiltersPanel.jsx": {
@@ -3078,9 +3078,9 @@
     "semantic_hash": ""
   },
   "src/contexts/EstablishmentAuthContext.jsx": {
-    "mtime": 1797807338.4872925,
-    "seen": 1797807459.8766992,
-    "ast_hash": "d7ebf566f04a443e6acb0a341fba4e77",
+    "mtime": 1798031016.0602727,
+    "seen": 1798031023.120345,
+    "ast_hash": "78c99d5a92e38277f36428705ed71c7f",
     "semantic_hash": ""
   },
   "src/contexts/PlanLimitationContext.jsx": {
@@ -3090,8 +3090,8 @@
     "semantic_hash": ""
   },
   "src/contexts/SupabaseAuthContext.jsx": {
-    "mtime": 1798030571.877808,
-    "seen": 1798030578.455443,
+    "mtime": 1798030848.0861104,
+    "seen": 1798031023.1203516,
     "ast_hash": "9af6246cef3447d02c67b95f81325e29",
     "semantic_hash": ""
   },
@@ -5910,14 +5910,14 @@
     "semantic_hash": ""
   },
   "src/components/AccountGate.jsx": {
-    "mtime": 1798030571.8785229,
-    "seen": 1798030578.4535224,
+    "mtime": 1798030848.0841317,
+    "seen": 1798031023.1184003,
     "ast_hash": "891a1c0acffe3f638e543ebe8e3ccdfe",
     "semantic_hash": ""
   },
   "src/lib/age.js": {
-    "mtime": 1798030571.8780534,
-    "seen": 1798030578.4556463,
+    "mtime": 1798030848.0863001,
+    "seen": 1798031023.1205482,
     "ast_hash": "cab4a0d5d281c3295be3d511a7abdbee",
     "semantic_hash": ""
   },
@@ -5946,8 +5946,8 @@
     "semantic_hash": ""
   },
   "src/lib/termsAcceptance.js": {
-    "mtime": 1798030571.877382,
-    "seen": 1798030578.4556947,
+    "mtime": 1798030848.0864913,
+    "seen": 1798031023.1206503,
     "ast_hash": "33de502a75c13817ea4a6b9cbb3b3870",
     "semantic_hash": ""
   },
