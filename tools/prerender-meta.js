@@ -286,7 +286,6 @@ function injectMeta(html, route) {
 
     <!-- Preload critical resources -->
     <link rel="dns-prefetch" href="//api.cleavenir.com" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
 
     <!-- JSON-LD Schema -->
     <script type="application/ld+json">
