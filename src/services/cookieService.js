@@ -1,80 +1,44 @@
 import { supabase } from '@/lib/customSupabaseClient';
-import { consentManager } from '@/services/consentManager';
+import { BANNER_VERSION, consentManager } from '@/services/consentManager';
 
-const LOCAL_STORAGE_KEY = 'cleavenir_cookie_prefs';
+export const NO_COOKIES = { essential: true, analytics: false, marketing: false, social: false };
+export const ALL_COOKIES = { essential: true, analytics: true, marketing: true, social: true };
 
 export const cookieService = {
+  /** Le choix s'applique toujours ; pour un compte connecté, il est aussi enregistré comme preuve. */
   async saveCookiePreferences(userId, preferences) {
-    const defaultPrefs = { essential: true, analytics: false, marketing: false, social: false };
-    const mergedPrefs = { ...defaultPrefs, ...preferences, essential: true }; // Enforce essential
-    
-    // Save to local storage for quick access
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(mergedPrefs));
+    const { analytics, marketing, social } = { ...NO_COOKIES, ...preferences };
+    const prefs = { essential: true, analytics, marketing, social };
+    consentManager.saveChoice(prefs);
 
-    // Apply trackers based on new consent (only loads, never unloads — requires page reload to remove)
-    consentManager.applyConsent(mergedPrefs);
-
-    // If logged in, save to db
     if (userId) {
-      try {
-        const { error } = await supabase
-          .from('user_cookie_preferences')
-          .upsert({
-            user_id: userId,
-            essential: mergedPrefs.essential,
-            analytics: mergedPrefs.analytics,
-            marketing: mergedPrefs.marketing,
-            social: mergedPrefs.social,
-            timestamp: new Date().toISOString()
-          });
-        
-        if (error) throw error;
-        
-        await supabase.from('rgpd_audit_logs').insert([{
-          action: 'COOKIE_PREFERENCES_UPDATE',
+      const results = await Promise.all([
+        supabase.from('user_cookie_preferences')
+          .upsert({ user_id: userId, ...prefs, timestamp: new Date().toISOString() }, { onConflict: 'user_id' }),
+        supabase.from('consent_logs').insert({
           user_id: userId,
-          details: mergedPrefs
-        }]);
+          consent_type: 'cookie_banner',
+          agreed: analytics || marketing || social,
+          preferences: { ...prefs, banner_version: BANNER_VERSION },
+        }),
+      ]);
+      results.forEach(({ error }) => {
+        if (error) console.error('Failed to save cookie preferences to DB:', error.message);
+      });
+    }
 
-      } catch (err) {
-        console.error('Failed to save cookie preferences to DB:', err);
-        throw err;
-      }
-    }
-    return mergedPrefs;
-  },
-
-  async getCookiePreferences(userId) {
-    let prefs = { essential: true, analytics: false, marketing: false, social: false };
-    
-    // Check local storage first
-    const local = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (local) {
-      prefs = JSON.parse(local);
-    }
-    
-    if (userId) {
-      try {
-        const { data, error } = await supabase
-          .from('user_cookie_preferences')
-          .select('*')
-          .eq('user_id', userId)
-          .single();
-          
-        if (data && !error) {
-          prefs = { ...prefs, ...data };
-          // Sync local storage with DB if DB exists
-          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(prefs));
-        }
-      } catch (err) {
-        // Ignore single fetch errors
-      }
-    }
+    if (!analytics) consentManager.stopTrackers();
     return prefs;
   },
 
-  initializeCookieConsent() {
-    return localStorage.getItem(LOCAL_STORAGE_KEY) !== null;
+  /** Choix en cours sur cet appareil ; tout est refusé tant que rien n'a été choisi. */
+  getCookiePreferences() {
+    const { analytics, marketing, social } = consentManager.readChoice() ?? NO_COOKIES;
+    return { essential: true, analytics, marketing, social };
+  },
+
+  hasChosen() {
+    return consentManager.readChoice() !== null;
   },
 
   async updateGlobalCookiePolicy(adminId, policyText, version) {

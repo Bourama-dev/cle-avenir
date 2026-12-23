@@ -1,17 +1,17 @@
 # Graph Report - cle-avenir  (2026-12-23)
 
 ## Corpus Check
-- 991 files · ~461,942 words
+- 991 files · ~461,988 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 1 file(s) not represented in the graph (top: (none) 1)
 
 ## Summary
-- 3521 nodes · 14792 edges · 205 communities (132 shown, 73 thin omitted)
+- 3528 nodes · 14826 edges · 205 communities (135 shown, 70 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 46 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f54ccee6`
+- Built from commit: `a979b91d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,133 +23,133 @@
 - Input
 - Card
 - careerMatching.js
-- formationService.js
+- CVBuilderPage.jsx
 - cn
 - Label
 - riasecMatchingAlgorithm.js
-- AnimatedItem
+- LearningPathPage.jsx
 - dependencies
-- AdminDashboard.jsx
+- CleoWidget.jsx
 - SectorFilterEnhanced.jsx
 - DialogContent
 - Button
-- useToast
+- AdminDashboard.jsx
 - ScrollArea
-- CVUploadSection.jsx
-- ui/use-toast.js
+- TabsList
+- establishmentService.js
 - Header.jsx
 - Badge
 - LearningPathPage.jsx
-- Progress
+- ProfileResultsPage.jsx
 - ActualitesDetailPage.jsx
-- AnimatedSection
-- LyceesPage.jsx
-- toaster.jsx
-- AnalyticsDashboard.jsx
+- AnimatedItem
+- LyceeCard.jsx
+- providerConfig.jsx
+- CookieConsentBanner.jsx
 - ui/use-toast.js
 - MyDocumentsPage.jsx
-- providerConfig.jsx
-- establishmentService.js
+- toaster.jsx
+- useSignupForm.js
 - matchingUtils.js
-- EstablishmentsTable.jsx
-- TabsList
+- FAQPage.jsx
+- PersistenceContext.jsx
 - realDataServices.test.js
 - install-missing-components.js
-- EstablishmentsTable.jsx
+- EstablishmentActions.jsx
 - PrivacyPage.jsx
-- MetiersExplorer.jsx
-- CVTemplate.jsx
+- Dashboard.jsx
+- EstablishmentAuthContext.jsx
 - ProfilePage.jsx
-- linkedData.js
+- testResultsService.js
 - react-router-dom
 - LandingHeroPage.jsx
 - HowItWorksPage.jsx
-- securityService.js
+- ImprovedSignupProgressBar.jsx
 - selection-mode-script.js
 - ast-utils.js
 - AccountGate.jsx
-- AccountPage.jsx
+- react-router-dom
 - HomePage.jsx
 - components.json
-- ProfileResultsPage.jsx
+- WidgetErrorBoundary
 - EnhancedMetierCard.jsx
 - gtmTracking.js
 - services/matchingAlgorithm.js
 - edit-mode-script.js
 - useDebounce
 - devDependencies
-- CVBuilderPage.jsx
+- CVTemplate.jsx
 - JobDetailPage.jsx
 - JobExplorer.jsx
 - adminAuth.js
 - BlogCacheService
 - MarcheTravailCard.jsx
-- CleoActivitySystem.jsx
+- CleoProfileWidget.jsx
 - metierRecommendationService.js
 - FormationDetailsPanel.jsx
 - framer-motion
 - TestPage.jsx
 - metierScoringService.js
-- CoverLetterRenderer.jsx
+- react
 - form.jsx
-- a4PdfExport.js
+- RecommendedActionsSection.jsx
 - validateSignupForm.js
-- carousel.jsx
+- utils.js
 - bcryptjs
 - testResultsUtils.js
 - adaptiveTestLogic.js
-- RecommendedActionsSection.jsx
-- AdminGdprDocs.jsx
+- activityService.js
+- NotificationContext.jsx
 - employerSummary.js
 - @dnd-kit/utilities@^3.2.2
-- Label
+- AdaptiveQuestion.jsx
 - LyceeDetailPage.jsx
 - geoService.js
-- utils.js
-- contextualRecommendationService.js
+- auth/EnhancedSignupForm.jsx
+- class-variance-authority
 - UserFilterComponent.jsx
 - careerProfileEmbeddingsService.js
 - package.json
-- metierCacheService.js
-- navigation-menu.jsx
-- ImprovedSignupProgressBar.jsx
+- metierService.js
+- JobDetailHero.jsx
 - MobileBottomNav.jsx
+- markdownUtils.jsx
 - chart.jsx
-- formationKeywords.js
-- AdminEstablishmentDashboard.jsx
+- LoginForm.jsx
+- AuthPage.jsx
 - educationApi.js
 - monitoringService.js
-- BlogLoadingState.jsx
+- ResultsSection.jsx
 - ThemeContext.jsx
 - ErrorBoundary
 - TestResultsPage.jsx
-- ParentalConsentPage.jsx
+- input-group.jsx
 - @radix-ui/react-collapsible
 - jspdf
 - PasswordGenerator.jsx
-- tailwind-merge
+- formationKeywords.js
 - ActualitesPage.jsx
 - BlogCarousel.jsx
-- ResultsLoadingState.jsx
-- VideoSection.jsx
-- Dashboard.jsx
+- cvParserService.js
+- SupabaseAuthContext.jsx
+- NotificationContext.jsx
 - apiQueue
 - storageService.js
 - serviceWorkerRegistration.js
 - scoringAlgorithm.js
 - compilerOptions
 - AppRouteErrorBoundary
-- invokeEdge
+- fetchFormations
 - dimensions.js
-- UnlockCTA.jsx
+- ResultsDisplay.jsx
 - invoiceService.js
 - .sendEmail
 - semanticMatchingErrorHandler.js
 - SignupPage.jsx
 - scripts
-- useFormationFilters.js
+- ParentalConsentPage.jsx
 - cmdk
-- @emailjs/browser@^3.12.1
+- planService.js
 - constellationNodes.js
 - useJobFilters.js
 - ReportGenerationService.js
@@ -160,8 +160,8 @@
 - RGPDCompliance.js
 - PersonalizedPlanPage.jsx
 - input-otp@^1.4.2
-- useEstablishmentAuth
-- @radix-ui/react-avatar
+- MarketTrends.jsx
+- DynamicBackground.jsx
 - web-vitals
 - coverLetterTemplates.js
 - expandedQuestions.js
@@ -190,66 +190,66 @@
 - AnalyticsService.js
 - privacyExportService.js
 - tailwindcss-animate
-- @radix-ui/react-separator
+- PageTransition.jsx
 - ResourcesPage.jsx
-- CleoPreferencesModal.jsx
-- Card
+- ResultsLoadingState.jsx
+- CardContent
 - SortantsFormationCard.jsx
 - react-helmet@^6.1.0
-- @supabase/supabase-js
-- CleoPage.jsx
-- Skeleton
-- react-hook-form
-- react-markdown
-- SettingsService.js
-- auth/EnhancedSignupForm.jsx
-- react-resizable-panels@^4.7.3
+- VideoSection.jsx
+- @dnd-kit/core@^6.1.0
+- card.jsx
+- @radix-ui/react-accordion
+- @emotion/is-prop-valid@^1.2.1
+- @radix-ui/react-label
+- @radix-ui/react-separator
+- @vercel/analytics
 - @stripe/stripe-js@^2.4.0
 - FeaturedEmployers.jsx
 - vaul@^1.1.2
-- ResultsSection.jsx
+- terser@^5.37.0
 - semanticSearchService.js
 
 ## God Nodes (most connected - your core abstractions)
 1. `react` - 630 edges
-2. `Button` - 585 edges
+2. `Button` - 584 edges
 3. `lucide-react` - 466 edges
 4. `cn()` - 394 edges
 5. `Card` - 375 edges
 6. `CardContent` - 334 edges
-7. `useToast()` - 266 edges
+7. `useToast()` - 264 edges
 8. `Badge()` - 260 edges
 9. `customSupabaseClient` - 218 edges
 10. `CardHeader` - 209 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `AdaptiveOrientationTest()` --calls--> `AdaptiveQuestion()`  [EXTRACTED]
-  src/components/AdaptiveOrientationTest.jsx → src/components/AdaptiveQuestion.jsx
-- `AdaptiveTestPage()` --calls--> `AdaptiveTestInterface()`  [EXTRACTED]
-  src/pages/AdaptiveTestPage.jsx → src/components/adaptive-test/AdaptiveTestInterface.jsx
-- `ProfileEditor()` --calls--> `Button`  [EXTRACTED]
-  src/components/dashboard/ProfileEditor.jsx → src/components/ui/button.jsx
-- `EstablishmentLoginPage()` --calls--> `EstablishmentLoginForm()`  [EXTRACTED]
-  src/pages/EstablishmentLoginPage.jsx → src/components/establishment/EstablishmentLoginForm.jsx
-- `BreadcrumbList` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/breadcrumb.jsx → src/lib/utils.js
+- `ButtonGroupText()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/button-group.jsx → src/lib/utils.js
+- `FieldContent()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/field.jsx → src/lib/utils.js
+- `FieldDescription()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/field.jsx → src/lib/utils.js
+- `FieldError()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/field.jsx → src/lib/utils.js
+- `FieldGroup()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/field.jsx → src/lib/utils.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (205 total, 73 thin omitted)
+## Communities (205 total, 70 thin omitted)
 
 ### Community 0 - "customSupabaseClient.js"
-Cohesion: 0.03
-Nodes (42): useCVUpload(), customSupabaseClient, EventTracker, NotificationService, WeeklyReportService, initialRomeMetiers, aiAssessmentService, AICoachService (+34 more)
+Cohesion: 0.04
+Nodes (34): useCVUpload(), customSupabaseClient, initialRomeMetiers, aiAssessmentService, AICoachService, CareerFamilyAnalysisService, EstablishmentActivityService, EstablishmentCareerExplorationService (+26 more)
 
 ### Community 1 - "Separator"
-Cohesion: 0.07
-Nodes (32): class-variance-authority, ButtonGroup(), ButtonGroupSeparator(), ButtonGroupText(), buttonGroupVariants, Field(), FieldContent(), FieldDescription() (+24 more)
+Cohesion: 0.08
+Nodes (29): ButtonGroup(), ButtonGroupSeparator(), ButtonGroupText(), buttonGroupVariants, Field(), FieldContent(), FieldDescription(), FieldError() (+21 more)
 
 ### Community 2 - "App.jsx"
-Cohesion: 0.03
-Nodes (100): AboutPage, AccountPage, ActionPlanPage, ActualitesDetailPage, ActualitesPage, AdminAnalyticsDashboard, AdminDashboardPage, AdminMetiers (+92 more)
+Cohesion: 0.05
+Nodes (80): AboutPage, AccountPage, ActionPlanPage, AdminAnalyticsDashboard, AdminDashboardPage, AdminMetiers, AdminSettingsPage, AdminWeightAuditPage (+72 more)
 
 ### Community 3 - "sidebar.jsx"
 Cohesion: 0.09
@@ -257,183 +257,183 @@ Nodes (25): SidebarContent, SidebarContext, SidebarFooter, SidebarGroup, Sidebar
 
 ### Community 4 - "Input"
 Cohesion: 0.12
-Nodes (26): EstablishmentCodeManager(), EstablishmentEmailsManager(), EstablishmentForm(), ProfileEditor(), SearchBar(), EducationSection(), ExperienceSection(), PersonalSection() (+18 more)
+Nodes (25): AdminUsers(), ColorSettings(), GeneralSettings(), MaintenanceSettings(), AuthModal(), ProfileEditor(), EstablishmentLoginForm(), SearchBar() (+17 more)
 
 ### Community 5 - "Card"
 Cohesion: 0.05
-Nodes (84): recharts, AdminAnalytics(), AdminCompliance(), CHECKLIST, AdminMonitoring(), AdminOverview(), AdminWiki(), PlusIcon() (+76 more)
+Nodes (76): recharts, UserProfilePreview(), AdminAnalytics(), AdminCompliance(), CHECKLIST, AdminGdprDocs(), CATEGORY_COLORS, DocCard() (+68 more)
 
 ### Community 6 - "careerMatching.js"
 Cohesion: 0.06
-Nodes (57): AdaptiveTestResults(), ResultsHeader(), AdaptiveOrientationTest(), ProfessionsVerification(), CAREERS, questions, quickMatchTest(), testCareerMatching() (+49 more)
+Nodes (63): AdaptiveTestResults(), ResultsHeader(), fetchAllMetiers(), MetierCard(), MetiersExplorer(), RecommendedJobs(), ExploreMetiersPage(), quickMatchTest() (+55 more)
 
-### Community 7 - "formationService.js"
-Cohesion: 0.27
-Nodes (4): formationService, queueRequest(), RequestQueue, requestQueueService
+### Community 7 - "CVBuilderPage.jsx"
+Cohesion: 0.22
+Nodes (14): CompactPreview(), CVFormDataManager(), CVTemplate(), CVTemplateGallery(), FloatingActionBar(), FormFieldGroup(), AccordionSection(), MobileFormLayout() (+6 more)
 
 ### Community 8 - "cn"
-Cohesion: 0.05
-Nodes (50): QuestionChoice(), EstablishmentMenu(), MenuItem(), CleoModeSelector(), modes, Calendar(), CalendarDayButton(), ContextMenuCheckboxItem (+42 more)
+Cohesion: 0.06
+Nodes (41): @radix-ui/react-slot, QuestionChoice(), EstablishmentMenu(), MenuItem(), BlogCard, ImageLoader(), Breadcrumb, BreadcrumbEllipsis() (+33 more)
 
 ### Community 9 - "Label"
-Cohesion: 0.12
-Nodes (37): ALLOWED_TYPES, BlogForm(), FormationForm(), MetierForm(), OffreForm(), EstablishmentFilters(), AdminTestsFilters(), LanguageSettings() (+29 more)
+Cohesion: 0.09
+Nodes (49): ALLOWED_TYPES, FormationForm(), MetierForm(), OffreForm(), EstablishmentFilters(), AdminTestsFilters(), LanguageSettings(), AlternanceFilters() (+41 more)
 
 ### Community 10 - "riasecMatchingAlgorithm.js"
 Cohesion: 0.11
 Nodes (26): generateDetailedResults(), buildUserVector(), calculateDomainBonus(), extractUserDomains(), buildRawCareerVectorFromROME(), scoreROME(), DOMAIN_MAPPINGS, getDomainById() (+18 more)
 
-### Community 11 - "AnimatedItem"
-Cohesion: 0.17
-Nodes (20): AudienceSection(), SEGMENTS, B2BSection(), BenefitsStatsSection(), CountUp(), STATS, FinalCTASection(), HeroMapSection() (+12 more)
+### Community 11 - "LearningPathPage.jsx"
+Cohesion: 0.36
+Nodes (9): ActivityCard(), ActivityPlayer(), CleoAvatar(), CleoVoiceStep(), FillBlank(), getDailyTip(), LearningPathPage(), MatchingGame() (+1 more)
 
 ### Community 12 - "dependencies"
 Cohesion: 0.04
-Nodes (52): dependencies, @babel/parser@^7.26.3, @babel/traverse@^7.26.4, @babel/types@^7.26.3, class-variance-authority@^0.7.1, clsx@^2.1.1, date-fns@^4.1.0, @dnd-kit/sortable@^8.0.0 (+44 more)
+Nodes (52): dependencies, @babel/parser@^7.26.3, @babel/traverse@^7.26.4, @babel/types@^7.26.3, class-variance-authority@^0.7.1, date-fns@^4.1.0, @dnd-kit/sortable@^8.0.0, embla-carousel-react@^8.6.0 (+44 more)
 
-### Community 13 - "AdminDashboard.jsx"
-Cohesion: 0.12
-Nodes (27): AdminAnalytics, AdminCompliance, AdminContent, AdminDashboard(), AdminDashboardLoader(), AdminDataRequests, AdminEstablishments, AdminGdprDocs (+19 more)
+### Community 13 - "CleoWidget.jsx"
+Cohesion: 0.17
+Nodes (14): CLEO_FEATURES, CleoWidget(), INITIAL_SUGGESTIONS, TypingIndicator(), UpgradePanel(), ALL_FEATURES, FEATURES, PRICE_MODES (+6 more)
 
 ### Community 14 - "SectorFilterEnhanced.jsx"
-Cohesion: 0.13
-Nodes (25): DebugResponsesSection(), DataUsageExplainer(), FAQAccordion(), SectorFilterEnhanced(), FAQ(), AccordionContent, AccordionItem, AccordionTrigger (+17 more)
+Cohesion: 0.09
+Nodes (38): DebugResponsesSection(), DataUsageExplainer(), FAQAccordion(), FormationCard(), ParcoursupDetailsModal(), SectorFilterEnhanced(), FAQ(), AccordionContent (+30 more)
 
 ### Community 15 - "DialogContent"
-Cohesion: 0.16
-Nodes (28): ShareResults(), AdminGdprOps(), AdminOpsCenter(), ActionButton(), QuickActions(), EstablishmentModal(), UserManagement(), BugReportButton() (+20 more)
+Cohesion: 0.15
+Nodes (33): ShareResults(), EtablissementsTab(), AdminEstablishments(), AdminGdprOps(), EstablishmentForm(), EstablishmentModal(), AdminTestsDetailModal(), UserManagement() (+25 more)
 
 ### Community 16 - "Button"
 Cohesion: 0.08
-Nodes (39): BlurredMetierCard(), CleoUpgradePrompt(), CookieConsent(), CookieConsentBanner(), AICoachWidget(), SuggestedFormations(), DataDeletionRequest(), ForEstablishments() (+31 more)
+Nodes (65): EstablishmentLinkCard(), EnhancedQuestionCard(), AdminLogs(), AdminOpsCenter(), AdminSettings(), AdminSupport(), AdminWiki(), AuthorizedEmails() (+57 more)
 
-### Community 17 - "useToast"
-Cohesion: 0.28
-Nodes (26): AdminBlogManager(), AdminFormationManager(), AdminMetierManager(), AdminOffreManager(), AdminBlog(), AdminLegalVersions(), SLUG_LABELS, AdminQA() (+18 more)
+### Community 17 - "AdminDashboard.jsx"
+Cohesion: 0.06
+Nodes (76): date-fns, AdminBlogManager(), AdminFormationManager(), AdminMetierManager(), AdminOffreManager(), BlogForm(), AdminBlog(), AdminLegalVersions() (+68 more)
 
 ### Community 18 - "ScrollArea"
-Cohesion: 0.12
-Nodes (27): AdminSidebar(), FilterPanel(), AVAILABLE_DISTANCES, AVAILABLE_LEVELS, AVAILABLE_SECTORS, AVAILABLE_TYPES, EnhancedFormationFilters(), EnhancedJobFilters() (+19 more)
+Cohesion: 0.20
+Nodes (19): AdminSidebar(), FilterPanel(), EnhancedFormationFilters(), EnhancedJobFilters(), FilterPanel(), ContractTypeFilter(), ExperienceFilter(), RemoteWorkFilter() (+11 more)
 
-### Community 19 - "CVUploadSection.jsx"
-Cohesion: 0.17
-Nodes (19): pdfjs-dist@^3.11.174, pdfjs-dist, CVImport(), MetierErrorState(), CVUploadSection(), SetupGuide(), Alert, AlertDescription (+11 more)
+### Community 19 - "TabsList"
+Cohesion: 0.06
+Nodes (69): pdfjs-dist@^3.11.174, pdfjs-dist, ActivityCard(), CleoActivitySystem(), getStatus(), LearningRoadmap(), RoadmapNode(), STATUS_NODE (+61 more)
 
-### Community 20 - "ui/use-toast.js"
-Cohesion: 0.09
-Nodes (20): EnhancedQuestionCard(), useSettingsNotifications(), BlogCommentForm(), Goals(), ProfileSummaryWidget(), OverviewSection(), StatsGrid(), NextSteps() (+12 more)
+### Community 20 - "establishmentService.js"
+Cohesion: 0.15
+Nodes (7): EVENT_TYPES, METADATA_EXAMPLES, EDITABLE_FIELDS, ESTABLISHMENT_COLUMNS, normalizeEmails(), syncAuthorizedEmails(), EventLogger
 
 ### Community 21 - "Header.jsx"
-Cohesion: 0.15
-Nodes (24): date-fns, AdminTests(), AdminUsers(), AdminTestsDetailModal(), AdminTestsExport(), AdminTestsSummaryCards(), SummaryCard(), AdminTestsTable() (+16 more)
+Cohesion: 0.14
+Nodes (21): AdminTestsExport(), CleoPreferencesModal(), DEFAULT_PREFERENCES, loadPreferences(), OptionCard(), savePreferences(), SectionTitle(), ToggleRow() (+13 more)
 
 ### Community 22 - "Badge"
-Cohesion: 0.05
-Nodes (52): ProfileSnapshot(), AdminLogs(), AdminSupport(), ContextPanel(), AIInsightsWidget(), JobsSection(), getJobFamily(), JOB_FAMILIES (+44 more)
+Cohesion: 0.04
+Nodes (60): AdaptiveTestInterface(), CareerCard(), CareerDetails(), TestProgressBar(), AdminLaunchControl(), CleoProfileWidget(), ContextPanel(), AIInsightsWidget() (+52 more)
 
 ### Community 23 - "LearningPathPage.jsx"
-Cohesion: 0.05
-Nodes (38): InterviewResults(), scoreColor(), icons, InterviewSetup(), QUESTION_COUNTS, LiveInterview(), LOCAL_ACTIVITY_CATALOG, InterviewPage() (+30 more)
+Cohesion: 0.08
+Nodes (19): InterviewResults(), scoreColor(), icons, InterviewSetup(), QUESTION_COUNTS, LiveInterview(), InterviewPage(), aiInterviewService (+11 more)
 
-### Community 24 - "Progress"
-Cohesion: 0.11
-Nodes (21): lucide-react, CareerCard(), CareerDetails(), TestProgressBar(), AdminLaunchControl(), CleoProfileWidget(), MetierMatcher(), ProfileCompletionChecklist() (+13 more)
+### Community 24 - "ProfileResultsPage.jsx"
+Cohesion: 0.20
+Nodes (14): DashboardOverview(), onActivate(), RIASEC_COLORS, RIASEC_LABELS, TestHistoryInline(), normalizeEducationLevel(), normalizeStatus(), useTestResults() (+6 more)
 
 ### Community 25 - "ActualitesDetailPage.jsx"
-Cohesion: 0.10
-Nodes (32): CATEGORY_STYLES, formatDate(), NewsCard(), NewsPreview(), SkeletonCard(), MetaTags(), CURATED_ARTICLES, ActualitesDetailPage() (+24 more)
-
-### Community 26 - "AnimatedSection"
-Cohesion: 0.18
-Nodes (15): FEATURES, SolutionFeaturesSection(), features, WhyChooseSection(), AnimatedSection(), containerVariants, itemVariants, reducedItemVariants (+7 more)
-
-### Community 27 - "LyceesPage.jsx"
-Cohesion: 0.22
-Nodes (9): LyceeCard(), TYPE_BADGE, TYPE_ICON, TYPE_ICON_BG, FILIERES_PRO, LyceesPage(), SERIES_TECHNO, STATUT_FILTERS (+1 more)
-
-### Community 28 - "toaster.jsx"
-Cohesion: 0.33
-Nodes (8): Toast, ToastAction, ToastClose, ToastDescription, ToastTitle, toastVariants, ToastViewport, Toaster()
-
-### Community 29 - "AnalyticsDashboard.jsx"
 Cohesion: 0.17
-Nodes (20): AnalyticsDashboard(), DetailedStatisticsPanel(), FilterBar(), SearchBar(), RecommendationList(), CareerExplorationTab(), CareerFamilyAnalysisTab(), CareerRecommendationsTab() (+12 more)
+Nodes (20): ActualitesDetailPage, ActualitesDetailPage(), ARTICLE_CHARTS, ArticleChart(), ArticleKPICard(), ArticleView(), buildKPIs(), CATEGORY_STYLES (+12 more)
+
+### Community 26 - "AnimatedItem"
+Cohesion: 0.12
+Nodes (33): B2BSection(), BenefitsStatsSection(), CountUp(), STATS, FinalCTASection(), HeroMapSection(), HowItWorksSection(), WAYPOINTS (+25 more)
+
+### Community 27 - "LyceeCard.jsx"
+Cohesion: 0.13
+Nodes (13): TYPE_BADGE, TYPE_ICON, TYPE_ICON_BG, FILIERES_PRO, SERIES_TECHNO, STATUT_FILTERS, TYPE_FILTERS, CACHE (+5 more)
+
+### Community 28 - "providerConfig.jsx"
+Cohesion: 0.17
+Nodes (10): StripeProvider(), NotificationProvider(), AuthProvider(), CartContext, CartProvider(), GlobalProviderErrorBoundary, isThirdPartyError(), RootProviders() (+2 more)
+
+### Community 29 - "CookieConsentBanner.jsx"
+Cohesion: 0.27
+Nodes (8): ConsentGatedAnalytics(), CookieConsentBanner(), CookiePreferences(), BANNER_VERSION, consentManager, ALL_COOKIES, cookieService, NO_COOKIES
 
 ### Community 30 - "ui/use-toast.js"
 Cohesion: 0.40
 Nodes (10): AdminDataRequests(), formatDate(), isLate(), formatDate(), PrivacyRequestForm(), isOpen(), PrivacyRequestService, REQUEST_STATUS (+2 more)
 
 ### Community 31 - "MyDocumentsPage.jsx"
-Cohesion: 0.34
-Nodes (15): SettingsImportExport(), DeleteAccountSection(), RgpdDataExport(), AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter() (+7 more)
+Cohesion: 0.07
+Nodes (49): AdminEstablishmentDashboard(), ConnectionActivityChart(), DashboardStats(), StatCard(), EstablishmentInfo(), InfoRow(), InscriptionGrowthChart(), COLORS (+41 more)
 
-### Community 32 - "providerConfig.jsx"
-Cohesion: 0.09
-Nodes (16): StripeProvider(), SafeToastProvider(), ToastDebugPanel(), ToastErrorBoundary, NotificationProvider(), PersistenceContext, PersistenceProvider(), CartContext (+8 more)
+### Community 32 - "toaster.jsx"
+Cohesion: 0.19
+Nodes (11): Toast, ToastAction, ToastClose, ToastDescription, ToastTitle, toastVariants, ToastViewport, SafeToastProvider() (+3 more)
 
-### Community 33 - "establishmentService.js"
-Cohesion: 0.13
-Nodes (11): AdminSettings(), AuthorizedEmails(), EstablishmentEditForm(), EVENT_TYPES, METADATA_EXAMPLES, AuthCallback(), EDITABLE_FIELDS, ESTABLISHMENT_COLUMNS (+3 more)
+### Community 33 - "useSignupForm.js"
+Cohesion: 0.32
+Nodes (8): useSignupForm(), SignupService, validateDateOfBirth(), validateEmail(), validateEstablishmentCode(), validatePassword(), validatePhone(), validateStep()
 
 ### Community 34 - "matchingUtils.js"
 Cohesion: 0.17
 Nodes (14): DIMENSION_LABELS, MATCHING_CONFIG, calculateConsistency(), calculateInterestAlignment(), calculateRiasecSimilarity(), calculateSkillCompatibility(), calculateValueAlignment(), detectContradictions() (+6 more)
 
-### Community 35 - "EstablishmentsTable.jsx"
-Cohesion: 0.34
-Nodes (10): EtablissementsTab(), AdminEstablishments(), EstablishmentsTable(), Pagination(), PaginationContent, PaginationEllipsis(), PaginationItem, PaginationLink() (+2 more)
+### Community 35 - "FAQPage.jsx"
+Cohesion: 0.25
+Nodes (5): categories, FAQCategories(), FAQSearch(), faqData, FAQPage()
 
-### Community 36 - "TabsList"
-Cohesion: 0.23
-Nodes (19): SavedItems(), FavoritesSection(), IdealJobSection(), CVDataReview(), TabsContent, TabsList, TabsTrigger, downloadStudentsCsv() (+11 more)
+### Community 36 - "PersistenceContext.jsx"
+Cohesion: 0.31
+Nodes (5): PersistenceContext, PersistenceProvider(), handleError(), KEYS, StorageManager
 
 ### Community 37 - "realDataServices.test.js"
-Cohesion: 0.15
-Nodes (14): adaptiveTestQuestions, AdaptiveQuestionEngine, AdaptiveTestValidator, CacheService, realBlogDataService, realCareerDataService, realEstablishmentDataService, realFormationDataService (+6 more)
+Cohesion: 0.12
+Nodes (17): adaptiveTestQuestions, CURATED_ARTICLES, AdaptiveQuestionEngine, AdaptiveTestValidator, CacheService, CATEGORIES, newsService, realBlogDataService (+9 more)
 
 ### Community 38 - "install-missing-components.js"
 Cohesion: 0.05
 Nodes (36): EDIT_MODE_STYLES, POPUP_STYLES, __dirname, __filename, inlineEditDevPlugin(), auditor, __dirname, DIST_DIR (+28 more)
 
-### Community 39 - "EstablishmentsTable.jsx"
-Cohesion: 0.16
-Nodes (10): ActionButton(), TestCompletionIndicator(), AdminBadge(), AdminButton(), BadgesWidget(), SocialMediaShare(), TooltipContent, socialMediaService (+2 more)
+### Community 39 - "EstablishmentActions.jsx"
+Cohesion: 0.17
+Nodes (8): ActionButton(), AdminBadge(), AdminButton(), BadgesWidget(), TooltipContent, socialMediaService, getUserProfile(), isUserAdmin()
 
 ### Community 40 - "PrivacyPage.jsx"
-Cohesion: 0.13
-Nodes (21): CookiePreferences(), DynamicLegalContent(), LegalLayout(), navItems, RGPDPreferences(), useLegalDocument(), PRIVACY_VERSION, TERMS_VERSION (+13 more)
+Cohesion: 0.18
+Nodes (17): DynamicLegalContent(), LegalLayout(), navItems, useLegalDocument(), ConditionsGeneralesPage(), CookiePolicyPage(), PolitiqueConfidentialitePage(), PreferencesRGPDPage() (+9 more)
 
-### Community 41 - "MetiersExplorer.jsx"
-Cohesion: 0.23
-Nodes (11): fetchAllMetiers(), MetierCard(), MetiersExplorer(), DOMAIN_SALARY, EDU_MULT, getMetierSalary(), formationToSlug(), metierToSlug() (+3 more)
+### Community 41 - "Dashboard.jsx"
+Cohesion: 0.26
+Nodes (6): Dashboard(), DashboardSidebar(), useNavigation(), DashboardPage(), AuthDebug, debugAuth()
 
-### Community 42 - "CVTemplate.jsx"
-Cohesion: 0.23
-Nodes (14): uuid, CVTemplate1(), CVTemplate2(), CVTemplate3(), CVTemplate4(), CVTemplate5(), CVTemplate6(), CVTemplate7() (+6 more)
+### Community 42 - "EstablishmentAuthContext.jsx"
+Cohesion: 0.33
+Nodes (7): ACCESS_ERRORS, AUTH_ERRORS, claimAccess(), EstablishmentAuthContext, EstablishmentAuthProvider(), translate(), useSafeToast()
 
 ### Community 43 - "ProfilePage.jsx"
-Cohesion: 0.12
-Nodes (21): STATUS_ICONS, statuses, EDUCATION_LEVELS, normalizeInterests(), OLD_INTERESTS, OLD_LEVELS, OLD_STATUSES, PLAN_STATUSES (+13 more)
+Cohesion: 0.14
+Nodes (20): EDUCATION_LEVELS, INTEREST_OPTIONS, normalizeInterests(), OLD_INTERESTS, OLD_LEVELS, OLD_STATUSES, PLAN_STATUSES, STATUS_OPTIONS (+12 more)
 
-### Community 44 - "linkedData.js"
-Cohesion: 0.27
-Nodes (11): ParcoursupDetailsModal(), CAREER_TO_FORMATIONS, filterFormationsByCareer(), getFormationsForEmploi(), getFormationsForMetier(), getLinkedEmplois(), getLinkedMetiers(), getLinksForFormation() (+3 more)
+### Community 44 - "testResultsService.js"
+Cohesion: 0.33
+Nodes (4): CAREERS, createEmptyVector(), normalizeVector(), TestResultsService
 
 ### Community 45 - "react-router-dom"
-Cohesion: 0.09
-Nodes (27): react-router-dom, AboutPage(), AuthLayout(), AuthTabs(), Blog(), BlogPost(), buildShareUrls(), estimateReadTime() (+19 more)
+Cohesion: 0.13
+Nodes (20): AboutPage(), Blog(), BlogPost(), buildShareUrls(), estimateReadTime(), stripHtml(), Breadcrumbs(), routeNameMap (+12 more)
 
 ### Community 46 - "LandingHeroPage.jsx"
-Cohesion: 0.14
-Nodes (18): MaintenanceCountdown(), MaintenancePage(), defaultSettings, SystemSettingsContext, SystemSettingsProvider(), useSystemSettings(), AreaChart(), Badge() (+10 more)
+Cohesion: 0.12
+Nodes (20): LandingHeroPage, MaintenancePage, MaintenanceCountdown(), MaintenancePage(), defaultSettings, SystemSettingsContext, SystemSettingsProvider(), useSystemSettings() (+12 more)
 
 ### Community 47 - "HowItWorksPage.jsx"
-Cohesion: 0.22
+Cohesion: 0.21
 Nodes (10): classics, moderns, CTASection(), FiveSteps(), steps, LoadingFallback(), ComparisonSection, FAQ (+2 more)
 
-### Community 48 - "securityService.js"
-Cohesion: 0.17
-Nodes (7): SEOHead(), apiRateLimiter, auditService, RateLimiter, initializeSecurity(), rateLimitStore, securityService
+### Community 48 - "ImprovedSignupProgressBar.jsx"
+Cohesion: 0.43
+Nodes (3): ImprovedSignupProgressBar(), StepIndicatorCircle(), SIGNUP_STEPS
 
 ### Community 49 - "selection-mode-script.js"
 Cohesion: 0.20
@@ -444,27 +444,23 @@ Cohesion: 0.10
 Nodes (24): @babel/generator@^7.26.3, __dirname, __filename, selectionModePlugin(), COMPONENT_BLACKLIST, __dirname, extractCodeBlocks(), __filename (+16 more)
 
 ### Community 51 - "AccountGate.jsx"
-Cohesion: 0.11
-Nodes (20): TermsStep(), ProfileTest(), questionIcons, CompanyCard(), SpontaneousApplicationFinder(), ACCESS_ERRORS, AUTH_ERRORS, claimAccess() (+12 more)
+Cohesion: 0.18
+Nodes (15): AccountGate(), BirthDateStep(), ConsentStep(), TermsStep(), ProtectedAdminRoute(), birthDateError(), CONSENT_AGE, MIN_AGE (+7 more)
 
-### Community 52 - "AccountPage.jsx"
-Cohesion: 0.30
-Nodes (7): EstablishmentLinkCard(), formatTimeAgo(), getIconForType(), NotificationList(), NotificationPreferences(), AccountPage(), notificationService
+### Community 52 - "react-router-dom"
+Cohesion: 0.07
+Nodes (19): react-helmet-async, react-router-dom, ActualitesPage, EnhancedTestPage, EstablishmentLoginPage, GestionCookiesPage, UpgradePlan, RGPDNotice() (+11 more)
 
 ### Community 53 - "HomePage.jsx"
-Cohesion: 0.10
-Nodes (22): CLEO_POSES, CleoMascot(), categories, FAQCategories(), FAQHero(), FAQSearch(), ALL_PERKS, CountUp() (+14 more)
+Cohesion: 0.11
+Nodes (23): CLEO_POSES, CleoMascot(), FAQHero(), ALL_PERKS, CountUp(), FEATURES, generateRandomRiasecProfile(), HomePage() (+15 more)
 
 ### Community 54 - "components.json"
 Cohesion: 0.10
 Nodes (19): aliases, components, hooks, lib, ui, utils, iconLibrary, registries (+11 more)
 
-### Community 55 - "ProfileResultsPage.jsx"
-Cohesion: 0.15
-Nodes (14): DashboardOverview(), onActivate(), RIASEC_COLORS, RIASEC_LABELS, WidgetErrorBoundary, normalizeEducationLevel(), normalizeStatus(), useTestResults() (+6 more)
-
 ### Community 56 - "EnhancedMetierCard.jsx"
-Cohesion: 0.22
+Cohesion: 0.23
 Nodes (14): TopMatches(), EnhancedMetierCard(), formatSalaryLabel(), RomeBadge(), SalaryBadge(), SectorBadge(), getMetierIconConfig(), MetierCardIcon() (+6 more)
 
 ### Community 57 - "gtmTracking.js"
@@ -480,24 +476,24 @@ Cohesion: 0.22
 Nodes (17): ALLOWED_PARENT_ORIGINS, createDisabledTooltip(), disableEditMode(), enableEditMode(), findDisabledElementAtPoint(), findEditableElementAtPoint(), getParentOrigin(), handleDisabledElementHover() (+9 more)
 
 ### Community 60 - "useDebounce"
-Cohesion: 0.16
-Nodes (12): DiplomaGoals(), DiplomaSearch(), DiplomaSelector(), EstablishmentSearch(), InstitutionSearch(), InstitutionSearchSplit(), useDebounce(), InstitutionSearchService (+4 more)
+Cohesion: 0.15
+Nodes (14): LocationFilter(), normalize(), DiplomaGoals(), DiplomaSearch(), DiplomaSelector(), EstablishmentSearch(), InstitutionSearch(), InstitutionSearchSplit() (+6 more)
 
 ### Community 61 - "devDependencies"
 Cohesion: 0.06
 Nodes (33): devDependencies, autoprefixer@^10.4.16, eslint@^8.57.1, eslint-config-react-app@^7.0.1, eslint-import-resolver-alias@^1.1.2, eslint-plugin-import@^2.31.0, eslint-plugin-react@^7.37.3, eslint-plugin-react-hooks@^5.1.0 (+25 more)
 
-### Community 62 - "CVBuilderPage.jsx"
-Cohesion: 0.12
-Nodes (18): CompactPreview(), CVErrorBoundary, CVFormDataManager(), CVTemplate(), CVTemplateGallery(), CVTemplateWrapper(), DEFAULT_CV_DATA, FloatingActionBar() (+10 more)
+### Community 62 - "CVTemplate.jsx"
+Cohesion: 0.15
+Nodes (17): uuid, CVErrorBoundary, CVTemplateWrapper(), DEFAULT_CV_DATA, CVTemplate1(), CVTemplate2(), CVTemplate3(), CVTemplate4() (+9 more)
 
 ### Community 63 - "JobDetailPage.jsx"
-Cohesion: 0.12
-Nodes (24): FormationCard(), PrepareInterviewButton(), JobDetailApplication(), JobDetailCompanyInfo(), COLOR_CLASSES, getSectionMeta(), isBulletLine(), isSectionHeader() (+16 more)
+Cohesion: 0.13
+Nodes (22): PrepareInterviewButton(), JobDetailApplication(), JobDetailCompanyInfo(), COLOR_CLASSES, getSectionMeta(), isBulletLine(), isSectionHeader(), JobDetailDescription() (+14 more)
 
 ### Community 64 - "JobExplorer.jsx"
 Cohesion: 0.24
-Nodes (14): CompanySectorFilter(), SECTORS, JobCardSkeleton(), Pagination(), ResultsSummary(), ALL_SECTOR_ROMES, AlternanceTab(), CompaniesTab() (+6 more)
+Nodes (15): CompanySectorFilter(), SECTORS, JobCardSkeleton(), Pagination(), ResultsSummary(), ALL_SECTOR_ROMES, AlternanceJobCard(), AlternanceTab() (+7 more)
 
 ### Community 65 - "adminAuth.js"
 Cohesion: 0.22
@@ -511,9 +507,9 @@ Nodes (4): blogCache, BlogCacheService, CACHE_KEYS, TTL
 Cohesion: 0.36
 Nodes (7): colorBar, colorBg, colorText, fmt(), MarcheTravailCard(), Stat(), tensionDisplay()
 
-### Community 68 - "CleoActivitySystem.jsx"
-Cohesion: 0.36
-Nodes (7): ActivityCard(), CleoActivitySystem(), getStatus(), LearningRoadmap(), RoadmapNode(), STATUS_NODE, TYPE_ICON
+### Community 68 - "CleoProfileWidget.jsx"
+Cohesion: 0.43
+Nodes (3): cleoResponseService, cleoService, ProfilingService
 
 ### Community 69 - "metierRecommendationService.js"
 Cohesion: 0.18
@@ -524,8 +520,8 @@ Cohesion: 0.31
 Nodes (9): Bar(), fmt(), FormationDetailsPanel(), keywordsOf(), norm(), pct(), Section(), StatCard() (+1 more)
 
 ### Community 71 - "framer-motion"
-Cohesion: 0.08
-Nodes (27): framer-motion, ChatInterface(), MessageBubble(), Cleo(), FIELD_LABELS, InteractiveResponse(), renderSimpleMarkdown(), CleoAvatar() (+19 more)
+Cohesion: 0.15
+Nodes (21): framer-motion, ChatInterface(), MessageBubble(), Cleo(), FIELD_LABELS, InteractiveResponse(), renderSimpleMarkdown(), CleoAvatar() (+13 more)
 
 ### Community 72 - "TestPage.jsx"
 Cohesion: 0.24
@@ -535,25 +531,25 @@ Nodes (13): testPageSEO(), optimizedQuestions, OPTIONS, RIASEC_MAX_POSSIBLE, RIA
 Cohesion: 0.23
 Nodes (8): ANSWER_TO_METIER_MAPPING, ANSWER_WEIGHTS, METIER_CRITERIA, QUESTION_CATEGORIES, calculateMetierScore(), getMatchingExplanation(), matchMetiersToAnswers(), testMatchingConsistency()
 
-### Community 74 - "CoverLetterRenderer.jsx"
-Cohesion: 0.14
-Nodes (12): react, CoverLetterRenderer(), CoverLetterTemplate1(), CoverLetterTemplate2(), CoverLetterTemplate3(), CoverLetterTemplate4(), CoverLetterTemplate5(), CoverLetterTemplate6() (+4 more)
+### Community 74 - "react"
+Cohesion: 0.04
+Nodes (29): lucide-react, react, BlurredMatches(), BlurredMetierCard(), ProfileSnapshot(), UnlockCTA(), PlusIcon(), EstablishmentEmailsManager() (+21 more)
 
 ### Community 75 - "form.jsx"
-Cohesion: 0.13
-Nodes (16): @radix-ui/react-slot, Breadcrumb, BreadcrumbEllipsis(), BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator() (+8 more)
+Cohesion: 0.29
+Nodes (8): FormControl, FormDescription, FormFieldContext, FormItem, FormItemContext, FormLabel, FormMessage, useFormField()
 
-### Community 76 - "a4PdfExport.js"
-Cohesion: 0.42
-Nodes (6): collectTextLines(), exportA4Pdf(), mountOffscreenCopy(), toEncodable(), exportCoverLetterPDF(), exportCVPDF()
+### Community 76 - "RecommendedActionsSection.jsx"
+Cohesion: 0.38
+Nodes (6): ACTION_BASE, buildSublabel(), getActionsForStatus(), RecommendedActionsSection(), RIASEC_TRAIT, STATUS_LABEL
 
 ### Community 77 - "validateSignupForm.js"
 Cohesion: 0.24
 Nodes (7): validateEmail(), validatePassword(), validatePhone(), validateRequired(), validateStep1(), validateStep2(), validateStep3()
 
-### Community 78 - "carousel.jsx"
-Cohesion: 0.39
-Nodes (7): Carousel, CarouselContent, CarouselContext, CarouselItem, CarouselNext, CarouselPrevious, useCarousel()
+### Community 78 - "utils.js"
+Cohesion: 0.16
+Nodes (13): HELP_SECTIONS, CleoModeSelector(), modes, Carousel, CarouselContent, CarouselContext, CarouselItem, CarouselNext (+5 more)
 
 ### Community 80 - "testResultsUtils.js"
 Cohesion: 0.29
@@ -563,37 +559,41 @@ Nodes (3): advancedMatchingService, calculateRIASECProfile(), processAdvancedTes
 Cohesion: 0.22
 Nodes (7): FINAL_CALIBRATION, INITIAL_QUESTIONS, SECTOR_SPECIFIC_QUESTIONS, calculateMatches(), matchesKeywords(), METIER_ENRICHED_DATA, ROME_DOMAINS
 
-### Community 82 - "RecommendedActionsSection.jsx"
-Cohesion: 0.38
-Nodes (6): ACTION_BASE, buildSublabel(), getActionsForStatus(), RecommendedActionsSection(), RIASEC_TRAIT, STATUS_LABEL
+### Community 82 - "activityService.js"
+Cohesion: 0.19
+Nodes (11): LOCAL_ACTIVITY_CATALOG, activityService, DIMENSION_LABELS, DOMAIN_TO_SKILL_TAGS, learningPathService, RIASEC_SKILL_MAP, localActivityProgress, readAll() (+3 more)
 
-### Community 83 - "AdminGdprDocs.jsx"
-Cohesion: 0.40
-Nodes (5): AdminGdprDocs(), CATEGORY_COLORS, DocCard(), GDPR_DOCS, INTERNAL_DOCS
+### Community 83 - "NotificationContext.jsx"
+Cohesion: 0.47
+Nodes (3): NotificationBell(), NotificationContext, useNotifications()
 
 ### Community 84 - "employerSummary.js"
-Cohesion: 0.27
-Nodes (12): CompanyCard(), hiringLabel(), EmployerInfo(), EmployerLogo(), AlternanceJobCard(), bySiren, flush(), getEmployer() (+4 more)
+Cohesion: 0.29
+Nodes (11): CompanyCard(), hiringLabel(), EmployerInfo(), EmployerLogo(), bySiren, flush(), getEmployer(), getEmployerLogo() (+3 more)
 
-### Community 86 - "Label"
-Cohesion: 0.14
-Nodes (21): AdaptiveQuestion(), ColorSettings(), GeneralSettings(), MaintenanceSettings(), ThemeSettings(), AlternanceCard(), AlternanceFinder(), AuthModal() (+13 more)
+### Community 86 - "AdaptiveQuestion.jsx"
+Cohesion: 0.21
+Nodes (9): AdaptiveOrientationTest(), AdaptiveQuestion(), ThemeSettings(), questionIcons, RadioGroup, RadioGroupItem, questions, runTestValidation() (+1 more)
 
 ### Community 87 - "LyceeDetailPage.jsx"
-Cohesion: 0.11
-Nodes (20): CATEGORY_STYLES, classifyFormation(), cleanFormationLabel(), detectFilieresFromText(), FORMATION_CATEGORIES, InfoRow(), LyceeDetailPage(), SECTEUR_KEYWORDS (+12 more)
+Cohesion: 0.18
+Nodes (14): CATEGORY_STYLES, classifyFormation(), cleanFormationLabel(), detectFilieresFromText(), FORMATION_CATEGORIES, InfoRow(), LyceeDetailPage(), SECTEUR_KEYWORDS (+6 more)
 
 ### Community 88 - "geoService.js"
 Cohesion: 0.73
 Nodes (5): fromGeoApi(), fromGeoplateforme(), getJson(), isValid(), searchCommunes()
 
-### Community 89 - "utils.js"
-Cohesion: 0.28
-Nodes (7): HELP_SECTIONS, FormInput, LoginForm(), PasswordInput(), HelpButton(), HelpIcon(), HelpTooltip()
+### Community 89 - "auth/EnhancedSignupForm.jsx"
+Cohesion: 0.47
+Nodes (3): EnhancedSignupForm(), INTERESTS_LIST, SignupForm()
+
+### Community 90 - "class-variance-authority"
+Cohesion: 0.12
+Nodes (17): class-variance-authority, Empty(), EmptyContent(), EmptyDescription(), EmptyHeader(), EmptyMedia(), emptyMediaVariants, EmptyTitle() (+9 more)
 
 ### Community 91 - "UserFilterComponent.jsx"
-Cohesion: 0.22
-Nodes (13): UserFilterComponent(), NotificationBell(), NotificationsSystem(), Command, CommandDialog(), CommandEmpty, CommandGroup, CommandInput (+5 more)
+Cohesion: 0.36
+Nodes (10): UserFilterComponent(), Command, CommandDialog(), CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList (+2 more)
 
 ### Community 92 - "careerProfileEmbeddingsService.js"
 Cohesion: 0.33
@@ -601,59 +601,79 @@ Nodes (5): careerProfileEmbeddingsService, embeddingsCacheService, embeddingServ
 
 ### Community 93 - "package.json"
 Cohesion: 0.05
-Nodes (42): @dnd-kit/core@^6.1.0, @emotion/is-prop-valid@^1.2.1, html2canvas@^1.4.1, @radix-ui/react-alert-dialog@^1.0.5, @radix-ui/react-checkbox@^1.0.4, @radix-ui/react-dropdown-menu@^2.0.5, @radix-ui/react-hover-card@^1.1.15, @radix-ui/react-popover@^1.1.15 (+34 more)
+Nodes (42): clsx@^2.1.1, @emailjs/browser@^3.12.1, html2canvas@^1.4.1, query-string@^9.0.0, @radix-ui/react-alert-dialog@^1.0.5, @radix-ui/react-aspect-ratio@^1.1.8, @radix-ui/react-avatar@^1.0.3, @radix-ui/react-checkbox@^1.0.4 (+34 more)
 
-### Community 94 - "metierCacheService.js"
-Cohesion: 0.50
-Nodes (3): getCachedMetier(), isCacheExpired(), setCachedMetier()
+### Community 94 - "metierService.js"
+Cohesion: 0.13
+Nodes (10): mockMetiers, formationService, getCachedMetier(), isCacheExpired(), setCachedMetier(), RIASEC_LEXICON, queueRequest(), RequestQueue (+2 more)
 
-### Community 95 - "navigation-menu.jsx"
-Cohesion: 0.32
-Nodes (7): NavigationMenu, NavigationMenuContent, NavigationMenuIndicator, NavigationMenuList, NavigationMenuTrigger, navigationMenuTriggerStyle, NavigationMenuViewport
+### Community 95 - "JobDetailHero.jsx"
+Cohesion: 0.73
+Nodes (4): JobDetailHero(), formatContractType(), formatPublicationDate(), getContractColor()
 
-### Community 96 - "ImprovedSignupProgressBar.jsx"
-Cohesion: 0.43
-Nodes (3): ImprovedSignupProgressBar(), StepIndicatorCircle(), SIGNUP_STEPS
-
-### Community 97 - "MobileBottomNav.jsx"
+### Community 96 - "MobileBottomNav.jsx"
 Cohesion: 0.40
 Nodes (5): EXPLORE_MENU, EXPLORE_PATHS, MobileBottomNav(), PROFILE_PATHS, startsWithAny()
+
+### Community 97 - "markdownUtils.jsx"
+Cohesion: 0.60
+Nodes (5): isTrustedHref(), mergeListLines(), parseBoldItalic(), parseInline(), renderMarkdown()
 
 ### Community 98 - "chart.jsx"
 Cohesion: 0.36
 Nodes (8): ChartContainer, ChartContext, ChartLegendContent, ChartStyle(), ChartTooltipContent, getPayloadConfigFromPayload(), THEMES, useChart()
 
-### Community 99 - "formationKeywords.js"
-Cohesion: 0.40
-Nodes (4): ACRONYM_MAP, DEGREE_PREFIXES, DOMAIN_HINTS, STOPWORDS
+### Community 99 - "LoginForm.jsx"
+Cohesion: 0.90
+Nodes (3): FormInput, LoginForm(), PasswordInput()
 
-### Community 100 - "AdminEstablishmentDashboard.jsx"
-Cohesion: 0.23
-Nodes (9): AdminEstablishmentDashboard(), ConnectionActivityChart(), DashboardStats(), StatCard(), EstablishmentInfo(), InfoRow(), InscriptionGrowthChart(), COLORS (+1 more)
+### Community 100 - "AuthPage.jsx"
+Cohesion: 0.50
+Nodes (4): AuthLayout(), AuthTabs(), AuthPage(), authStyles
 
 ### Community 101 - "educationApi.js"
 Cohesion: 0.31
 Nodes (5): educationApi, normalizeLimitOffset(), normalizeSecteur(), toInt(), toStr()
 
+### Community 103 - "ResultsSection.jsx"
+Cohesion: 0.60
+Nodes (3): ResultsSection(), stats, Counter()
+
 ### Community 106 - "TestResultsPage.jsx"
-Cohesion: 0.10
-Nodes (21): AdaptiveTestInterface(), MetierLoadingSpinner(), DEMAND_LABELS, generateMatchExplanation(), getCompatibilityLabel(), GROWTH_LABELS, MetierCard(), RIASEC_NAMES (+13 more)
+Cohesion: 0.13
+Nodes (12): MetierFilterPanel(), PlanAccessMessage(), PlanLimitationContext, usePlanLimitation(), adaptiveQuestionPool, OPTIONS, AXIS_SECTOR_CONFIGS, DIMENSION_LABELS (+4 more)
+
+### Community 107 - "input-group.jsx"
+Cohesion: 0.28
+Nodes (8): InputGroup(), InputGroupAddon(), inputGroupAddonVariants, InputGroupButton(), inputGroupButtonVariants, InputGroupInput(), InputGroupText(), InputGroupTextarea()
 
 ### Community 110 - "PasswordGenerator.jsx"
 Cohesion: 0.46
 Nodes (4): PasswordGenerator(), copyToClipboard(), generateSecurePassword(), validatePassword()
 
+### Community 111 - "formationKeywords.js"
+Cohesion: 0.40
+Nodes (4): ACRONYM_MAP, DEGREE_PREFIXES, DOMAIN_HINTS, STOPWORDS
+
 ### Community 112 - "ActualitesPage.jsx"
-Cohesion: 0.12
-Nodes (10): react-helmet-async, TITLES, endDrag(), findScroller(), installDragScroll(), rootElement, AdaptiveTestPage(), EstablishmentLoginPage() (+2 more)
+Cohesion: 0.21
+Nodes (7): App(), StructuredData(), endDrag(), findScroller(), installDragScroll(), rootElement, checkHookRules()
 
 ### Community 113 - "BlogCarousel.jsx"
-Cohesion: 0.27
-Nodes (6): BlogCard, BlogCarousel(), ImageOptimizer(), faqBlogArticles, getImageUrl(), getPublicBlogImageUrl()
+Cohesion: 0.31
+Nodes (4): BlogCarousel(), ImageOptimizer(), faqBlogArticles, getImageUrl()
 
-### Community 116 - "Dashboard.jsx"
-Cohesion: 0.16
-Nodes (12): Dashboard(), DashboardSidebar(), NotificationBell(), NotificationCenter(), NotificationContext, useNotifications(), useAuth(), useNavigation() (+4 more)
+### Community 114 - "cvParserService.js"
+Cohesion: 0.50
+Nodes (3): mammoth@^1.6.0, mammoth, cvParserService
+
+### Community 115 - "SupabaseAuthContext.jsx"
+Cohesion: 0.09
+Nodes (16): ClusterAnalysisComponent(), NotificationBell(), NotificationsSystem(), SubscriptionDebugPanel(), PopoverContent, AuthContext, ProtectedAdminRoute(), getDisplayPlanName() (+8 more)
+
+### Community 116 - "NotificationContext.jsx"
+Cohesion: 0.38
+Nodes (3): EventTracker, NotificationService, WeeklyReportService
 
 ### Community 118 - "storageService.js"
 Cohesion: 0.53
@@ -671,13 +691,17 @@ Nodes (4): applyBonuses(), applyDominantBonus(), calculateCosineSimilarity(), ca
 Cohesion: 0.40
 Nodes (4): compilerOptions, baseUrl, paths, include
 
-### Community 124 - "invokeEdge"
+### Community 124 - "fetchFormations"
 Cohesion: 0.33
 Nodes (8): matchesKeywords(), norm(), useAlternanceSearch(), useCompanySearch(), invokeEdge(), wait(), fetchFormations(), getFormationById()
 
 ### Community 125 - "dimensions.js"
 Cohesion: 0.50
 Nodes (4): createEmptyVector(), DIMENSION_KEYS, DIMENSIONS, normalizeVector()
+
+### Community 126 - "ResultsDisplay.jsx"
+Cohesion: 0.60
+Nodes (5): getScoreBg(), getScoreColor(), InfoCard(), ResultsDisplay(), ScoreCard()
 
 ### Community 128 - ".sendEmail"
 Cohesion: 0.31
@@ -688,20 +712,20 @@ Cohesion: 0.40
 Nodes (3): ErrorTypes, SemanticMatchingError, SemanticMatchingErrorHandler
 
 ### Community 131 - "SignupPage.jsx"
-Cohesion: 0.10
-Nodes (32): AccountGate(), BirthDateStep(), ConsentStep(), EnhancedSignupForm(), ParentalConsentModal(), SignupProgress(), steps, GoogleIcon() (+24 more)
+Cohesion: 0.23
+Nodes (19): EnhancedSignupForm(), SignupProgress(), steps, GoogleIcon(), UnifiedSignupStep1(), UnifiedSignupStep2(), UnifiedSignupStep4(), UnifiedSignupStep5() (+11 more)
 
 ### Community 132 - "scripts"
 Cohesion: 0.29
 Nodes (7): scripts, build, dev, eslint, lint, preview, seo:audit
 
 ### Community 136 - "constellationNodes.js"
-Cohesion: 0.24
-Nodes (6): constellationNodes, formationLabels, formationNodes, metierNodes, jobsDatabase, TRAIT_MAPPING
+Cohesion: 0.17
+Nodes (11): buildRoute(), layoutNodes(), PALETTE, seededRandom(), resize(), constellationNodes, formationLabels, formationNodes (+3 more)
 
 ### Community 137 - "useJobFilters.js"
-Cohesion: 0.22
-Nodes (10): LocationFilter(), useGeolocation(), DEFAULT_FILTERS, loadSavedFilters(), useJobFilters(), calculateDistance(), deg2rad(), filterFormationsByLocation() (+2 more)
+Cohesion: 0.27
+Nodes (8): DEFAULT_FILTERS, loadSavedFilters(), useJobFilters(), calculateDistance(), deg2rad(), filterFormationsByLocation(), getCoordinatesFromLocation(), NOMINATIM_API_URL
 
 ### Community 139 - "competenciesService.js"
 Cohesion: 0.50
@@ -712,78 +736,66 @@ Cohesion: 0.67
 Nodes (3): emailTemplates, escapeAttr(), escapeHtml()
 
 ### Community 143 - "TestFlowDebugger.jsx"
-Cohesion: 0.70
-Nodes (3): TestFlowDebugger(), incrementAction(), reinforceCareer()
+Cohesion: 0.43
+Nodes (4): TestFlowDebugger(), getCareerStats(), incrementAction(), reinforceCareer()
 
 ### Community 145 - "RGPDCompliance.js"
 Cohesion: 0.83
 Nodes (3): getConsentRequirements(), isEUUser(), validateConsent()
 
 ### Community 146 - "PersonalizedPlanPage.jsx"
-Cohesion: 0.14
-Nodes (22): FormationPathSection(), Title(), ProgressionSection(), SUBTITLES, getEducationGap(), MetierCard(), RecommendedMetiersSection(), RIASEC_LABEL (+14 more)
+Cohesion: 0.15
+Nodes (23): MetierLoadingSpinner(), FormationPathSection(), Title(), ProgressionSection(), SUBTITLES, getEducationGap(), MetierCard(), RecommendedMetiersSection() (+15 more)
+
+### Community 149 - "DynamicBackground.jsx"
+Cohesion: 0.50
+Nodes (3): DynamicBackground(), ORBS, SCROLL_PALETTES
 
 ### Community 150 - "web-vitals"
 Cohesion: 0.67
 Nodes (3): web-vitals@^4.2.4, web-vitals, reportWebVitals()
 
+### Community 186 - "PageTransition.jsx"
+Cohesion: 0.50
+Nodes (3): PageTransition(), reducedVariants, variants
+
 ### Community 187 - "ResourcesPage.jsx"
 Cohesion: 0.33
 Nodes (8): PartnershipPage(), norm(), RESOURCES, ResourcesPage(), safeStr(), trackEvent(), TrackingService, trackPageView()
 
-### Community 188 - "CleoPreferencesModal.jsx"
-Cohesion: 0.43
-Nodes (7): CleoPreferencesModal(), DEFAULT_PREFERENCES, loadPreferences(), OptionCard(), savePreferences(), SectionTitle(), ToggleRow()
-
-### Community 189 - "Card"
+### Community 189 - "CardContent"
 Cohesion: 0.08
-Nodes (23): UserProfilePreview(), ClusterAnalysisComponent(), QuickStats(), CoverLettersSection(), CurrentPlanContent(), CurrentPlanSection(), StatCard(), NextStepsSection() (+15 more)
+Nodes (28): CleoQuiz(), InteractiveComparison(), RecommendationCarousel(), SwipeCard(), QuickStats(), CurrentPlanContent(), CurrentPlanSection(), JobsSection() (+20 more)
 
 ### Community 190 - "SortantsFormationCard.jsx"
 Cohesion: 0.36
 Nodes (7): colorBar, colorBg, colorText, fmtN(), fmtPct(), rateColor(), SortantsFormationCard()
 
-### Community 193 - "CleoPage.jsx"
-Cohesion: 0.13
-Nodes (22): CLEO_FEATURES, CleoWidget(), INITIAL_SUGGESTIONS, TypingIndicator(), UpgradePanel(), ALL_FEATURES, FEATURES, PRICE_MODES (+14 more)
-
-### Community 194 - "Skeleton"
-Cohesion: 0.39
-Nodes (5): EstablishmentStats(), StatCard(), ImageLoader(), Skeleton(), SkeletonRow()
-
-### Community 197 - "SettingsService.js"
-Cohesion: 0.67
-Nodes (3): DEFAULT_SETTINGS, SettingsService, SettingsValidator
-
-### Community 198 - "auth/EnhancedSignupForm.jsx"
-Cohesion: 0.47
-Nodes (3): EnhancedSignupForm(), INTERESTS_LIST, SignupForm()
+### Community 194 - "card.jsx"
+Cohesion: 0.19
+Nodes (12): EstablishmentStats(), StatCard(), EstablishmentStats(), getJobFamily(), JOB_FAMILIES, TrainingsSection(), CVManagement(), Skeleton() (+4 more)
 
 ### Community 201 - "FeaturedEmployers.jsx"
 Cohesion: 0.70
 Nodes (4): departmentOf(), EmployerTile(), FeaturedEmployers(), getFeaturedEmployers()
 
-### Community 205 - "ResultsSection.jsx"
-Cohesion: 0.60
-Nodes (3): ResultsSection(), stats, Counter()
-
 ## Knowledge Gaps
-- **73 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **70 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `CoverLetterRenderer.jsx` to `customSupabaseClient.js`, `Separator`, `App.jsx`, `sidebar.jsx`, `Input`, `Card`, `careerMatching.js`, `cn`, `Label`, `AnimatedItem`, `dependencies`, `AdminDashboard.jsx`, `SectorFilterEnhanced.jsx`, `DialogContent`, `Button`, `useToast`, `ScrollArea`, `CVUploadSection.jsx`, `ui/use-toast.js`, `Header.jsx`, `Badge`, `LearningPathPage.jsx`, `Progress`, `ActualitesDetailPage.jsx`, `AnimatedSection`, `LyceesPage.jsx`, `toaster.jsx`, `AnalyticsDashboard.jsx`, `ui/use-toast.js`, `MyDocumentsPage.jsx`, `providerConfig.jsx`, `establishmentService.js`, `matchingUtils.js`, `EstablishmentsTable.jsx`, `TabsList`, `EstablishmentsTable.jsx`, `PrivacyPage.jsx`, `MetiersExplorer.jsx`, `CVTemplate.jsx`, `ProfilePage.jsx`, `linkedData.js`, `react-router-dom`, `LandingHeroPage.jsx`, `HowItWorksPage.jsx`, `securityService.js`, `AccountGate.jsx`, `AccountPage.jsx`, `HomePage.jsx`, `ProfileResultsPage.jsx`, `EnhancedMetierCard.jsx`, `useDebounce`, `CVBuilderPage.jsx`, `JobDetailPage.jsx`, `JobExplorer.jsx`, `MarcheTravailCard.jsx`, `CleoActivitySystem.jsx`, `metierRecommendationService.js`, `FormationDetailsPanel.jsx`, `framer-motion`, `TestPage.jsx`, `form.jsx`, `carousel.jsx`, `RecommendedActionsSection.jsx`, `AdminGdprDocs.jsx`, `employerSummary.js`, `Label`, `LyceeDetailPage.jsx`, `utils.js`, `UserFilterComponent.jsx`, `package.json`, `navigation-menu.jsx`, `ImprovedSignupProgressBar.jsx`, `MobileBottomNav.jsx`, `chart.jsx`, `AdminEstablishmentDashboard.jsx`, `BlogLoadingState.jsx`, `ThemeContext.jsx`, `TestResultsPage.jsx`, `ParentalConsentPage.jsx`, `PasswordGenerator.jsx`, `ActualitesPage.jsx`, `BlogCarousel.jsx`, `ResultsLoadingState.jsx`, `VideoSection.jsx`, `Dashboard.jsx`, `invokeEdge`, `UnlockCTA.jsx`, `SignupPage.jsx`, `useFormationFilters.js`, `useJobFilters.js`, `TestFlowDebugger.jsx`, `PersonalizedPlanPage.jsx`, `useEstablishmentAuth`, `ResourcesPage.jsx`, `CleoPreferencesModal.jsx`, `Card`, `SortantsFormationCard.jsx`, `CleoPage.jsx`, `Skeleton`, `SettingsService.js`, `auth/EnhancedSignupForm.jsx`, `FeaturedEmployers.jsx`, `ResultsSection.jsx`?**
-  _High betweenness centrality (0.219) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `customSupabaseClient.js`, `Separator`, `App.jsx`, `sidebar.jsx`, `Input`, `Card`, `careerMatching.js`, `CVBuilderPage.jsx`, `cn`, `Label`, `LearningPathPage.jsx`, `dependencies`, `CleoWidget.jsx`, `SectorFilterEnhanced.jsx`, `DialogContent`, `Button`, `AdminDashboard.jsx`, `ScrollArea`, `TabsList`, `establishmentService.js`, `Header.jsx`, `Badge`, `LearningPathPage.jsx`, `ProfileResultsPage.jsx`, `ActualitesDetailPage.jsx`, `AnimatedItem`, `LyceeCard.jsx`, `providerConfig.jsx`, `CookieConsentBanner.jsx`, `ui/use-toast.js`, `MyDocumentsPage.jsx`, `toaster.jsx`, `useSignupForm.js`, `matchingUtils.js`, `FAQPage.jsx`, `PersistenceContext.jsx`, `EstablishmentActions.jsx`, `PrivacyPage.jsx`, `Dashboard.jsx`, `EstablishmentAuthContext.jsx`, `ProfilePage.jsx`, `react-router-dom`, `LandingHeroPage.jsx`, `HowItWorksPage.jsx`, `ImprovedSignupProgressBar.jsx`, `AccountGate.jsx`, `react-router-dom`, `HomePage.jsx`, `EnhancedMetierCard.jsx`, `useDebounce`, `CVTemplate.jsx`, `JobDetailPage.jsx`, `JobExplorer.jsx`, `MarcheTravailCard.jsx`, `CleoProfileWidget.jsx`, `metierRecommendationService.js`, `FormationDetailsPanel.jsx`, `framer-motion`, `TestPage.jsx`, `form.jsx`, `RecommendedActionsSection.jsx`, `utils.js`, `NotificationContext.jsx`, `employerSummary.js`, `AdaptiveQuestion.jsx`, `LyceeDetailPage.jsx`, `auth/EnhancedSignupForm.jsx`, `class-variance-authority`, `UserFilterComponent.jsx`, `package.json`, `JobDetailHero.jsx`, `MobileBottomNav.jsx`, `markdownUtils.jsx`, `chart.jsx`, `LoginForm.jsx`, `AuthPage.jsx`, `ResultsSection.jsx`, `ThemeContext.jsx`, `TestResultsPage.jsx`, `input-group.jsx`, `PasswordGenerator.jsx`, `ActualitesPage.jsx`, `BlogCarousel.jsx`, `SupabaseAuthContext.jsx`, `fetchFormations`, `ResultsDisplay.jsx`, `SignupPage.jsx`, `ParentalConsentPage.jsx`, `constellationNodes.js`, `useJobFilters.js`, `TestFlowDebugger.jsx`, `PersonalizedPlanPage.jsx`, `MarketTrends.jsx`, `DynamicBackground.jsx`, `PageTransition.jsx`, `ResourcesPage.jsx`, `ResultsLoadingState.jsx`, `CardContent`, `SortantsFormationCard.jsx`, `VideoSection.jsx`, `card.jsx`, `FeaturedEmployers.jsx`?**
+  _High betweenness centrality (0.226) - this node is a cross-community bridge._
 - **Should `customSupabaseClient.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.03176940879444561 - nodes in this community are weakly interconnected._
-- **Why does `Button` connect `Button` to `App.jsx`, `sidebar.jsx`, `Input`, `Card`, `careerMatching.js`, `cn`, `Label`, `SectorFilterEnhanced.jsx`, `DialogContent`, `useToast`, `ScrollArea`, `CVUploadSection.jsx`, `ui/use-toast.js`, `Header.jsx`, `Badge`, `LearningPathPage.jsx`, `Progress`, `ActualitesDetailPage.jsx`, `AnimatedSection`, `LyceesPage.jsx`, `AnalyticsDashboard.jsx`, `ui/use-toast.js`, `MyDocumentsPage.jsx`, `establishmentService.js`, `EstablishmentsTable.jsx`, `TabsList`, `EstablishmentsTable.jsx`, `PrivacyPage.jsx`, `MetiersExplorer.jsx`, `ProfilePage.jsx`, `linkedData.js`, `react-router-dom`, `HowItWorksPage.jsx`, `AccountGate.jsx`, `AccountPage.jsx`, `HomePage.jsx`, `ProfileResultsPage.jsx`, `EnhancedMetierCard.jsx`, `useDebounce`, `CVBuilderPage.jsx`, `JobDetailPage.jsx`, `JobExplorer.jsx`, `CleoActivitySystem.jsx`, `framer-motion`, `TestPage.jsx`, `carousel.jsx`, `RecommendedActionsSection.jsx`, `employerSummary.js`, `Label`, `LyceeDetailPage.jsx`, `utils.js`, `UserFilterComponent.jsx`, `AdminEstablishmentDashboard.jsx`, `ErrorBoundary`, `TestResultsPage.jsx`, `ParentalConsentPage.jsx`, `BlogCarousel.jsx`, `Dashboard.jsx`, `UnlockCTA.jsx`, `SignupPage.jsx`, `useJobFilters.js`, `TestFlowDebugger.jsx`, `PersonalizedPlanPage.jsx`, `CleoPreferencesModal.jsx`, `Card`, `CleoPage.jsx`, `SettingsService.js`?**
-  _High betweenness centrality (0.102) - this node is a cross-community bridge._
+  _Cohesion score 0.037639265281541705 - nodes in this community are weakly interconnected._
+- **Why does `Button` connect `Button` to `sidebar.jsx`, `Input`, `Card`, `careerMatching.js`, `CVBuilderPage.jsx`, `cn`, `Label`, `LearningPathPage.jsx`, `CleoWidget.jsx`, `SectorFilterEnhanced.jsx`, `DialogContent`, `AdminDashboard.jsx`, `ScrollArea`, `TabsList`, `establishmentService.js`, `Header.jsx`, `Badge`, `LearningPathPage.jsx`, `ProfileResultsPage.jsx`, `ActualitesDetailPage.jsx`, `AnimatedItem`, `LyceeCard.jsx`, `CookieConsentBanner.jsx`, `ui/use-toast.js`, `MyDocumentsPage.jsx`, `FAQPage.jsx`, `EstablishmentActions.jsx`, `PrivacyPage.jsx`, `Dashboard.jsx`, `ProfilePage.jsx`, `react-router-dom`, `HowItWorksPage.jsx`, `AccountGate.jsx`, `react-router-dom`, `HomePage.jsx`, `EnhancedMetierCard.jsx`, `useDebounce`, `CVTemplate.jsx`, `JobDetailPage.jsx`, `JobExplorer.jsx`, `CleoProfileWidget.jsx`, `framer-motion`, `TestPage.jsx`, `react`, `RecommendedActionsSection.jsx`, `utils.js`, `employerSummary.js`, `AdaptiveQuestion.jsx`, `LyceeDetailPage.jsx`, `UserFilterComponent.jsx`, `JobDetailHero.jsx`, `LoginForm.jsx`, `ErrorBoundary`, `TestResultsPage.jsx`, `input-group.jsx`, `BlogCarousel.jsx`, `SupabaseAuthContext.jsx`, `SignupPage.jsx`, `ParentalConsentPage.jsx`, `TestFlowDebugger.jsx`, `PersonalizedPlanPage.jsx`, `CardContent`, `card.jsx`?**
+  _High betweenness centrality (0.108) - this node is a cross-community bridge._
 - **Should `Separator` be split into smaller, more focused modules?**
-  _Cohesion score 0.07357357357357357 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `Progress` to `customSupabaseClient.js`, `App.jsx`, `sidebar.jsx`, `Input`, `Card`, `careerMatching.js`, `cn`, `Label`, `riasecMatchingAlgorithm.js`, `AnimatedItem`, `dependencies`, `AdminDashboard.jsx`, `SectorFilterEnhanced.jsx`, `DialogContent`, `Button`, `useToast`, `ScrollArea`, `CVUploadSection.jsx`, `ui/use-toast.js`, `Header.jsx`, `Badge`, `LearningPathPage.jsx`, `ActualitesDetailPage.jsx`, `AnimatedSection`, `LyceesPage.jsx`, `toaster.jsx`, `AnalyticsDashboard.jsx`, `ui/use-toast.js`, `MyDocumentsPage.jsx`, `establishmentService.js`, `matchingUtils.js`, `EstablishmentsTable.jsx`, `TabsList`, `EstablishmentsTable.jsx`, `PrivacyPage.jsx`, `MetiersExplorer.jsx`, `ProfilePage.jsx`, `linkedData.js`, `react-router-dom`, `LandingHeroPage.jsx`, `HowItWorksPage.jsx`, `AccountGate.jsx`, `AccountPage.jsx`, `HomePage.jsx`, `ProfileResultsPage.jsx`, `EnhancedMetierCard.jsx`, `useDebounce`, `CVBuilderPage.jsx`, `JobDetailPage.jsx`, `JobExplorer.jsx`, `MarcheTravailCard.jsx`, `CleoActivitySystem.jsx`, `FormationDetailsPanel.jsx`, `framer-motion`, `TestPage.jsx`, `CoverLetterRenderer.jsx`, `form.jsx`, `carousel.jsx`, `RecommendedActionsSection.jsx`, `AdminGdprDocs.jsx`, `employerSummary.js`, `Label`, `LyceeDetailPage.jsx`, `utils.js`, `UserFilterComponent.jsx`, `package.json`, `navigation-menu.jsx`, `ImprovedSignupProgressBar.jsx`, `MobileBottomNav.jsx`, `AdminEstablishmentDashboard.jsx`, `BlogLoadingState.jsx`, `TestResultsPage.jsx`, `ParentalConsentPage.jsx`, `PasswordGenerator.jsx`, `BlogCarousel.jsx`, `ResultsLoadingState.jsx`, `Dashboard.jsx`, `UnlockCTA.jsx`, `SignupPage.jsx`, `useJobFilters.js`, `TestFlowDebugger.jsx`, `PersonalizedPlanPage.jsx`, `useEstablishmentAuth`, `ResourcesPage.jsx`, `CleoPreferencesModal.jsx`, `Card`, `SortantsFormationCard.jsx`, `CleoPage.jsx`, `Skeleton`, `SettingsService.js`, `auth/EnhancedSignupForm.jsx`, `FeaturedEmployers.jsx`?**
-  _High betweenness centrality (0.101) - this node is a cross-community bridge._
+  _Cohesion score 0.07954545454545454 - nodes in this community are weakly interconnected._
+- **Why does `lucide-react` connect `react` to `customSupabaseClient.js`, `sidebar.jsx`, `Input`, `Card`, `careerMatching.js`, `CVBuilderPage.jsx`, `cn`, `Label`, `riasecMatchingAlgorithm.js`, `LearningPathPage.jsx`, `dependencies`, `CleoWidget.jsx`, `SectorFilterEnhanced.jsx`, `DialogContent`, `Button`, `AdminDashboard.jsx`, `ScrollArea`, `TabsList`, `establishmentService.js`, `Header.jsx`, `Badge`, `LearningPathPage.jsx`, `ProfileResultsPage.jsx`, `ActualitesDetailPage.jsx`, `AnimatedItem`, `LyceeCard.jsx`, `CookieConsentBanner.jsx`, `ui/use-toast.js`, `MyDocumentsPage.jsx`, `toaster.jsx`, `matchingUtils.js`, `FAQPage.jsx`, `EstablishmentActions.jsx`, `PrivacyPage.jsx`, `Dashboard.jsx`, `ProfilePage.jsx`, `react-router-dom`, `LandingHeroPage.jsx`, `HowItWorksPage.jsx`, `ImprovedSignupProgressBar.jsx`, `AccountGate.jsx`, `react-router-dom`, `HomePage.jsx`, `EnhancedMetierCard.jsx`, `useDebounce`, `JobDetailPage.jsx`, `JobExplorer.jsx`, `MarcheTravailCard.jsx`, `CleoProfileWidget.jsx`, `FormationDetailsPanel.jsx`, `framer-motion`, `TestPage.jsx`, `RecommendedActionsSection.jsx`, `utils.js`, `NotificationContext.jsx`, `employerSummary.js`, `AdaptiveQuestion.jsx`, `LyceeDetailPage.jsx`, `auth/EnhancedSignupForm.jsx`, `class-variance-authority`, `UserFilterComponent.jsx`, `package.json`, `JobDetailHero.jsx`, `MobileBottomNav.jsx`, `LoginForm.jsx`, `AuthPage.jsx`, `TestResultsPage.jsx`, `PasswordGenerator.jsx`, `BlogCarousel.jsx`, `SupabaseAuthContext.jsx`, `ResultsDisplay.jsx`, `SignupPage.jsx`, `ParentalConsentPage.jsx`, `TestFlowDebugger.jsx`, `PersonalizedPlanPage.jsx`, `MarketTrends.jsx`, `ResourcesPage.jsx`, `ResultsLoadingState.jsx`, `CardContent`, `SortantsFormationCard.jsx`, `card.jsx`, `FeaturedEmployers.jsx`?**
+  _High betweenness centrality (0.103) - this node is a cross-community bridge._
 - **Should `App.jsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.03300913645741232 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.04623803009575923 - nodes in this community are weakly interconnected._
 - **Should `sidebar.jsx` be split into smaller, more focused modules?**
   _Cohesion score 0.09116809116809117 - nodes in this community are weakly interconnected._

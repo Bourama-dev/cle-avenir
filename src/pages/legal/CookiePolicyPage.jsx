@@ -99,7 +99,7 @@ const CookiePolicyPage = () => {
         </p>
       </div>
 
-      <CookiePreferences isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      {isModalOpen && <CookiePreferences onClose={() => setIsModalOpen(false)} />}
     </LegalLayout>
     </DynamicLegalContent>
   );

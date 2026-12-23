@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "src/App.jsx": {
-    "mtime": 1798029610.05659,
-    "seen": 1798030096.1255662,
-    "ast_hash": "d361ceedf760ad64eacd68397cc49ba0",
+    "mtime": 1798036574.6739047,
+    "seen": 1798036583.4260755,
+    "ast_hash": "3c0154c8c73d4bdba858f50e84d9e4ac",
     "semantic_hash": ""
   },
   "src/components/AboutPage.jsx": {
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "src/components/CookieConsentBanner.jsx": {
-    "mtime": 1797807338.46911,
-    "seen": 1797807459.8762326,
-    "ast_hash": "5c1b309d5bb71de2addee2081a874162",
+    "mtime": 1798036886.5731297,
+    "seen": 1798036893.4736369,
+    "ast_hash": "0ecdca8385687b2f689b045e3a17b72a",
     "semantic_hash": ""
   },
   "src/components/Dashboard.jsx": {
@@ -2160,9 +2160,9 @@
     "semantic_hash": ""
   },
   "src/components/legal/CookiePreferences.jsx": {
-    "mtime": 1797807338.482595,
-    "seen": 1797807459.8765478,
-    "ast_hash": "eedc220a567773dd09ae5665392d80b1",
+    "mtime": 1798037044.1852124,
+    "seen": 1798037050.943744,
+    "ast_hash": "6da6bf8650a3b0e8056b7b1c628091e0",
     "semantic_hash": ""
   },
   "src/components/legal/DynamicLegalContent.jsx": {
@@ -2376,8 +2376,8 @@
     "semantic_hash": ""
   },
   "src/components/signup/EnhancedSignupForm.jsx": {
-    "mtime": 1798033673.4221232,
-    "seen": 1798033680.531913,
+    "mtime": 1798034545.7134113,
+    "seen": 1798036583.427791,
     "ast_hash": "ce9814b7dd8bc59fbeed94b0fc94b1cb",
     "semantic_hash": ""
   },
@@ -3384,8 +3384,8 @@
     "semantic_hash": ""
   },
   "src/hooks/useSignupForm.js": {
-    "mtime": 1798033673.4234202,
-    "seen": 1798033680.5322726,
+    "mtime": 1798034545.7163389,
+    "seen": 1798036583.4288037,
     "ast_hash": "4d37b984b1a6264c8c6f3ca57e0dc10f",
     "semantic_hash": ""
   },
@@ -3510,8 +3510,8 @@
     "semantic_hash": ""
   },
   "src/main.jsx": {
-    "mtime": 1798033673.4209979,
-    "seen": 1798033680.5323234,
+    "mtime": 1798034545.716989,
+    "seen": 1798036583.428922,
     "ast_hash": "68df57e510f8df9cbfef6aa5980a47e2",
     "semantic_hash": ""
   },
@@ -3882,8 +3882,8 @@
     "semantic_hash": ""
   },
   "src/pages/SignupPage.jsx": {
-    "mtime": 1798033673.4215872,
-    "seen": 1798033680.532449,
+    "mtime": 1798034545.7195914,
+    "seen": 1798036583.4292643,
     "ast_hash": "e460a5e1050f929de27d579fd6dafaa9",
     "semantic_hash": ""
   },
@@ -3972,9 +3972,9 @@
     "semantic_hash": ""
   },
   "src/pages/legal/CookiePolicyPage.jsx": {
-    "mtime": 1797807338.4964375,
-    "seen": 1797807459.876941,
-    "ast_hash": "f8a9101efa81cfb40efbf74d68475181",
+    "mtime": 1798036886.5768507,
+    "seen": 1798036893.475932,
+    "ast_hash": "58f83c1d3715d74e2a749d10c96a15c7",
     "semantic_hash": ""
   },
   "src/pages/legal/GestionCookiesPage.jsx": {
@@ -3996,9 +3996,9 @@
     "semantic_hash": ""
   },
   "src/pages/user/CookiesPreferencesPage.jsx": {
-    "mtime": 1798023112.8272226,
-    "seen": 1798025136.502199,
-    "ast_hash": "7819cf3db08fcf9b42fe6714363c8b4c",
+    "mtime": 1798036574.6722994,
+    "seen": 1798036583.42955,
+    "ast_hash": "849f76bfe00c624550d771ba0a12cb88",
     "semantic_hash": ""
   },
   "src/pages/user/RgpdPage.jsx": {
@@ -4458,9 +4458,9 @@
     "semantic_hash": ""
   },
   "src/services/consentManager.js": {
-    "mtime": 1797810211.636747,
-    "seen": 1797984494.974143,
-    "ast_hash": "0acc99a7aad4cc3db392520cfd56b4d5",
+    "mtime": 1798036574.6639683,
+    "seen": 1798036583.4298668,
+    "ast_hash": "6ce4d49a114f3c2c56c70e9ad4014412",
     "semantic_hash": ""
   },
   "src/services/contextualRecommendationService.js": {
@@ -4470,9 +4470,9 @@
     "semantic_hash": ""
   },
   "src/services/cookieService.js": {
-    "mtime": 1797807338.4976754,
-    "seen": 1797807459.8770225,
-    "ast_hash": "1a0c09b1437742cc32086bc9d00d1098",
+    "mtime": 1798036574.665413,
+    "seen": 1798036583.4298747,
+    "ast_hash": "82225b1737b522f725cc1500a460a4ea",
     "semantic_hash": ""
   },
   "src/services/coverLetterPdfService.js": {
@@ -5940,8 +5940,8 @@
     "semantic_hash": ""
   },
   "src/lib/signupDraft.js": {
-    "mtime": 1798033673.3988974,
-    "seen": 1798033680.532311,
+    "mtime": 1798034545.716989,
+    "seen": 1798036583.4288948,
     "ast_hash": "d5772fc430156f2b36b5d592076c4c76",
     "semantic_hash": ""
   },
@@ -5952,8 +5952,8 @@
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1798033533.138894,
-    "seen": 1798033680.5330768,
+    "mtime": 1798036286.2844107,
+    "seen": 1798036583.430618,
     "ast_hash": "3042ba9dfd18790ea8702f680e468234",
     "semantic_hash": ""
   }

@@ -469,6 +469,10 @@ const PageContent = () => {
       )}
       {showBottomNav && <MobileBottomNav />}
       <ConsentGatedAnalytics />
+      {/* Sans choix, aucun traceur ne se charge : inutile de gêner les formulaires et les tests */}
+      {!isAuthPage && !isAdminPage && !isTestPage && !isCVBuilder && !isEstablishmentPortal && !isMaintenancePage && (
+        <CookieConsentBanner />
+      )}
     </div>
     </DynamicBackground>
   );

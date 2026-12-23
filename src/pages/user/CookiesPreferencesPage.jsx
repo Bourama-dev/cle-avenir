@@ -24,12 +24,8 @@ const CookiesPreferencesPage = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const loadPrefs = async () => {
-      const prefs = await cookieService.getCookiePreferences(user?.id);
-      setPreferences({ ...prefs, essential: true });
-    };
-    loadPrefs();
-  }, [user]);
+    setPreferences(cookieService.getCookiePreferences());
+  }, []);
 
   const handleToggle = (key) => {
     if (key === 'essential') return;

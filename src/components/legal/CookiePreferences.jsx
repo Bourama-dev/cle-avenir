@@ -1,83 +1,37 @@
-import React, { useState, useEffect } from 'react';
-import { X, Check } from 'lucide-react';
+import React, { useState } from 'react';
+import { X } from 'lucide-react';
 import './CookiePreferences.css';
-import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/SupabaseAuthContext';
+import { ALL_COOKIES, NO_COOKIES, cookieService } from '@/services/cookieService';
 import { useToast } from '@/components/ui/use-toast';
 
-const CookiePreferences = ({ isOpen, onClose }) => {
+/** À monter seulement quand la fenêtre est ouverte : elle part du choix en cours. */
+const CookiePreferences = ({ onClose }) => {
   const { toast } = useToast();
-  const [preferences, setPreferences] = useState({
-    essential: true,
-    analytics: false,
-    marketing: false,
-    social: false
-  });
-
-  useEffect(() => {
-    // Load saved preferences
-    const saved = localStorage.getItem('cookie_preferences');
-    if (saved) {
-      setPreferences(JSON.parse(saved));
-    }
-  }, []);
+  const { user } = useAuth();
+  const [preferences, setPreferences] = useState(() => cookieService.getCookiePreferences());
 
   const handleToggle = (key) => {
     if (key === 'essential') return;
     setPreferences(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const savePreferences = () => {
-    localStorage.setItem('cookie_preferences', JSON.stringify(preferences));
-    // Here you would typically trigger your GTM or cookie manager update
+  const save = async (choice) => {
+    onClose();
+    await cookieService.saveCookiePreferences(user?.id, choice);
     toast({
       title: "Préférences enregistrées",
       description: "Vos choix en matière de cookies ont été mis à jour.",
       className: "bg-green-50 border-green-200 text-green-800"
     });
-    onClose();
   };
-
-  const acceptAll = () => {
-    const allAccepted = {
-      essential: true,
-      analytics: true,
-      marketing: true,
-      social: true
-    };
-    setPreferences(allAccepted);
-    localStorage.setItem('cookie_preferences', JSON.stringify(allAccepted));
-    toast({
-      title: "Tous les cookies acceptés",
-      description: "Merci de votre confiance !",
-      className: "bg-green-50 border-green-200 text-green-800"
-    });
-    onClose();
-  };
-
-  const rejectAll = () => {
-    const allRejected = {
-      essential: true,
-      analytics: false,
-      marketing: false,
-      social: false
-    };
-    setPreferences(allRejected);
-    localStorage.setItem('cookie_preferences', JSON.stringify(allRejected));
-    toast({
-      title: "Cookies refusés",
-      description: "Seuls les cookies essentiels seront utilisés.",
-    });
-    onClose();
-  };
-
-  if (!isOpen) return null;
 
   return (
     <div className="cookie-modal-overlay">
-      <div className="cookie-modal-content" role="dialog" aria-modal="true">
+      <div className="cookie-modal-content" role="dialog" aria-modal="true" aria-label="Vos préférences de cookies">
         <div className="cookie-modal-header">
           <h2>Vos préférences de cookies</h2>
-          <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
+          <button onClick={onClose} aria-label="Fermer" className="p-2 hover:bg-slate-100 rounded-full transition-colors">
             <X className="w-5 h-5 text-slate-500" />
           </button>
         </div>
@@ -165,14 +119,13 @@ const CookiePreferences = ({ isOpen, onClose }) => {
         </div>
 
         <div className="cookie-modal-footer">
-          <button onClick={rejectAll} className="cookie-btn cookie-btn-secondary">
+          <button onClick={() => save(NO_COOKIES)} className="cookie-btn cookie-btn-primary">
             Refuser tous
           </button>
-          <button onClick={savePreferences} className="cookie-btn cookie-btn-primary">
+          <button onClick={() => save(preferences)} className="cookie-btn cookie-btn-secondary">
             Enregistrer mes préférences
           </button>
-          <button onClick={acceptAll} className="cookie-btn cookie-btn-success">
-            <Check className="w-4 h-4 mr-2" />
+          <button onClick={() => save(ALL_COOKIES)} className="cookie-btn cookie-btn-primary">
             Accepter tous
           </button>
         </div>
