@@ -5,6 +5,8 @@ import { corsFor, json, getAuthedUser } from "../_shared/auth.ts";
 const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
 const LINK_DAYS = 7;
 const MAX_PER_DAY = 5;
+/** Images de l'email : toujours prises sur le site public. */
+const ASSETS_URL = 'https://www.cleavenir.com';
 
 /** Même boîte malgré les majuscules ou un suffixe « +alias ». */
 const mailbox = (v: string) => v.trim().toLowerCase().replace(/\+[^@]*@/, '@');
@@ -81,7 +83,7 @@ serve(async (req) => {
       return json({ sent: false, reason: 'no_api_key' }, 502, corsHeaders);
     }
 
-    const childName = escHtml(childFirstName || 'votre enfant');
+    const childName = escHtml(childFirstName || 'cet enfant');
 
     const html = `
 <!DOCTYPE html>
@@ -90,11 +92,23 @@ serve(async (req) => {
 <body style="margin:0;padding:0;background:#f8fafc;font-family:sans-serif;">
   <div style="max-width:600px;margin:40px auto;background:white;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
 
-    <div style="background:#4f46e5;padding:32px;text-align:center;">
-      <div style="font-size:32px;margin-bottom:12px;">🔐</div>
-      <h1 style="color:white;margin:0;font-size:22px;font-weight:700;">Autorisation parentale requise</h1>
-      <p style="color:#c7d2fe;margin:8px 0 0;font-size:14px;">CléAvenir — Orientation professionnelle</p>
+    <div style="padding:20px 32px;">
+      <a href="${siteUrl}" style="text-decoration:none;color:#1e293b;font-size:20px;font-weight:700;">
+        <img src="${ASSETS_URL}/favicon-192.png" width="36" height="36" alt="" style="vertical-align:middle;border:0;margin-right:8px;"><span style="vertical-align:middle;">CléAvenir</span>
+      </a>
     </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#4f46e5" style="background:#4f46e5;background-image:linear-gradient(90deg,#4f46e5,#7c3aed);">
+      <tr>
+        <td style="padding:28px 0 28px 32px;vertical-align:middle;">
+          <h1 style="color:white;margin:0;font-size:22px;line-height:1.3;font-weight:700;">Autorisation parentale requise</h1>
+          <p style="color:#e0e7ff;margin:8px 0 0;font-size:14px;line-height:1.5;">Cléo, la mascotte de CléAvenir, vous dit bonjour !</p>
+        </td>
+        <td width="120" align="right" style="padding:16px 24px 0 12px;vertical-align:bottom;">
+          <img src="${ASSETS_URL}/images/email/cleo-coucou.png" width="120" alt="Cléo" style="display:block;color:white;font-size:14px;width:120px;height:auto;border:0;">
+        </td>
+      </tr>
+    </table>
 
     <div style="padding:32px;">
       <p style="color:#374151;line-height:1.6;margin-top:0;">Bonjour,</p>
@@ -114,13 +128,13 @@ serve(async (req) => {
           <li>Résultats du test d'orientation</li>
         </ul>
         <p style="margin:12px 0 0;color:#94a3b8;font-size:13px;">
-          Ces données ne sont jamais vendues à des tiers et sont hébergées en Europe (Supabase, Frankfurt).
+          Ces données ne sont jamais vendues à des tiers et sont hébergées en Europe (Supabase, Francfort).
         </p>
       </div>
 
       <div style="text-align:center;margin:32px 0;">
         <a href="${consentUrl}"
-           style="display:inline-block;background:#4f46e5;color:white;text-decoration:none;
+           style="display:inline-block;background:#4f46e5;background-image:linear-gradient(90deg,#4f46e5,#7c3aed);color:white;text-decoration:none;
                   padding:16px 40px;border-radius:10px;font-weight:700;font-size:16px;
                   box-shadow:0 4px 12px rgba(79,70,229,0.3);">
           Répondre à la demande →
@@ -130,7 +144,7 @@ serve(async (req) => {
       <div style="background:#fef3c7;border-radius:8px;padding:16px;margin-bottom:24px;border-left:4px solid #f59e0b;">
         <p style="margin:0;color:#92400e;font-size:13px;line-height:1.6;">
           ⏱️ Vous avez <strong>7 jours</strong> pour répondre. Gardez cet email : son lien permet aussi de retirer votre accord plus tard.<br>
-          Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet email.
+          Si vous ne connaissez pas ${childName}, ignorez cet email&nbsp;: le compte restera bloqué.
         </p>
       </div>
 
