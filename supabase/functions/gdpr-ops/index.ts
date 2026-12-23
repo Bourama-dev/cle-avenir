@@ -1,4 +1,4 @@
-import { createClient, SupabaseClient, User } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { corsFor, json, getAuthedUser, isAdminUser } from '../_shared/auth.ts';
 import { buildUserExport } from '../_shared/userExport.ts';
 
