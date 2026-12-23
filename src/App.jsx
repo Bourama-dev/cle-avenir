@@ -80,7 +80,6 @@ const UpdatePasswordPage = lazy(() => import('@/pages/UpdatePasswordPage'));
 
 // Core Test Flow Components & Pages
 const EnhancedTestPage = lazy(() => import('@/pages/AdaptiveTestPage'));
-const TestGatePage = lazy(() => import('@/pages/TestGatePage'));
 const TestResultsPage = lazy(() => import('@/pages/TestResultsPage')); 
 const TestFormationsPage = lazy(() => import('@/pages/TestFormationsPage'));
 const TestPlanPage = lazy(() => import('@/pages/TestPlanPage'));
@@ -262,7 +261,7 @@ const PageContent = () => {
   const isAdminPage = location.pathname.startsWith('/admin');
   const isDashboard = ['/dashboard', '/settings', '/profil', '/profile', '/account', '/recommendations', '/offers-formations', '/my-documents', '/user/rgpd', '/user/cookies-preferences', '/personalized-plan', '/notifications', '/action-plan', '/apprentissage'].some(p => location.pathname === p || location.pathname.startsWith(p + '/'));
   const isEstablishmentPortal = location.pathname.startsWith('/establishment') || location.pathname.startsWith('/institution/');
-  const isTestPage = ['/test', '/test-orientation', '/interview', '/test-gate'].some(p => location.pathname.startsWith(p));
+  const isTestPage = ['/test', '/test-orientation', '/interview'].some(p => location.pathname.startsWith(p));
   const isErrorPage = location.pathname === '/404';
   const isCleoPage = location.pathname.startsWith('/cleo');
   const isHomePage = location.pathname === '/' || location.pathname === '/accueil';
@@ -353,7 +352,7 @@ const PageContent = () => {
                   <Route path="/auth/callback" element={<AuthCallback />} />
 
                   {/* Legacy Test Routes */}
-                  <Route path="/test-gate" element={<PageTransition><TestGatePage /></PageTransition>} />
+                  <Route path="/test-gate" element={<Navigate to="/test" replace />} />
                   <Route path="/test-results" element={<ProtectedRoute><PageTransition><TestResultsPage /></PageTransition></ProtectedRoute>} />
                   <Route path="/test-formations" element={<ProtectedRoute><PageTransition><TestFormationsPage /></PageTransition></ProtectedRoute>} />
                   <Route path="/test-plan" element={<ProtectedRoute><PageTransition><TestPlanPage /></PageTransition></ProtectedRoute>} />

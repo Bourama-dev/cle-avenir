@@ -113,7 +113,7 @@ function CTAButtons() {
       className="mt-5 flex items-center gap-3"
     >
       <Link
-        to="/test-gate"
+        to="/test"
         className="rounded-full px-6 py-5 text-sm font-medium font-body inline-flex items-center bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
       >
         Passer le test gratuit

@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "src/App.jsx": {
-    "mtime": 1798019946.2099328,
-    "seen": 1798025136.5004225,
-    "ast_hash": "1ccd301c6ad05a131e9b7c63f0f4053c",
+    "mtime": 1798029122.2008107,
+    "seen": 1798029136.3357847,
+    "ast_hash": "d361ceedf760ad64eacd68397cc49ba0",
     "semantic_hash": ""
   },
   "src/components/AboutPage.jsx": {
@@ -1149,12 +1149,6 @@
     "mtime": 1797807338.4758039,
     "seen": 1797807459.876394,
     "ast_hash": "4e867f46f750424f175563e373b8b152",
-    "semantic_hash": ""
-  },
-  "src/components/auth/TestGateModal.jsx": {
-    "mtime": 1798028875.345041,
-    "seen": 1798028921.3977902,
-    "ast_hash": "eb1c7d670e13089be1c57d320ca9182e",
     "semantic_hash": ""
   },
   "src/components/blog/BlogCard.jsx": {
@@ -3911,12 +3905,6 @@
     "ast_hash": "1e91140ed181506f375445b5766fc16e",
     "semantic_hash": ""
   },
-  "src/pages/TestGatePage.jsx": {
-    "mtime": 1797807338.491765,
-    "seen": 1797807459.8769293,
-    "ast_hash": "1c53affef51995ece6de883bfaa0ab75",
-    "semantic_hash": ""
-  },
   "src/pages/TestHistoryPage.jsx": {
     "mtime": 1797807338.491765,
     "seen": 1797807459.8769298,
@@ -5550,9 +5538,9 @@
     "semantic_hash": "1cda054f1801199e140ac587a7d82ce7"
   },
   "src/pages/LandingHeroPage.jsx": {
-    "mtime": 1797807338.4910526,
-    "seen": 1797807459.8768992,
-    "ast_hash": "305955cf961d088d2b7c14c469b010c1",
+    "mtime": 1798029122.1967876,
+    "seen": 1798029136.338483,
+    "ast_hash": "d3bdff87e9d98d03fbad8f3ab742073e",
     "semantic_hash": ""
   },
   "src/services/aiInterviewService.js": {
@@ -5886,9 +5874,9 @@
     "semantic_hash": ""
   },
   "src/components/SEO/RouteTitles.jsx": {
-    "mtime": 1798024278.1574407,
-    "seen": 1798025136.5006747,
-    "ast_hash": "8b873020646c99d93e3b4c1316202862",
+    "mtime": 1798029122.2051864,
+    "seen": 1798029136.3360903,
+    "ast_hash": "9bbb1d6a397c153e54ff79e7dcd3e55e",
     "semantic_hash": ""
   },
   "src/components/cleo/CleoMascot.jsx": {

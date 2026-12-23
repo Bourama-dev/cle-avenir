@@ -8,7 +8,6 @@ const TITLES = [
   ['/test', 'Test d’orientation gratuit'],
   ['/adaptive-test', 'Test d’orientation adaptatif'],
   ['/test-results', 'Résultats de ton test d’orientation'],
-  ['/test-gate', 'Résultats de ton test'],
   ['/test-formations', 'Formations pour ton profil'],
   ['/test-plan', 'Ton plan d’action'],
   ['/metiers', 'Explorer les métiers'],
