@@ -99,7 +99,7 @@ const LegalPage = () => {
         <AnimatedItem>
           <div className="p-6 bg-white/[0.02] border border-white/[0.05] rounded-2xl">
             <h3 className="font-bold text-white mb-3">Politique des cookies</h3>
-            <p className="text-sm text-slate-400 mb-4">CleAvenir utilise des cookies necessaires au fonctionnement et, avec votre consentement, des cookies analytiques et marketing.</p>
+            <p className="text-sm text-slate-400 mb-4">CléAvenir enregistre sur votre appareil ce qui est nécessaire au fonctionnement et, avec votre accord, utilise des outils de mesure d'audience.</p>
             <button onClick={() => navigate('/gestion-cookies')} className="inline-flex items-center gap-2 text-sm text-violet-400 hover:text-violet-300 transition-colors">
               Gerer mes preferences <ExternalLink className="w-3.5 h-3.5" />
             </button>

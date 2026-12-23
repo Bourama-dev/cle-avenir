@@ -78,8 +78,8 @@
     "semantic_hash": ""
   },
   "src/App.jsx": {
-    "mtime": 1798036574.6739047,
-    "seen": 1798036583.4260755,
+    "mtime": 1798037415.8268092,
+    "seen": 1798038090.8853474,
     "ast_hash": "3c0154c8c73d4bdba858f50e84d9e4ac",
     "semantic_hash": ""
   },
@@ -180,8 +180,8 @@
     "semantic_hash": ""
   },
   "src/components/CookieConsentBanner.jsx": {
-    "mtime": 1798036886.5731297,
-    "seen": 1798036893.4736369,
+    "mtime": 1798037415.8275857,
+    "seen": 1798038090.8854024,
     "ast_hash": "0ecdca8385687b2f689b045e3a17b72a",
     "semantic_hash": ""
   },
@@ -2160,8 +2160,8 @@
     "semantic_hash": ""
   },
   "src/components/legal/CookiePreferences.jsx": {
-    "mtime": 1798037044.1852124,
-    "seen": 1798037050.943744,
+    "mtime": 1798037415.8284378,
+    "seen": 1798038090.8862193,
     "ast_hash": "6da6bf8650a3b0e8056b7b1c628091e0",
     "semantic_hash": ""
   },
@@ -2172,9 +2172,9 @@
     "semantic_hash": ""
   },
   "src/components/legal/LegalLayout.jsx": {
-    "mtime": 1797807338.482595,
-    "seen": 1797807459.8765507,
-    "ast_hash": "cc0e1c6922f5ef5f05e1a160b2a17793",
+    "mtime": 1798038149.482223,
+    "seen": 1798038156.2816668,
+    "ast_hash": "2ac325946493d23b9f9709be2e4f72ff",
     "semantic_hash": ""
   },
   "src/components/legal/RGPDPreferences.jsx": {
@@ -3738,9 +3738,9 @@
     "semantic_hash": ""
   },
   "src/pages/LegalPage.jsx": {
-    "mtime": 1797807338.4910526,
-    "seen": 1797807459.8769014,
-    "ast_hash": "28f6af5070ea9064e0d8feebbda8c792",
+    "mtime": 1798038083.4844732,
+    "seen": 1798038090.8873744,
+    "ast_hash": "8009585e28f04c33d7bf6e9a922b8448",
     "semantic_hash": ""
   },
   "src/pages/LoginPage.jsx": {
@@ -3942,9 +3942,9 @@
     "semantic_hash": ""
   },
   "src/pages/admin/ContentManagementPage.jsx": {
-    "mtime": 1797807338.491765,
-    "seen": 1797807459.8769364,
-    "ast_hash": "2992180f255c0a0a56669dfb5890011c",
+    "mtime": 1798038083.485201,
+    "seen": 1798038090.8874667,
+    "ast_hash": "18576730ed015bd02a6d82be21ff3d26",
     "semantic_hash": ""
   },
   "src/pages/admin/LegalVersionsPage.jsx": {
@@ -3972,9 +3972,9 @@
     "semantic_hash": ""
   },
   "src/pages/legal/CookiePolicyPage.jsx": {
-    "mtime": 1798036886.5768507,
-    "seen": 1798036893.475932,
-    "ast_hash": "58f83c1d3715d74e2a749d10c96a15c7",
+    "mtime": 1798038083.482788,
+    "seen": 1798038090.8874843,
+    "ast_hash": "06636493d2d745175f633a83eed056e7",
     "semantic_hash": ""
   },
   "src/pages/legal/GestionCookiesPage.jsx": {
@@ -3996,8 +3996,8 @@
     "semantic_hash": ""
   },
   "src/pages/user/CookiesPreferencesPage.jsx": {
-    "mtime": 1798036574.6722994,
-    "seen": 1798036583.42955,
+    "mtime": 1798037415.829985,
+    "seen": 1798038090.887505,
     "ast_hash": "849f76bfe00c624550d771ba0a12cb88",
     "semantic_hash": ""
   },
@@ -4458,8 +4458,8 @@
     "semantic_hash": ""
   },
   "src/services/consentManager.js": {
-    "mtime": 1798036574.6639683,
-    "seen": 1798036583.4298668,
+    "mtime": 1798037415.8304546,
+    "seen": 1798038090.8877134,
     "ast_hash": "6ce4d49a114f3c2c56c70e9ad4014412",
     "semantic_hash": ""
   },
@@ -4470,8 +4470,8 @@
     "semantic_hash": ""
   },
   "src/services/cookieService.js": {
-    "mtime": 1798036574.665413,
-    "seen": 1798036583.4298747,
+    "mtime": 1798037415.830829,
+    "seen": 1798038090.887719,
     "ast_hash": "82225b1737b522f725cc1500a460a4ea",
     "semantic_hash": ""
   },
@@ -5952,8 +5952,8 @@
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1798036286.2844107,
-    "seen": 1798036583.430618,
+    "mtime": 1798037986.9197752,
+    "seen": 1798038090.8882527,
     "ast_hash": "3042ba9dfd18790ea8702f680e468234",
     "semantic_hash": ""
   }

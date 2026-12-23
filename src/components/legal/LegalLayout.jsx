@@ -1,4 +1,5 @@
 import React from 'react';
+import './LegalLayout.css';
 import { NavLink } from 'react-router-dom';
 import { Shield, FileText, Lock, Cookie, Settings, Scale } from 'lucide-react';
 import PageHelmet from '@/components/SEO/PageHelmet';

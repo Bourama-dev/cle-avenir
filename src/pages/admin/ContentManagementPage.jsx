@@ -106,25 +106,17 @@ CléAvenir se réserve le droit de modifier les présentes CGU à tout moment. L
 
 **Dernière mise à jour :** ${new Date().toLocaleDateString('fr-FR')}
 
-## Qu'est-ce qu'un cookie ?
-Un cookie est un petit fichier texte déposé sur votre terminal lors de la visite d'un site web.
+## Ce qui est nécessaire au site
+Connexion, test d'orientation, inscription en cours, affichage et choix des cookies. Ces informations restent dans votre navigateur.
 
-## Cookies utilisés par CléAvenir
+## Les outils de mesure, seulement avec votre accord
+Metricool, Vercel Web Analytics, Vercel Speed Insights et Google Tag Manager.
 
-### Cookies essentiels
-Nécessaires au fonctionnement du site (session, authentification). Ne peuvent pas être désactivés.
+## Les vidéos YouTube
+Le lecteur YouTube contacte des serveurs de Google dès l'affichage de la page.
 
-### Cookies analytiques
-Nous utilisons des outils d'analyse anonymisés pour améliorer l'expérience utilisateur.
-
-### Cookies de personnalisation
-Permettent de mémoriser vos préférences et de personnaliser votre parcours.
-
-## Gestion des cookies
-Vous pouvez gérer vos préférences via notre [centre de préférences](/gestion-cookies).
-
-## Durée de conservation
-Les cookies ont une durée de vie maximale de 13 mois conformément aux recommandations CNIL.`,
+## Durée et preuve de votre choix
+Votre choix est valable 6 mois. Si vous êtes connecté, il est enregistré avec votre compte.`,
 
   confidentialite: `# Politique de Confidentialité
 
