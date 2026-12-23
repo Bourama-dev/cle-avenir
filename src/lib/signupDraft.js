@@ -6,18 +6,29 @@ const UNSAVED_FIELDS = ['password', 'confirmPassword', 'passwordConfirm', 'terms
 export const withoutSecrets = (formData) =>
   Object.fromEntries(Object.entries(formData || {}).filter(([field]) => !UNSAVED_FIELDS.includes(field)));
 
-/** Efface les mots de passe que d'anciennes versions du site ont laissés dans les brouillons. */
-export const cleanStoredDrafts = () => {
-  for (const key of DRAFT_KEYS) {
-    try {
-      const draft = JSON.parse(localStorage.getItem(key));
-      if (!draft) continue;
-      const clean = draft.formData
-        ? { ...draft, formData: withoutSecrets(draft.formData) }
-        : withoutSecrets(draft);
-      localStorage.setItem(key, JSON.stringify(clean));
-    } catch {
-      try { localStorage.removeItem(key); } catch { /* stockage indisponible */ }
-    }
+/*
+ * Le brouillon contient un nom, un email, une date de naissance : il vit dans sessionStorage,
+ * que le navigateur efface à la fermeture de l'onglet (ordinateurs partagés).
+ */
+
+/** Brouillon enregistré dans cet onglet, ou null. */
+export const readDraft = (key) => {
+  try {
+    return JSON.parse(sessionStorage.getItem(key));
+  } catch {
+    return null;
   }
+};
+
+export const saveDraft = (key, draft) => {
+  try { sessionStorage.setItem(key, JSON.stringify(draft)); } catch { /* stockage indisponible */ }
+};
+
+export const clearDraft = (key) => {
+  try { sessionStorage.removeItem(key); } catch { /* stockage indisponible */ }
+};
+
+/** Efface les brouillons permanents laissés par d'anciennes versions du site. */
+export const removeOldDrafts = () => {
+  try { DRAFT_KEYS.forEach((key) => localStorage.removeItem(key)); } catch { /* stockage indisponible */ }
 };

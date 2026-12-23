@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { ParentalConsentService } from '@/services/parentalConsentService';
 import { birthDateError, calculateAge, CONSENT_AGE } from '@/lib/age';
-import { withoutSecrets } from '@/lib/signupDraft';
+import { clearDraft, readDraft, saveDraft, withoutSecrets } from '@/lib/signupDraft';
 
 import SignupProgress from '@/components/signup/SignupProgress';
 import ParentalConsentModal from '@/components/signup/ParentalConsentModal';
@@ -63,14 +63,9 @@ const SignupPage = () => {
   // Load saved draft — only in normal (non-Google) flow
   useEffect(() => {
     if (isGoogleFlow) return;
-    const saved = localStorage.getItem('signup_draft');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (parsed.currentStep > 1) setResumeStep(parsed.currentStep);
-        if (parsed.formData) setFormData(prev => ({ ...prev, ...withoutSecrets(parsed.formData) }));
-      } catch (e) {}
-    }
+    const draft = readDraft('signup_draft');
+    if (draft?.currentStep > 1) setResumeStep(draft.currentStep);
+    if (draft?.formData) setFormData(prev => ({ ...prev, ...withoutSecrets(draft.formData) }));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Pre-fill name/email from Google metadata once auth is ready
@@ -89,7 +84,7 @@ const SignupPage = () => {
   // Persist draft — only in normal flow
   useEffect(() => {
     if (isGoogleFlow) return;
-    localStorage.setItem('signup_draft', JSON.stringify({ currentStep: resumeStep ?? currentStep, formData: withoutSecrets(formData) }));
+    saveDraft('signup_draft', { currentStep: resumeStep ?? currentStep, formData: withoutSecrets(formData) });
   }, [isGoogleFlow, currentStep, resumeStep, formData]);
 
   const handleChange = (field, value) => {
@@ -235,7 +230,7 @@ const SignupPage = () => {
       return;
     }
 
-    localStorage.removeItem('signup_draft');
+    clearDraft('signup_draft');
 
     await finishSignup('/results', { title: 'Bienvenue !', description: 'Votre profil a été créé avec succès.' });
     setIsSubmitting(false);

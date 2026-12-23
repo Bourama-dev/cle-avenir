@@ -14,7 +14,7 @@ import UnifiedSignupStep6 from './UnifiedSignupStep6';
 import UnifiedSignupStep7 from './UnifiedSignupStep7';
 
 import ImprovedSignupProgressBar from './ImprovedSignupProgressBar';
-import { withoutSecrets } from '@/lib/signupDraft';
+import { clearDraft, readDraft, saveDraft, withoutSecrets } from '@/lib/signupDraft';
 import { validateStep } from '@/utils/SignupFormValidation';
 import { SignupDataManager } from '@/services/SignupDataManager';
 import '@/styles/EnhancedSignupForm.css';
@@ -28,8 +28,8 @@ const EnhancedSignupForm = () => {
     
     // Initial State (Updated for 7 steps + Establishment Code)
     const [formData, setFormData] = useState(() => {
-        const saved = localStorage.getItem('unified_signup_data');
-        return saved ? { password: '', passwordConfirm: '', termsAccepted: false, ...withoutSecrets(JSON.parse(saved)) } : {
+        const saved = readDraft('unified_signup_data');
+        return saved ? { password: '', passwordConfirm: '', termsAccepted: false, ...withoutSecrets(saved) } : {
             // Step 1
             email: '', password: '', passwordConfirm: '', 
             // Step 2
@@ -49,7 +49,7 @@ const EnhancedSignupForm = () => {
     });
 
     useEffect(() => {
-        localStorage.setItem('unified_signup_data', JSON.stringify(withoutSecrets(formData)));
+        saveDraft('unified_signup_data', withoutSecrets(formData));
     }, [formData]);
 
     const handleFieldChange = (field, value) => {
@@ -101,7 +101,7 @@ const EnhancedSignupForm = () => {
         const result = await SignupDataManager.createAccount(cleanData);
         
         if (result.success) {
-            localStorage.removeItem('unified_signup_data');
+            clearDraft('unified_signup_data');
             toast({
                 title: "Bienvenue chez CléAvenir !",
                 description: "Votre compte a été créé avec succès.",

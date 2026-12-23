@@ -18,8 +18,8 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1798031869.5276594,
-    "seen": 1798031885.551342,
+    "mtime": 1798033533.1414714,
+    "seen": 1798033680.5311356,
     "ast_hash": "6e060ae80c36705405a625636c75f3cf",
     "semantic_hash": ""
   },
@@ -2376,9 +2376,9 @@
     "semantic_hash": ""
   },
   "src/components/signup/EnhancedSignupForm.jsx": {
-    "mtime": 1798029610.057211,
-    "seen": 1798030096.1268098,
-    "ast_hash": "5d4fea3621d8d4224b59969590df34f9",
+    "mtime": 1798033673.4221232,
+    "seen": 1798033680.531913,
+    "ast_hash": "ce9814b7dd8bc59fbeed94b0fc94b1cb",
     "semantic_hash": ""
   },
   "src/components/signup/EnhancedSignupProgressBar.jsx": {
@@ -3384,9 +3384,9 @@
     "semantic_hash": ""
   },
   "src/hooks/useSignupForm.js": {
-    "mtime": 1798029610.0579653,
-    "seen": 1798030096.1273375,
-    "ast_hash": "8f902bddf519effbc425d728a5ae0d6d",
+    "mtime": 1798033673.4234202,
+    "seen": 1798033680.5322726,
+    "ast_hash": "4d37b984b1a6264c8c6f3ca57e0dc10f",
     "semantic_hash": ""
   },
   "src/hooks/useSubscriptionAccess.js": {
@@ -3510,9 +3510,9 @@
     "semantic_hash": ""
   },
   "src/main.jsx": {
-    "mtime": 1798029610.0579653,
-    "seen": 1798030096.1274035,
-    "ast_hash": "a4aaf608d86ca9f0e8d5f36502f25cb3",
+    "mtime": 1798033673.4209979,
+    "seen": 1798033680.5323234,
+    "ast_hash": "68df57e510f8df9cbfef6aa5980a47e2",
     "semantic_hash": ""
   },
   "src/pages/APropos.jsx": {
@@ -3882,9 +3882,9 @@
     "semantic_hash": ""
   },
   "src/pages/SignupPage.jsx": {
-    "mtime": 1798029610.0594144,
-    "seen": 1798030096.1275637,
-    "ast_hash": "39650a5c8b413384fdf4c679a813570b",
+    "mtime": 1798033673.4215872,
+    "seen": 1798033680.532449,
+    "ast_hash": "e460a5e1050f929de27d579fd6dafaa9",
     "semantic_hash": ""
   },
   "src/pages/StatusPage.jsx": {
@@ -5424,8 +5424,8 @@
     "semantic_hash": ""
   },
   "tools/prerender-meta.js": {
-    "mtime": 1798031870.1146054,
-    "seen": 1798031885.5553815,
+    "mtime": 1798033533.1432068,
+    "seen": 1798033680.533069,
     "ast_hash": "5dde1ecf63c9578e7f6cbbb5ba1b60a5",
     "semantic_hash": ""
   },
@@ -5442,8 +5442,8 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1798031870.1137364,
-    "seen": 1798031885.5553932,
+    "mtime": 1798033533.1378376,
+    "seen": 1798033680.5330746,
     "ast_hash": "5c74a405a432d0d142e940d3d2d3b2f2",
     "semantic_hash": ""
   },
@@ -5838,8 +5838,8 @@
     "semantic_hash": ""
   },
   "src/styles/landingHero.css": {
-    "mtime": 1798031870.1116595,
-    "seen": 1798031885.555008,
+    "mtime": 1798033533.141931,
+    "seen": 1798033680.532876,
     "ast_hash": "6b8322e13c128796cd3aa2c86c588dc7",
     "semantic_hash": ""
   },
@@ -5940,9 +5940,9 @@
     "semantic_hash": ""
   },
   "src/lib/signupDraft.js": {
-    "mtime": 1798029610.0579653,
-    "seen": 1798030096.1273873,
-    "ast_hash": "88e6c24f53f8bd4c141a441a7ed225af",
+    "mtime": 1798033673.3988974,
+    "seen": 1798033680.532311,
+    "ast_hash": "d5772fc430156f2b36b5d592076c4c76",
     "semantic_hash": ""
   },
   "src/lib/termsAcceptance.js": {
@@ -5952,8 +5952,8 @@
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1798031869.8516595,
-    "seen": 1798031885.555398,
+    "mtime": 1798033533.138894,
+    "seen": 1798033680.5330768,
     "ast_hash": "3042ba9dfd18790ea8702f680e468234",
     "semantic_hash": ""
   }

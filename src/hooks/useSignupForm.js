@@ -3,7 +3,7 @@ import { validateStep, validatePassword } from '@/utils/SignupFormValidation';
 import { SignupService } from '@/services/SignupService';
 import { useToast } from '@/components/ui/use-toast';
 
-import { withoutSecrets } from '@/lib/signupDraft';
+import { clearDraft, readDraft, saveDraft, withoutSecrets } from '@/lib/signupDraft';
 
 const STORAGE_KEY = 'signup_form_progress';
 
@@ -34,23 +34,15 @@ export const useSignupForm = () => {
     marketing_consent: false
   });
 
-  // Load from localStorage on mount
+  // Restore the draft of this tab on mount
   useEffect(() => {
-    const savedData = localStorage.getItem(STORAGE_KEY);
-    if (savedData) {
-      try {
-        const parsed = JSON.parse(savedData);
-        // Only restore if not stale (e.g. < 24h) - omitted for simplicity
-        setFormData(prev => ({ ...prev, ...parsed }));
-      } catch (e) {
-        console.error("Error loading saved signup data", e);
-      }
-    }
+    const draft = readDraft(STORAGE_KEY);
+    if (draft) setFormData(prev => ({ ...prev, ...withoutSecrets(draft) }));
   }, []);
 
-  // Save to localStorage on change
+  // Save the draft on change
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(withoutSecrets(formData)));
+    saveDraft(STORAGE_KEY, withoutSecrets(formData));
   }, [formData]);
 
   const handleFieldChange = (name, value) => {
@@ -110,7 +102,7 @@ export const useSignupForm = () => {
       await SignupService.registerUser(formData);
       
       // Clear storage on success
-      localStorage.removeItem(STORAGE_KEY);
+      clearDraft(STORAGE_KEY);
       setSuccessMessage("Votre compte a été créé avec succès !");
       
       // Return true to signal success to component
