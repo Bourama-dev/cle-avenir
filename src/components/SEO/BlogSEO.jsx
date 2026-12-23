@@ -2,7 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 
-const BASE_URL = 'https://cleavenir.com';
+const BASE_URL = 'https://www.cleavenir.com';
 
 const BlogSEO = ({ title, description, image, url, type = 'article', publishedTime, modifiedTime, author, tags }) => {
   const location = useLocation();

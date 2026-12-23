@@ -30,7 +30,7 @@ function buildOrganizationSchema() {
     '@type': 'Organization',
     name: 'CléAvenir',
     url: BASE_URL,
-    logo: `${BASE_URL}/logo.png`,
+    logo: `${BASE_URL}/favicon-512.png`,
     description: 'Plateforme d\'orientation professionnelle propulsée par l\'IA',
     sameAs: [
       'https://www.facebook.com/cleavenir',
@@ -233,6 +233,8 @@ function escape(str) {
     .replace(/>/g, '&gt;');
 }
 
+const META_KEY = /<meta\s[^>]*?(?:name|property)="([^"]+)"/g;
+
 function injectMeta(html, route) {
   const canonical = `${BASE_URL}${route.path}`;
   const title     = escape(route.title);
@@ -248,8 +250,6 @@ function injectMeta(html, route) {
   const metaBlock = `
     <!-- Prerendered meta — injected at build time -->
     <title>${title}</title>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="${desc}" />
     <meta name="keywords" content="${kw}" />
     <meta name="author" content="CléAvenir" />
@@ -264,6 +264,8 @@ function injectMeta(html, route) {
     <meta property="og:image" content="${OG_IMAGE}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Trouve ta voie avec Cléo, la mascotte de CléAvenir" />
+    <meta property="og:site_name" content="CléAvenir" />
     <meta property="og:locale" content="fr_FR" />
 
     <!-- Twitter Card -->
@@ -281,8 +283,6 @@ function injectMeta(html, route) {
 
     <!-- Additional SEO -->
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="google-site-verification" content="" />
-    <meta name="msvalidate.01" content="" />
 
     <!-- Preload critical resources -->
     <link rel="dns-prefetch" href="//api.cleavenir.com" />
@@ -294,10 +294,21 @@ function injectMeta(html, route) {
     </script>
     <!-- /Prerendered meta -->`;
 
-  // Replace the existing <title> and insert the full block before </head>
-  return html
+  // Une seule version de chaque balise : on retire du modèle celles que la page redéfinit
+  const redefined = new Set([...metaBlock.matchAll(META_KEY)].map((m) => m[1]));
+  const base = html
     .replace(/<title>[^<]*<\/title>/, '')
-    .replace('</head>', `${metaBlock}\n  </head>`);
+    .replace(/^[ \t]*<meta\s[^>]*>\r?\n/gm, (tag) => {
+      const key = [...tag.matchAll(META_KEY)][0]?.[1];
+      return key && redefined.has(key) ? '' : tag;
+    });
+
+  // data-rh : react-helmet-async remplace ces balises au lieu d'en ajouter d'autres
+  const block = metaBlock
+    .replace(/<meta (?=(?:name="(?:description|keywords|robots|twitter:(?!site"))|property="og:))/g, '<meta data-rh="true" ')
+    .replace('<link rel="canonical"', '<link data-rh="true" rel="canonical"');
+
+  return base.replace('</head>', () => `${block}\n  </head>`);
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────

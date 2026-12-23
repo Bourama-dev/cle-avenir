@@ -2,7 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 
-// Titres par défaut par route. Les pages qui montent leur propre <PageHelmet> (plus profond
+// Titres (et descriptions) par défaut par route, repris dans les balises de partage. Les pages qui montent leur propre <PageHelmet> (plus profond
 // dans l'arbre) prennent le dessus : ceci évite seulement le titre générique « CléAvenir ».
 const TITLES = [
   ['/test', 'Test d’orientation gratuit'],
@@ -14,7 +14,7 @@ const TITLES = [
   ['/metiers', 'Explorer les métiers'],
   ['/formations', 'Trouver une formation'],
   ['/lycees', 'Lycées et établissements'],
-  ['/offres-emploi', 'Offres d’emploi'],
+  ['/offres-emploi', 'Offres d\'emploi, Stages et Alternances en France', 'Parcourez des milliers d\'offres d\'emploi, de stages et d\'alternances en France. Trouvez votre prochain poste grâce à notre moteur de recherche intelligent.'],
   ['/login', 'Connexion'],
   ['/signup', 'Créer un compte'],
   ['/auth', 'Connexion'],
@@ -34,7 +34,7 @@ const TITLES = [
   ['/faq', 'Questions fréquentes'],
   ['/how-it-works', 'Comment ça marche'],
   ['/plans', 'Offres et tarifs'],
-  ['/careers', 'Recrutement'],
+  ['/careers', 'Toutes les Carrières & Secteurs', 'Explorez toutes les carrières disponibles par secteur d\'activité. Trouvez votre voie professionnelle grâce à notre catalogue complet de métiers.'],
   ['/roadmap', 'Feuille de route'],
   ['/bienvenue', 'Bienvenue'],
 ];
@@ -43,9 +43,16 @@ const RouteTitles = () => {
   const { pathname } = useLocation();
   const match = TITLES.find(([p]) => pathname === p || pathname.startsWith(p + '/'));
   if (!match) return null;
+  const title = `${match[1]} | CléAvenir`;
+  const description = match[2];
   return (
     <Helmet>
-      <title>{`${match[1]} | CléAvenir`}</title>
+      <title>{title}</title>
+      <meta property="og:title" content={title} />
+      <meta name="twitter:title" content={title} />
+      {description && <meta name="description" content={description} />}
+      {description && <meta property="og:description" content={description} />}
+      {description && <meta name="twitter:description" content={description} />}
     </Helmet>
   );
 };

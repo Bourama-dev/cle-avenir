@@ -6,7 +6,7 @@ const StructuredData = () => {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "CléAvenir",
-    "url": "https://cleavenir.com",
+    "url": "https://www.cleavenir.com",
     "logo": "https://www.cleavenir.com/favicon-512.png",
     "description": "Plateforme d'orientation professionnelle et scolaire assistée par intelligence artificielle.",
     "sameAs": [

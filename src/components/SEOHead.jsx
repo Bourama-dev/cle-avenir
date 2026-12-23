@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import { securityService, initializeSecurity } from '@/services/securityService';
 
-const BASE_URL = 'https://cleavenir.com';
+const BASE_URL = 'https://www.cleavenir.com';
 const DEFAULT_IMAGE = 'https://www.cleavenir.com/og-image.jpg';
 
 const SEOHead = ({

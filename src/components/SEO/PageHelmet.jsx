@@ -21,7 +21,7 @@ const PageHelmet = ({
   faqData = null // For FAQPage schema
 }) => {
   const location = useLocation();
-  const baseUrl = 'https://cleavenir.com';
+  const baseUrl = 'https://www.cleavenir.com';
   const canonicalUrl = `${baseUrl}${location.pathname}`;
 
   const siteTitle = 'CléAvenir';
@@ -51,7 +51,7 @@ const PageHelmet = ({
             "name": "CléAvenir",
             "logo": {
               "@type": "ImageObject",
-              "url": "https://cleavenir.com/favicon.png"
+              "url": "https://www.cleavenir.com/favicon.png"
             }
           },
           "description": description
