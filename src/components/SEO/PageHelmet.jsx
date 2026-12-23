@@ -6,7 +6,7 @@ const PageHelmet = ({
   title,
   description,
   keywords,
-  image = 'https://cleavenir.com/og-image.jpg',
+  image = 'https://www.cleavenir.com/og-image.jpg',
   type = 'website',
   publishedTime,
   modifiedTime,

@@ -321,7 +321,7 @@ const JobDetailPage = () => {
     city: job.location,
     type: job.contract_type || 'FULL_TIME',
     salary: job.salary_range,
-    image: job.company_logo || 'https://cleavenir.com/og-image.jpg',
+    image: job.company_logo || 'https://www.cleavenir.com/og-image.jpg',
     id: job.id,
     expiresAt: job.published_at
   };

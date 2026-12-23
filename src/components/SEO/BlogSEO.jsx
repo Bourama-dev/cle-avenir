@@ -7,7 +7,7 @@ const BASE_URL = 'https://cleavenir.com';
 const BlogSEO = ({ title, description, image, url, type = 'article', publishedTime, modifiedTime, author, tags }) => {
   const location = useLocation();
   const fullUrl = url ? `${BASE_URL}${url}` : `${BASE_URL}${location.pathname}`;
-  const defaultImage = 'https://cleavenir.com/og-image.jpg';
+  const defaultImage = 'https://www.cleavenir.com/og-image.jpg';
   const fullImage = image || defaultImage;
 
   return (
@@ -51,7 +51,7 @@ const BlogSEO = ({ title, description, image, url, type = 'article', publishedTi
             "name": "CléAvenir",
             "logo": {
               "@type": "ImageObject",
-              "url": `${BASE_URL}/logo.png`
+              "url": `${BASE_URL}/favicon-512.png`
             }
           },
           "url": fullUrl,

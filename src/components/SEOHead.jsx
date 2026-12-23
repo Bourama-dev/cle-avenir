@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { securityService, initializeSecurity } from '@/services/securityService';
 
 const BASE_URL = 'https://cleavenir.com';
-const DEFAULT_IMAGE = 'https://cleavenir.com/og-image.jpg';
+const DEFAULT_IMAGE = 'https://www.cleavenir.com/og-image.jpg';
 
 const SEOHead = ({
   title,

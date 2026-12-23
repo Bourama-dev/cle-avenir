@@ -192,7 +192,7 @@ const FormationDetailPage = () => {
     domain: formation.domain || formation.type || 'Professionnelle',
     level: formation.level || formation.required_education_level || 'Formation qualifiante',
     provider: formation.provider_name || formation.provider || 'CléAvenir',
-    image: formation.provider_logo_url || 'https://cleavenir.com/og-image.jpg',
+    image: formation.provider_logo_url || 'https://www.cleavenir.com/og-image.jpg',
     id: formation.id,
     rating: formation.rating,
     reviewCount: formation.reviewCount
