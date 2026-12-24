@@ -20,7 +20,6 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useToast } from '@/components/ui/use-toast';
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { cleoService } from '@/services/cleoService';
 import CleoPreferencesModal from './CleoPreferencesModal';
@@ -154,9 +153,6 @@ const CleoSidebar = ({
               <h1 className="font-bold text-slate-900 text-lg leading-tight">Cléo</h1>
               <div className="text-[10px] font-medium text-slate-500 uppercase tracking-wider">Coach IA</div>
             </div>
-            <Badge variant="secondary" className="ml-auto bg-amber-100 text-amber-700 border-amber-200 text-[10px] font-bold px-2">
-              PRO
-            </Badge>
           </div>
 
           <Button

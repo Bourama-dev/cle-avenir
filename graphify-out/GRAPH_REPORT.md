@@ -1,17 +1,17 @@
-# Graph Report - cle-avenir  (2026-12-23)
+# Graph Report - cle-avenir  (2026-12-24)
 
 ## Corpus Check
-- 994 files · ~464,893 words
+- 994 files · ~464,876 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 1 file(s) not represented in the graph (top: (none) 1)
 
 ## Summary
-- 3566 nodes · 14972 edges · 218 communities (143 shown, 75 thin omitted)
+- 3566 nodes · 14969 edges · 218 communities (143 shown, 75 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 48 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4b12ae2b`
+- Built from commit: `cec5b879`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -230,7 +230,7 @@
 5. `Card` - 377 edges
 6. `CardContent` - 336 edges
 7. `useToast()` - 266 edges
-8. `Badge()` - 260 edges
+8. `Badge()` - 258 edges
 9. `customSupabaseClient` - 218 edges
 10. `CardHeader` - 211 edges
 
@@ -830,15 +830,15 @@ Nodes (3): LocationFilter(), useGeolocation(), getCoordinatesFromLocation()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `react` to `customSupabaseClient.js`, `Separator`, `App.jsx`, `cn`, `button.jsx`, `Card`, `careerMatching.js`, `CardContent`, `useToast`, `Label`, `riasecMatchingAlgorithm.js`, `Button`, `package.json`, `sidebar.jsx`, `SectorFilterEnhanced.jsx`, `AnimatedSection.jsx`, `CVBuilderPage.jsx`, `Switch`, `EnhancedJobFilters.jsx`, `AnalyticsDashboard.jsx`, `TabsList`, `CleoPage.jsx`, `Button`, `LearningPathPage.jsx`, `Progress`, `ActualitesDetailPage.jsx`, `AnimatedItem`, `establishments/dashboard/QuickActions.jsx`, `providerConfig.jsx`, `CookieConsentBanner.jsx`, `ui/use-toast.js`, `MyDocumentsPage.jsx`, `toaster.jsx`, `JobDetailPage.jsx`, `AccountGate.jsx`, `FAQPage.jsx`, `AdminDashboard.jsx`, `EstablishmentActions.jsx`, `PrivacyPage.jsx`, `MetierDetailPage.jsx`, `HomePage.jsx`, `ProfilePage.jsx`, `CoverLetterRenderer.jsx`, `react-router-dom`, `LandingHeroPage.jsx`, `framer-motion`, `InterviewPage.jsx`, `SupabaseAuthContext.jsx`, `ChatInterface.jsx`, `menubar.jsx`, `EnhancedMetierCard.jsx`, `MetiersExplorer.jsx`, `CVTemplate.jsx`, `FormationPathSection.jsx`, `JobExplorer.jsx`, `MarcheTravailCard.jsx`, `MetiersExplorer.jsx`, `metierRecommendationService.js`, `FormationsPage.jsx`, `CleoWidget.jsx`, `TestPage.jsx`, `form.jsx`, `HowItWorksPage.jsx`, `carousel.jsx`, `Cleo.jsx`, `OrientationAnalytics.jsx`, `securityService.js`, `employerSummary.js`, `linkedData.js`, `PersonalizedPlanPage.jsx`, `LyceeDetailPage.jsx`, `personalized-plan/RecommendedMetiersSection.jsx`, `DiplomaGoals.jsx`, `class-variance-authority`, `UserFilterComponent.jsx`, `dependencies`, `LearningPathPage.jsx`, `MobileBottomNav.jsx`, `chart.jsx`, `CurrentPlanSection.jsx`, `NotificationContext.jsx`, `invokeEdge`, `TestResultsPage.jsx`, `input-group.jsx`, `PasswordGenerator.jsx`, `CleoProfileBuilder.jsx`, `react-helmet-async`, `BlogCarousel.jsx`, `LearningRoadmap.jsx`, `PersistenceContext.jsx`, `WidgetErrorBoundary`, `SignupPage.jsx`, `AuthPage.jsx`, `EstablishmentDashboard.jsx`, `DynamicBackground.jsx`, `onisepLyceeService.js`, `SettingsService.js`, `navigation-menu.jsx`, `matchingUtils.js`, `ContentManagementPage.jsx`, `ImprovedSignupProgressBar.jsx`, `PageTransition.jsx`, `ResourcesPage.jsx`, `HelpButton.jsx`, `SortantsFormationCard.jsx`, `CVErrorBoundary`, `RecommendedActionsSection.jsx`, `auth/EnhancedSignupForm.jsx`, `FormInput.jsx`, `formation-finder/LocationFilter.jsx`, `UnlockCTA.jsx`, `AlternanceFinder.jsx`, `ParentalConsentPage.jsx`?**
-  _High betweenness centrality (0.257) - this node is a cross-community bridge._
+  _High betweenness centrality (0.231) - this node is a cross-community bridge._
 - **Should `customSupabaseClient.js` be split into smaller, more focused modules?**
   _Cohesion score 0.03790772847487511 - nodes in this community are weakly interconnected._
 - **Why does `lucide-react` connect `Button` to `customSupabaseClient.js`, `cn`, `button.jsx`, `Card`, `careerMatching.js`, `CardContent`, `useToast`, `Label`, `riasecMatchingAlgorithm.js`, `package.json`, `sidebar.jsx`, `SectorFilterEnhanced.jsx`, `AnimatedSection.jsx`, `CVBuilderPage.jsx`, `Switch`, `EnhancedJobFilters.jsx`, `AnalyticsDashboard.jsx`, `TabsList`, `CleoPage.jsx`, `Button`, `LearningPathPage.jsx`, `Progress`, `ActualitesDetailPage.jsx`, `AnimatedItem`, `establishments/dashboard/QuickActions.jsx`, `CookieConsentBanner.jsx`, `ui/use-toast.js`, `MyDocumentsPage.jsx`, `toaster.jsx`, `JobDetailPage.jsx`, `AccountGate.jsx`, `FAQPage.jsx`, `AdminDashboard.jsx`, `EstablishmentActions.jsx`, `PrivacyPage.jsx`, `MetierDetailPage.jsx`, `HomePage.jsx`, `ProfilePage.jsx`, `react-router-dom`, `LandingHeroPage.jsx`, `framer-motion`, `InterviewPage.jsx`, `ChatInterface.jsx`, `menubar.jsx`, `EnhancedMetierCard.jsx`, `MetiersExplorer.jsx`, `FormationPathSection.jsx`, `JobExplorer.jsx`, `MarcheTravailCard.jsx`, `MetiersExplorer.jsx`, `FormationsPage.jsx`, `CleoWidget.jsx`, `TestPage.jsx`, `react`, `HowItWorksPage.jsx`, `carousel.jsx`, `Cleo.jsx`, `employerSummary.js`, `linkedData.js`, `PersonalizedPlanPage.jsx`, `LyceeDetailPage.jsx`, `personalized-plan/RecommendedMetiersSection.jsx`, `DiplomaGoals.jsx`, `UserFilterComponent.jsx`, `dependencies`, `LearningPathPage.jsx`, `MobileBottomNav.jsx`, `CurrentPlanSection.jsx`, `TestResultsPage.jsx`, `PasswordGenerator.jsx`, `CleoProfileBuilder.jsx`, `BlogCarousel.jsx`, `LearningRoadmap.jsx`, `WidgetErrorBoundary`, `SignupPage.jsx`, `AuthPage.jsx`, `EstablishmentDashboard.jsx`, `SettingsService.js`, `navigation-menu.jsx`, `matchingUtils.js`, `ContentManagementPage.jsx`, `ImprovedSignupProgressBar.jsx`, `ResourcesPage.jsx`, `HelpButton.jsx`, `SortantsFormationCard.jsx`, `CVErrorBoundary`, `RecommendedActionsSection.jsx`, `auth/EnhancedSignupForm.jsx`, `FormInput.jsx`, `formation-finder/LocationFilter.jsx`, `UnlockCTA.jsx`, `AlternanceFinder.jsx`, `ParentalConsentPage.jsx`?**
-  _High betweenness centrality (0.106) - this node is a cross-community bridge._
+  _High betweenness centrality (0.094) - this node is a cross-community bridge._
 - **Should `Separator` be split into smaller, more focused modules?**
   _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
 - **Why does `cn()` connect `cn` to `Separator`, `button.jsx`, `Card`, `CardContent`, `useToast`, `Label`, `Button`, `sidebar.jsx`, `SectorFilterEnhanced.jsx`, `CVBuilderPage.jsx`, `Switch`, `EnhancedJobFilters.jsx`, `TabsList`, `CleoPage.jsx`, `Button`, `Progress`, `MyDocumentsPage.jsx`, `toaster.jsx`, `JobDetailPage.jsx`, `EstablishmentActions.jsx`, `MetierDetailPage.jsx`, `ProfilePage.jsx`, `react-router-dom`, `ChatInterface.jsx`, `menubar.jsx`, `EnhancedMetierCard.jsx`, `MetiersExplorer.jsx`, `FormationsPage.jsx`, `CleoWidget.jsx`, `form.jsx`, `carousel.jsx`, `Cleo.jsx`, `DiplomaGoals.jsx`, `class-variance-authority`, `UserFilterComponent.jsx`, `LearningPathPage.jsx`, `MobileBottomNav.jsx`, `chart.jsx`, `input-group.jsx`, `BlogCarousel.jsx`, `LearningRoadmap.jsx`, `AuthPage.jsx`, `EstablishmentDashboard.jsx`, `navigation-menu.jsx`, `ContentManagementPage.jsx`, `ImprovedSignupProgressBar.jsx`, `HelpButton.jsx`, `FormInput.jsx`?**
-  _High betweenness centrality (0.079) - this node is a cross-community bridge._
+  _High betweenness centrality (0.085) - this node is a cross-community bridge._
 - **Should `App.jsx` be split into smaller, more focused modules?**
   _Cohesion score 0.03807348181991243 - nodes in this community are weakly interconnected._
 - **Should `cn` be split into smaller, more focused modules?**

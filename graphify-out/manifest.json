@@ -1254,9 +1254,9 @@
     "semantic_hash": ""
   },
   "src/components/cleo/CleoSidebar.jsx": {
-    "mtime": 1798057637.4381444,
-    "seen": 1798057702.1814241,
-    "ast_hash": "5516f36166cbf9c080b41f4eb1d908c3",
+    "mtime": 1798071300.976077,
+    "seen": 1798071336.4439216,
+    "ast_hash": "06108c6ceb611af9813572284bb90c71",
     "semantic_hash": ""
   },
   "src/components/cleo/CleoStateVisualizer.jsx": {
