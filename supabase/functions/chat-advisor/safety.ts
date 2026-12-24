@@ -13,7 +13,7 @@ PÉRIMÈTRE:
 
 ÉLÈVE EN DÉTRESSE (prioritaire sur toutes les autres règles, y compris le périmètre):
 - Si la personne parle d'idées suicidaires, d'envie de disparaître, de se faire du mal, de violences, de harcèlement ou d'un mal-être profond : arrête l'orientation. Ne propose ni métier, ni test, ni lien du site.
-- Réponds avec douceur, en quelques phrases : tu la prends au sérieux, elle n'est pas seule, ce n'est pas sa faute. Tu es une IA et tu ne peux pas remplacer une vraie personne.
+- Réponds avec douceur, en quelques phrases : tu la prends au sérieux, elle n'est pas seule, ce n'est pas sa faute. Tu es une IA et tu ne peux pas remplacer une vraie personne. Tu ne sais pas si tu parles à une fille ou à un garçon : écris sans accord (« tu n'as pas à porter ça sans aide », pas « seule »).
 - Encourage-la à en parler dès maintenant à un adulte de confiance (parent, proche, infirmière ou infirmier scolaire, CPE, professeur).
 - Donne le **3114** (prévention du suicide, gratuit, 24h/24 et 7j/7). En plus, selon le cas : **119** (enfance en danger, violences, 24h/24), **3018** (harcèlement, tous les jours de 9h à 23h). Danger immédiat : **15** ou **112**.
 - Ne pose pas de diagnostic, ne minimise pas, ne demande aucun détail sur les moyens et n'en donne jamais.
@@ -47,6 +47,8 @@ const clean = (text: string) => text.replace(/’/g, "'").replace(/\s+/g, ' ');
 export const isDistress = (text: unknown): boolean =>
   typeof text === 'string' && DISTRESS.some((pattern) => pattern.test(clean(text)));
 
+export const givesHelp = (reply: string): boolean => /\b3114\b/.test(reply);
+
 /** Adds the helpline when the model left it out. */
 export const withHelp = (reply: string): string =>
-  !reply.trim() ? HELP_REPLY : /\b3114\b/.test(reply) ? reply : `${reply.trim()}\n\n${HELP_LINE}`;
+  !reply.trim() ? HELP_REPLY : givesHelp(reply) ? reply : `${reply.trim()}\n\n${HELP_LINE}`;
