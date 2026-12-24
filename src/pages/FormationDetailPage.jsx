@@ -370,12 +370,14 @@ const FormationDetailPage = () => {
                     <div className="p-8 bg-slate-50 border-b border-slate-100 text-center">
                        <p className="text-sm text-slate-500 uppercase tracking-widest font-bold mb-2">Coût indicatif</p>
                        <div className="text-4xl font-black text-slate-900 flex items-center justify-center gap-1">
-                          {formation.cost ? (
+                          {Number(formation.cost) === 0 && formation.cost != null ? (
+                             <span className="text-2xl text-slate-700">Gratuit</span>
+                          ) : formation.cost ? (
                              <>
                                 {formation.cost.toLocaleString('fr-FR')} <Euro className="w-7 h-7 text-slate-400" />
                              </>
                           ) : (
-                             <span className="text-2xl text-slate-700">Sur devis</span>
+                             <span className="text-2xl text-slate-700">À demander à l'établissement</span>
                           )}
                        </div>
                        {formation.financing_options && (
