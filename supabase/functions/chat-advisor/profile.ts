@@ -48,9 +48,20 @@ const SKILLS: Record<string, string> = {
   comptabilité: 'Comptabilité', gestion: 'Gestion', management: 'Management',
 };
 
+// Same rule for skills: "quels masters en marketing ?" or "je veux apprendre
+// Python" is not a skill. The statement stops where a question or a wish starts.
+const OWN_SKILLS = /(?<!est-ce que )(?:je (?:maîtrise|connais|sais (?:utiliser|coder|programmer|faire)|code|programme|développe|travaille|me débrouille)|j'utilise|j'ai (?:déjà )?(?:travaillé|utilisé|appris|codé|programmé|fait d|de l'expérience|de l'expertise|des (?:compétences|bases|notions|connaissances)|une (?:bonne )?(?:maîtrise|expérience|connaissance))|je suis (?:à l'aise|compétente?|expérimentée?|bonne?|douée?|forte?)|mes compétences|compétences? ?:)(?! (?:pas|rien|aucune?)(?!\p{L}))((?:(?!(?<!\p{L})(?:quel|quelle|quels|quelles|comment|pourquoi|combien|est-ce|mais|je (?:veux|voudrais|cherche|souhaite|aimerais)|j'aimerais)(?!\p{L}))(?:[^.!?\n]|\.(?=\p{L}))){0,150})/giu;
+
+// Whole words only: "java" is not in "javascript", nor "git" in "digital".
+const toWords = (text: string) =>
+  ` ${text.toLowerCase().replace(/[^\p{L}\p{N}+#.]+/gu, ' ').replace(/\.(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim()} `;
+
+// A bare list ("Python, Excel et SQL") is an answer to Cléo asking for skills.
+const isSkillList = (text: string) =>
+  !text.includes('?') && toWords(text).trim().split(' ').every((word) => word === 'et' || word in SKILLS);
+
 export function extractProfileUpdates(userMessage: string): Record<string, unknown> | null {
   const text = userMessage.replace(/’/g, "'");
-  const lower = text.toLowerCase();
   const updates: Record<string, unknown> = {};
 
   const firstMatch = (patterns: RegExp[]) => {
@@ -71,15 +82,16 @@ export function extractProfileUpdates(userMessage: string): Record<string, unkno
   const level = LEVELS.find(([pattern]) => pattern.test(ownStatements));
   if (level) updates.education_level = level[1];
 
-  const salary = firstMatch(SALARY_PATTERNS);
+  // "Quel métier paie 35k€ ?" is not a salary expectation.
+  const statements = text.replace(/[^.!?\n]*\?/g, ' ');
+  const salary = SALARY_PATTERNS.map((pattern) => statements.match(pattern)?.[1]).find(Boolean);
   if (salary) {
     let amount = parseInt(salary.replace(/[\s.]/g, ''), 10);
     if (amount < 1000) amount *= 1000; // "35k" → 35000
     if (amount >= 15000 && amount <= 250000) updates.constraints = { salary_expectations: amount };
   }
 
-  // Whole words only: "java" is not in "javascript", nor "git" in "digital".
-  const words = ` ${lower.replace(/[^\p{L}\p{N}+#.]+/gu, ' ').replace(/\.(?=\s|$)/g, ' ')} `;
+  const words = toWords(isSkillList(text) ? text : [...text.matchAll(OWN_SKILLS)].map((m) => m[1]).join(' | '));
   const skills = Object.entries(SKILLS).filter(([keyword]) => words.includes(` ${keyword} `)).map(([, label]) => label);
   if (skills.length) updates.skills = [...new Set(skills)];
 
