@@ -12,6 +12,7 @@ export const DEFAULT_PREFERENCES = {
   defaultMode: 'career_advisor',
   responseStyle: 'balanced',   // 'concise' | 'balanced' | 'detailed'
   autoProfileUpdate: true,
+  memory: true,                // reads the earlier discussions
   readAloud: false,
   language: 'fr',
 };
@@ -228,6 +229,12 @@ const CleoPreferencesModal = ({ isOpen, onClose }) => {
               <div>
                 <SectionTitle icon={User} label="Fonctionnalités" />
                 <div className="bg-slate-50 rounded-xl px-4 divide-y divide-slate-100">
+                  <ToggleRow
+                    label="Mémoire entre les discussions"
+                    description="Cléo se souvient de vos échanges passés. Supprimer une discussion l'efface aussi de sa mémoire."
+                    checked={prefs.memory}
+                    onChange={v => update('memory', v)}
+                  />
                   <ToggleRow
                     label="Mise à jour profil automatique"
                     description="Cléo enrichit ton profil quand tu mentionnes des infos"
