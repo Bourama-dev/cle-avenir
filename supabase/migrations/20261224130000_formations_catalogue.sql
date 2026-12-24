@@ -229,7 +229,7 @@ BEGIN
   IF j.source = 'onisep' THEN
     v_url := 'https://data.onisep.fr/api/v1/dataset/605340ddc19a9/search';
     v_params := CASE j.kind WHEN 'plan' THEN '{"size": "1"}'::jsonb
-      ELSE jsonb_build_object('size', '500', 'from', j.start_at::text, 'facet.ens_departement', j.department) END;
+      ELSE jsonb_build_object('size', '1000', 'from', j.start_at::text, 'facet.ens_departement', j.department) END;
   ELSE
     v_url := 'https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-parcoursup/'
       || CASE j.kind WHEN 'plan' THEN 'records' ELSE 'exports/json' END;
@@ -311,12 +311,23 @@ BEGIN
       PERFORM public.formation_import_receive(r.id, r.content::jsonb);
     EXCEPTION WHEN OTHERS THEN
       UPDATE public.formation_import_jobs
-         SET status = CASE WHEN r.tries >= 3 THEN 'failed' ELSE 'pending' END, error = SQLERRM WHERE id = r.id;
+         SET status = CASE WHEN r.tries >= 3 AND r.status_code IS DISTINCT FROM 429 THEN 'failed' ELSE 'pending' END,
+             tries = CASE WHEN r.status_code = 429 THEN greatest(tries - 1, 0) ELSE tries END,
+             error = SQLERRM WHERE id = r.id;
     END;
     DELETE FROM net._http_response WHERE id = r.response;
   END LOOP;
 
-  FOR r IN SELECT id FROM public.formation_import_jobs WHERE status = 'pending' ORDER BY id
+  -- Sans compte, ONISEP n'accepte que quelques requêtes par jour : une seule à la fois et, dès que la source
+  -- dit « limite atteinte » (429), on la laisse tranquille 6 heures. L'import reprend seul où il en était.
+  FOR r IN SELECT p.id FROM public.formation_import_jobs p WHERE p.status = 'pending'
+              AND NOT EXISTS (SELECT 1 FROM public.formation_import_jobs q WHERE q.source = p.source
+                AND q.error LIKE 'HTTP 429%' AND q.sent_at > now() - interval '6 hours')
+              AND (p.source <> 'onisep' OR (
+                NOT EXISTS (SELECT 1 FROM public.formation_import_jobs q WHERE q.source = 'onisep' AND q.status = 'sent')
+                AND p.id = (SELECT q.id FROM public.formation_import_jobs q WHERE q.source = 'onisep' AND q.status = 'pending'
+                             ORDER BY q.department IS DISTINCT FROM 'Loiret', q.start_at, q.id LIMIT 1)))
+            ORDER BY p.id
             LIMIT greatest(0, p_parallel - (SELECT count(*) FROM public.formation_import_jobs WHERE status = 'sent')) LOOP
     PERFORM public.formation_import_send(r.id);
   END LOOP;
