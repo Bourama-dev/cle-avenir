@@ -3,7 +3,9 @@ import {
   buildInterviewRequest, createCredit, getQuota, sanitizeConfig, sanitizeTurns, useCredit,
 } from './interview.ts';
 import { anonymousKey, CHAT_LIMIT_REPLY, consumeChatMessage } from './limits.ts';
+import { loadMemory, memoryPrompt } from './memory.ts';
 import { extractProfileUpdates } from './profile.ts';
+import { HELP_REPLY, isDistress, SAFETY_RULES, withHelp } from './safety.ts';
 
 const CHAT_MODES = ['career_advisor', 'learning_coach', 'interview_coach'];
 
@@ -34,6 +36,10 @@ function capContext(v: unknown, depth = 0): unknown {
   }
   return v;
 }
+
+// What is sent to the model of the current discussion, newest first.
+const MAX_HISTORY = 40;
+const MAX_HISTORY_CHARS = 24000;
 
 const INTERVIEW_LINK = "[Lancer le simulateur d'entretien](/interview)";
 
@@ -359,9 +365,7 @@ STYLE DE RÉPONSE:
 - Utilise **gras** pour les termes clés, listes à puces pour énumérer
 - Personnalise avec le prénom et le contexte du profil
 - Propose toujours une action concrète à la fin
-- Chaleureux et complice, jamais froid ni corporate
-
-MÉMOIRE CONVERSATIONNELLE: Tu te souviens de toute la conversation. Utilise le contexte précédent.`;
+- Chaleureux et complice, jamais froid ni corporate`;
 }
 
 // ── Generate smart suggestions ────────────────────────────────────────────────
@@ -487,9 +491,12 @@ Deno.serve(async (req) => {
     if (!message) return json({ error: 'Missing message' }, 400);
     const chatMode = CHAT_MODES.includes(mode) ? mode : 'career_advisor';
 
+    const distress = isDistress(message);
+
     // ── Anti-abuse limit on Cléo messages ──────────────────────────────────
     const allowed = await consumeChatMessage(sb, userId, userId ? null : await anonymousKey(req));
     if (!allowed) {
+      if (distress) return json({ reply: HELP_REPLY, suggestions: [] });
       return json({ reply: CHAT_LIMIT_REPLY, suggestions: ['Explorer les métiers', 'Trouver une formation'], limited: true });
     }
 
@@ -525,12 +532,14 @@ Deno.serve(async (req) => {
     // The system prompt is always built here: a client-supplied one would turn
     // this endpoint into a free general-purpose LLM proxy.
     const style = RESPONSE_STYLES[context.responseStyle as string] ?? RESPONSE_STYLES.normal;
-    const systemPrompt = `${buildSystemPrompt(chatMode, enrichedContext)}\n\n${lengthRule(style)}`;
-
+    let historyChars = 0;
     const historyMessages = (history as { role: string; content: string }[])
-      .slice(-12)
+      .slice(-MAX_HISTORY)
       .filter(m => typeof m?.content === 'string' && m.content.trim())
-      .map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content.slice(0, 4000) }));
+      .map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content.slice(0, 4000) }))
+      .reverse()
+      .filter(m => (historyChars += m.content.length) <= MAX_HISTORY_CHARS)
+      .reverse();
 
     const cleanHistory: { role: string; content: string }[] = [];
     for (const msg of historyMessages) {
@@ -545,6 +554,14 @@ Deno.serve(async (req) => {
 
     const allMessages = [...cleanHistory, { role: 'user', content: message }];
 
+    // Earlier discussions, unless the user turned the memory off.
+    const memory = userId && sb && context.memory !== false
+      ? await loadMemory(sb, userId, [message, ...historyMessages.map((m) => m.content)])
+      : '';
+    const systemPrompt = [
+      buildSystemPrompt(chatMode, enrichedContext), memoryPrompt(memory), SAFETY_RULES, lengthRule(style),
+    ].join('\n\n');
+
     // ── Call AI ────────────────────────────────────────────────────────────
     let reply: string;
 
@@ -552,13 +569,22 @@ Deno.serve(async (req) => {
       console.warn('[chat-advisor] OPENAI_API_KEY not set — returning fallback');
       reply = `Salut ! Je suis Cléo, ton coach de carrière. Pour activer toutes mes capacités, l'administrateur doit configurer la clé OPENAI_API_KEY dans les variables d'environnement Supabase. En attendant, explore le catalogue de métiers et passe ton test d'orientation ! 🚀`;
     } else {
-      reply = await callOpenAI(anthropicKey, systemPrompt, allMessages, sb);
+      try {
+        reply = await callOpenAI(anthropicKey, systemPrompt, allMessages, sb);
+      } catch (err) {
+        if (!distress) throw err;
+        console.error('[chat-advisor] Error:', err);
+        reply = HELP_REPLY;
+      }
       // The interview coach always points to the simulator, whether or not
       // the model remembered to add the link.
-      if (chatMode === 'interview_coach' && !reply.includes('](/interview)')) {
+      if (chatMode === 'interview_coach' && !distress && !reply.includes('](/interview)')) {
         reply = `${reply.trim()}\n\n👉 ${INTERVIEW_LINK}`;
       }
     }
+
+    // Nothing else than help: no profile update, no career suggestion.
+    if (distress) return json({ reply: withHelp(reply), suggestions: [], profileUpdates: null });
 
     // ── Extract profile updates from conversation ──────────────────────────
     const rawUpdates = extractProfileUpdates(message);

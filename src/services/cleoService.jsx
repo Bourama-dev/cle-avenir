@@ -186,9 +186,9 @@ export const cleoService = {
     const { data, error } = await supabase.functions.invoke('chat-advisor', {
       body: {
         message,
-        history: history.slice(-10),
+        history: history.slice(-40),
         userId,
-        context: { profile: context?.profile, risks: context?.risks, responseStyle: context?.responseStyle },
+        context: { profile: context?.profile, risks: context?.risks, responseStyle: context?.responseStyle, memory: context?.memory },
         mode
       }
     });

@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "src/components/CleoWidget.jsx": {
-    "mtime": 1798057119.0927446,
-    "seen": 1798057702.1810954,
-    "ast_hash": "e980b10a591f882737e439ffd96be068",
+    "mtime": 1798114382.2188354,
+    "seen": 1798114494.6825118,
+    "ast_hash": "4b1490b697034f55ba210653b6351864",
     "semantic_hash": ""
   },
   "src/components/CookieConsent.jsx": {
@@ -1230,9 +1230,9 @@
     "semantic_hash": ""
   },
   "src/components/cleo/CleoPreferencesModal.jsx": {
-    "mtime": 1798057520.689388,
-    "seen": 1798057702.1814194,
-    "ast_hash": "f1b132af44c7d8604a0066cfbbdb19f0",
+    "mtime": 1798114382.2183583,
+    "seen": 1798114494.6830165,
+    "ast_hash": "5038286da8e92b8a5a3fea325a2dbe4c",
     "semantic_hash": ""
   },
   "src/components/cleo/CleoProfileBuilder.jsx": {
@@ -3612,9 +3612,9 @@
     "semantic_hash": ""
   },
   "src/pages/CleoPage.jsx": {
-    "mtime": 1798057613.2521656,
-    "seen": 1798057702.1819694,
-    "ast_hash": "f10b326e881447ad232abb692031a02b",
+    "mtime": 1798114382.2178595,
+    "seen": 1798114494.684102,
+    "ast_hash": "93351acabbfbaec908002358b37fa250",
     "semantic_hash": ""
   },
   "src/pages/ContactPage.jsx": {
@@ -4200,9 +4200,9 @@
     "semantic_hash": ""
   },
   "src/services/aiCoachService.js": {
-    "mtime": 1798057119.1227672,
-    "seen": 1798057702.182094,
-    "ast_hash": "bcbc9ac9b9b375b865ac074336823b15",
+    "mtime": 1798114382.2185228,
+    "seen": 1798114494.684366,
+    "ast_hash": "63d062ba02e9e336d63ba376250df670",
     "semantic_hash": ""
   },
   "src/services/analytics/AdvancedAnalyticsService.js": {
@@ -4446,9 +4446,9 @@
     "semantic_hash": ""
   },
   "src/services/cleoService.jsx": {
-    "mtime": 1798057520.6941864,
-    "seen": 1798057702.1821878,
-    "ast_hash": "3c47c75068c2999e04596f8f405c5410",
+    "mtime": 1798114382.2174702,
+    "seen": 1798114494.6844676,
+    "ast_hash": "5d348c1cfbe9d82b423011eeaa2368e5",
     "semantic_hash": ""
   },
   "src/services/competenciesService.js": {

@@ -129,7 +129,7 @@ const CleoPage = () => {
         conversation.id,
         content,
         messages,
-        { profile: userProfile, risks, responseStyle, autoProfileUpdate: prefs.autoProfileUpdate },
+        { profile: userProfile, risks, responseStyle, autoProfileUpdate: prefs.autoProfileUpdate, memory: prefs.memory },
         prefs.defaultMode
       );
 
