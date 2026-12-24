@@ -5,7 +5,7 @@ import {
 import { anonymousKey, CHAT_LIMIT_REPLY, consumeChatMessage } from './limits.ts';
 import { loadMemory, memoryPrompt } from './memory.ts';
 import { extractProfileUpdates } from './profile.ts';
-import { HELP_REPLY, isDistress, SAFETY_RULES, withHelp } from './safety.ts';
+import { givesHelp, HELP_REPLY, isDistress, SAFETY_RULES, withHelp } from './safety.ts';
 
 const CHAT_MODES = ['career_advisor', 'learning_coach', 'interview_coach'];
 
@@ -505,7 +505,7 @@ Deno.serve(async (req) => {
     if (!message) return json({ error: 'Missing message' }, 400);
     const chatMode = CHAT_MODES.includes(mode) ? mode : 'career_advisor';
 
-    const distress = isDistress(message);
+    let distress = isDistress(message);
 
     // ── Anti-abuse limit on Cléo messages ──────────────────────────────────
     const allowed = await consumeChatMessage(sb, userId, userId ? null : await anonymousKey(req));
@@ -590,6 +590,8 @@ Deno.serve(async (req) => {
         console.error('[chat-advisor] Error:', err);
         reply = HELP_REPLY;
       }
+      // Distress in words isDistress() can't list: the model gave the helpline.
+      distress ||= givesHelp(reply);
       // The interview coach always points to the simulator, whether or not
       // the model remembered to add the link.
       if (chatMode === 'interview_coach' && !distress && !reply.includes('](/interview)')) {
