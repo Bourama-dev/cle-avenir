@@ -30,6 +30,24 @@ function toFormationDetails(f) {
   };
 }
 
+// Met une formation du catalogue ONISEP au même format : seulement des faits, rien d'inventé.
+function toOnisepDetails(f) {
+  return {
+    ...f,
+    objectives: (f.description ?? '').split(' ; ').filter(Boolean)
+      .map((fact) => fact.charAt(0).toUpperCase() + fact.slice(1)),
+  };
+}
+
+// Mots d'intitulé qui ne disent rien du métier : « bac » ramènerait « tabac ».
+const GENERIC_WORDS = new Set(['bac', 'pro', 'techno', 'general', 'cap', 'bts', 'but', 'licence', 'diplome', 'etat',
+  'mention', 'certificat', 'specialisation', 'brevet', 'professionnel', 'formation', 'metiers', 'agricole', 'services', 'sciences']);
+
+const titleKeyword = (title) => title.split(/[\s\-'’(),/]+/).find((w) => {
+  const n = w.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return n.length >= 4 && !GENERIC_WORDS.has(n);
+});
+
 export const formationService = {
   getFormationStats: async (formationId) => {
     try {
@@ -79,7 +97,7 @@ export const formationService = {
       }
 
       if (error && !data) throw error;
-      return data;
+      return data?.source === 'onisep' ? toOnisepDetails(data) : data;
     } catch (error) {
       console.error('Erreur getFormationWithDetails:', error);
       throw error;
@@ -117,8 +135,8 @@ export const formationService = {
       }
 
       // If still empty, attempt full-text search on description if possible, or fallback to dummy
-      if (careers.length === 0 && formation.title) {
-        const keyword = formation.title.split(' ')[0];
+      const keyword = titleKeyword(formation.title ?? '');
+      if (careers.length === 0 && keyword) {
         const { data } = await supabase
           .from('rome_metiers')
           .select('*')

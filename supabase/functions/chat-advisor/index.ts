@@ -59,6 +59,8 @@ function json(body: unknown, status = 200) {
 // ── Site-data tools (function calling) ────────────────────────────────────────
 // Lets Cléo look up real, current site content instead of relying only on the
 // static "SITE CONTEXT" blurb and the user's own profile.
+const FORMATION_LEVELS = ['CAP', 'BAC', 'BAC+2', 'BAC+3', 'BAC+5'];
+
 const TOOLS = [
   {
     type: 'function',
@@ -92,12 +94,13 @@ const TOOLS = [
     type: 'function',
     function: {
       name: 'search_formations',
-      description: "Recherche des formations réelles (titre, organisme, ville, coût, niveau requis, débouchés) dans la base CléAvenir. Utilise ceci dès qu'on te demande des formations, écoles, ou comment se former à un métier.",
+      description: "Recherche des formations réelles en France (CAP, bac, BTS, BUT, licences, écoles) avec l'établissement et la ville, dans la base CléAvenir (sources : ONISEP et Parcoursup). Utilise ceci dès qu'on te demande des formations, écoles, ou comment se former à un métier.",
       parameters: {
         type: 'object',
         properties: {
-          query: { type: 'string', description: 'Mot-clé (intitulé de formation ou métier visé)' },
-          city: { type: 'string', description: 'Ville ou région pour filtrer (optionnel)' },
+          query: { type: 'string', description: 'Domaine ou diplôme en 1 à 3 mots, comme dans un intitulé officiel (ex: "informatique", "CAP cuisine", "infirmier"). Traduis un métier en domaine ("développeur web" → "informatique") et écris les sigles en toutes lettres (STAPS → "activités physiques sportives"), sauf BTS, BUT et CAP. Pas de ville ici.' },
+          city: { type: 'string', description: 'Ville, département ou région en toutes lettres (optionnel)' },
+          level: { type: 'string', enum: FORMATION_LEVELS, description: 'Niveau obtenu à la fin de la formation, seulement si la personne en précise un (optionnel)' },
         },
         required: ['query'],
       },
@@ -118,6 +121,19 @@ const TOOLS = [
     },
   },
 ] as const;
+
+// Tells the model when the search had to be widened, so it never presents a
+// distant or loosely related course as an exact answer.
+function formationNote(first: Record<string, unknown> | undefined, city: unknown): { note?: string } {
+  if (!first) return { note: "Aucune formation trouvée : dis-le, n'en invente pas et propose un autre mot-clé." };
+  const notes: string[] = [];
+  if (city && first.zone !== 'ville') {
+    const where: Record<string, string> = { departement: 'dans le même département', region: 'dans la même région', france: 'ailleurs en France' };
+    notes.push(`Rien trouvé dans la ville demandée si c'en est une : ces formations sont ${where[String(first.zone)]}. Précise-le.`);
+  }
+  if (first.match === 'proche') notes.push('Aucun intitulé ne correspond exactement : présente-les comme des pistes proches.');
+  return notes.length ? { note: notes.join(' ') } : {};
+}
 
 // deno-lint-ignore no-explicit-any
 async function executeTool(sb: any, name: string, args: Record<string, unknown>): Promise<unknown> {
@@ -152,17 +168,15 @@ async function executeTool(sb: any, name: string, args: Record<string, unknown>)
     if (name === 'search_formations') {
       const q = safeQ(args.query);
       if (!q) return { error: 'query manquant' };
-      let query = sb
-        .from('formations_enriched')
-        .select('id, title, provider_name, description, cost, duration, required_education_level, location_city, region')
-        .eq('is_active', true)
-        .or(`title.ilike.%${q}%,description.ilike.%${q}%`)
-        .limit(5);
-      if (args.city) query = query.ilike('location_city', `%${safeQ(args.city)}%`);
-      const { data, error } = await query;
+      const { data, error } = await sb.rpc('search_formations', {
+        p_query: q,
+        p_place: safeQ(args.city) || null,
+        p_level: FORMATION_LEVELS.includes(String(args.level)) ? args.level : null,
+      });
       if (error) return { error: error.message };
-      const results = (data ?? []).map((f: Record<string, unknown>) => ({ ...f, url: `/formation/${f.id}` }));
-      return { results };
+      const rows = (data ?? []) as Record<string, unknown>[];
+      const results = rows.map(({ id, zone: _zone, match: _match, ...f }) => ({ ...f, url: `/formation/${id}` }));
+      return { ...formationNote(rows[0], args.city), results };
     }
 
     if (name === 'search_articles') {
@@ -300,9 +314,9 @@ SITE CONTEXT (CléAvenir):
 OUTILS DE RECHERCHE (utilise-les activement, ne réponds JAMAIS "je ne sais pas" sans avoir essayé) :
 - search_metiers : recherche des métiers réels par mot-clé
 - get_metier_detail : fiche complète d'un métier (à partir de son code)
-- search_formations : recherche des formations réelles (ville, coût, niveau requis)
+- search_formations : recherche des formations réelles (établissement, ville, niveau). Les masters n'y figurent pas : pour un bac+5 hors écoles, dis-le
 - search_articles : recherche dans les articles/actualités publiés du site
-Dès qu'une question porte sur un métier, une formation, un secteur ou un contenu du site, appelle l'outil correspondant avant de répondre plutôt que de deviner. Cite les informations trouvées (intitulé, code, ville, coût...) pour rester factuel.
+Dès qu'une question porte sur un métier, une formation, un secteur ou un contenu du site, appelle l'outil correspondant avant de répondre plutôt que de deviner. Cite les informations trouvées (intitulé, établissement, code, ville...) pour rester factuel.
 LIENS — règle stricte : quand un résultat d'outil contient un champ "url", recopie-le EXACTEMENT tel quel dans un lien Markdown, ex: [Voir la fiche métier](/metier/M1810). Ces URLs commencent TOUJOURS par /metier/ ou /formation/ (chemins internes CléAvenir). Il est INTERDIT de construire, deviner ou modifier une URL toi-même, et INTERDIT d'écrire un lien vers un site externe (meteojob.com, indeed.fr, pole-emploi.fr, ou tout domaine en https://...) — CléAvenir n'a pas de partenariat avec ces sites et un tel lien serait faux. Si un résultat n'a pas de champ "url" (ex: search_articles), ne mets aucun lien pour cet élément.
 `;
 
