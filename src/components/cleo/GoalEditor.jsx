@@ -18,7 +18,7 @@ const GoalEditor = ({ currentGoal, currentTitle, onUpdate }) => {
   const [goal, setGoal] = useState(currentGoal || "");
   const [title, setTitle] = useState(currentTitle || "");
   const [horizon, setHorizon] = useState("medium_term");
-  const { userProfile, refreshSubscription } = useAuth();
+  const { userProfile, refreshProfile } = useAuth();
   const { toast } = useToast();
 
   const handleSave = async () => {
@@ -36,12 +36,12 @@ const GoalEditor = ({ currentGoal, currentTitle, onUpdate }) => {
 
       if (error) throw error;
 
-      await refreshSubscription();
+      await refreshProfile();
       if (onUpdate) onUpdate();
       
       toast({
         title: "Objectif mis à jour",
-        description: "Cléo a pris en compte votre nouvel objectif.",
+        description: "Cléo a pris en compte ton nouvel objectif.",
         className: "bg-green-50 border-green-200 text-green-900",
       });
       setOpen(false);
@@ -66,10 +66,10 @@ const GoalEditor = ({ currentGoal, currentTitle, onUpdate }) => {
             <div className="p-2 bg-violet-100 rounded-lg">
                 <Target size={20} className="text-violet-600" />
             </div>
-            <DialogTitle>Définir votre Cap</DialogTitle>
+            <DialogTitle>Définir ton cap</DialogTitle>
           </div>
           <DialogDescription>
-            Aidez Cléo à mieux vous orienter en précisant votre objectif professionnel actuel.
+            Aide Cléo à mieux t'orienter en précisant ton objectif professionnel actuel.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">

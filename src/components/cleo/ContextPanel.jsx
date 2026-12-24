@@ -56,7 +56,7 @@ const ContextPanel = ({ userProfile, context, isOpen, onClose, onRefresh }) => {
                     {userProfile?.job_title && userProfile?.main_goal
                        ? userProfile.main_goal
                        : !userProfile?.job_title && !userProfile?.main_goal
-                       ? "Définissez votre objectif pour obtenir des conseils personnalisés."
+                       ? "Définis ton objectif pour obtenir des conseils personnalisés."
                        : null}
                  </p>
               </div>

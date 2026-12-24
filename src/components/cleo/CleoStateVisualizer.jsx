@@ -71,7 +71,7 @@ const CleoStateVisualizer = ({ mode = 'neutral', className }) => {
               animate={{ opacity: 1, y: 0 }}
               exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
               transition={{ type: "spring", stiffness: 400, damping: 28 }}
-              className={`absolute text-xs font-bold ${current.color}`}
+              className={`block whitespace-nowrap text-xs leading-4 font-bold ${current.color}`}
             >
               {current.label}
             </motion.span>

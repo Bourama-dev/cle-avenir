@@ -1058,7 +1058,7 @@ export const LOCAL_ACTIVITY_CATALOG = [
   // FLASHCARDS — Vocabulaire RH & Entretien
   // ─────────────────────────────────────────────────────────────────────────
   {
-    id: 'local-06',
+    id: 'local-18',
     title: 'Vocabulaire clé de l\'entretien d\'embauche',
     type: 'Flashcards',
     difficulty: 'Débutant',
@@ -1123,7 +1123,7 @@ export const LOCAL_ACTIVITY_CATALOG = [
   // FLASHCARDS — Métiers du numérique
   // ─────────────────────────────────────────────────────────────────────────
   {
-    id: 'local-07',
+    id: 'local-19',
     title: 'Les métiers du numérique en 5 fiches',
     type: 'Flashcards',
     difficulty: 'Débutant',

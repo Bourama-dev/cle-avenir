@@ -82,24 +82,9 @@ export const cleoEngine = {
     ).length;
 
     if (hesitationCount >= 2) {
-      risks.push({ type: 'decision_paralysis', level: 'medium', label: 'Paralysie décisionnelle détectée' });
+      risks.push({ type: 'decision_paralysis', level: 'medium', label: "Tu hésites, et c'est normal. On peut avancer une petite étape à la fois." });
     }
 
     return risks;
-  },
-
-  // 4. Market Reality Check (Mock integration)
-  async checkMarketReality(jobTitle) {
-    // In real app, query ROME/France Travail API here
-    // Returning mock data for UI visualization
-    const score = Math.floor(Math.random() * 40) + 60; // 60-100
-    return {
-      score,
-      trend: score > 75 ? 'up' : 'stable',
-      demand: score > 80 ? 'very_high' : 'medium',
-      message: score > 80 
-        ? "Ce métier est en forte tension. C'est le moment idéal."
-        : "Marché stable, la différenciation sera clé."
-    };
   }
 };

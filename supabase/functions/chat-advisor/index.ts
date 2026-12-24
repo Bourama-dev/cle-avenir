@@ -3,6 +3,7 @@ import {
   buildInterviewRequest, createCredit, getQuota, sanitizeConfig, sanitizeTurns, useCredit,
 } from './interview.ts';
 import { anonymousKey, CHAT_LIMIT_REPLY, consumeChatMessage } from './limits.ts';
+import { extractProfileUpdates } from './profile.ts';
 
 const CHAT_MODES = ['career_advisor', 'learning_coach', 'interview_coach'];
 
@@ -363,111 +364,6 @@ STYLE DE RÉPONSE:
 MÉMOIRE CONVERSATIONNELLE: Tu te souviens de toute la conversation. Utilise le contexte précédent.`;
 }
 
-// ── Profile extraction from conversation ─────────────────────────────────────
-// Analyzes both the user message AND Cléo's reply to detect profile info.
-// Returns null if nothing is found.
-function extractProfileUpdates(
-  userMessage: string,
-  reply: string
-): Record<string, unknown> | null {
-  const combined = `${userMessage} ${reply}`;
-  const lower = combined.toLowerCase();
-  const updates: Record<string, unknown> = {};
-
-  // ── Career goal ──────────────────────────────────────────────────────────
-  const goalPatterns = [
-    /(?:je vise|je veux devenir|je voudrais être|je souhaite devenir|je vise le poste de|mon objectif est d(?:e|')|je vise un poste de)\s+([^.!?,\n]{3,60})/i,
-    /(?:mon projet(?:\s+professionnel)?\s+(?:est|:))\s+([^.!?,\n]{3,60})/i,
-    /(?:objectif\s*(?:professionnel)?\s*:)\s*([^.!?,\n]{3,60})/i,
-    /(?:devenir|être)\s+(développeur|médecin|infirmier|avocat|comptable|designer|architecte|ingénieur|professeur|enseignant|chef de projet|directeur|manager|commercial|marketing|data scientist|analyste)[^.!?,\n]{0,40}/i,
-  ];
-  for (const pattern of goalPatterns) {
-    const match = combined.match(pattern);
-    if (match) {
-      updates.main_goal = match[1].trim();
-      break;
-    }
-  }
-
-  // ── Location ────────────────────────────────────────────────────────────
-  const locationPatterns = [
-    /(?:j'habite\s+(?:à|en)|je vis\s+(?:à|en)|je suis\s+(?:basé|situé)(?:e)?\s+(?:à|en)|je réside\s+(?:à|en))\s+([A-ZÀ-Ÿa-zà-ÿ][a-zà-ÿ\-]+(?:\s[A-ZÀ-Ÿ][a-zà-ÿ\-]+)?)/i,
-    /(?:je suis de|originaire de|ma ville est)\s+([A-ZÀ-Ÿa-zà-ÿ][a-zà-ÿ\-]+(?:\s[A-ZÀ-Ÿ][a-zà-ÿ\-]+)?)/i,
-  ];
-  for (const pattern of locationPatterns) {
-    const match = combined.match(pattern);
-    if (match) {
-      updates.location = match[1].trim();
-      break;
-    }
-  }
-
-  // ── Education level ──────────────────────────────────────────────────────
-  if (/bac\s*\+\s*5|master\s*2|m2\b|doctorat|phd|grande\s+école/i.test(lower)) {
-    updates.education_level = 'bac+5';
-  } else if (/master\s*1|m1\b|bac\s*\+\s*4/i.test(lower)) {
-    updates.education_level = 'bac+4';
-  } else if (/licence|bachelor|bac\s*\+\s*3/i.test(lower)) {
-    updates.education_level = 'bac+3';
-  } else if (/\bbts\b|\bdut\b|\biut\b|bac\s*\+\s*2/i.test(lower)) {
-    updates.education_level = 'bac+2';
-  } else if (/\bbac\b|terminale\b/i.test(lower) && !/bac\s*\+/i.test(lower)) {
-    updates.education_level = 'bac';
-  } else if (/cap\b|bep\b/i.test(lower)) {
-    updates.education_level = 'cap_bep';
-  }
-
-  // ── Salary expectations ──────────────────────────────────────────────────
-  const salaryPatterns = [
-    /(\d{1,3})\s*k\s*(?:€|euros?)/i,           // "35k€" or "35 k euros"
-    /(\d{4,6})\s*(?:€|euros?)/i,                 // "35000€" or "35000 euros"
-    /salaire\s+(?:de\s+|souhaité\s+)?(\d[\d\s]*)\s*(?:k|000)?\s*(?:€|euros?)/i,
-  ];
-  for (const pattern of salaryPatterns) {
-    const match = combined.match(pattern);
-    if (match) {
-      let amount = parseInt(match[1].replace(/\s/g, ''));
-      if (amount < 1000) amount *= 1000; // "35k" → 35000
-      if (amount >= 15000 && amount <= 250000) {
-        updates.constraints = { salary_expectations: amount };
-        break;
-      }
-    }
-  }
-
-  // ── Technical skills (from user message only, not Cléo's response) ──────
-  const skillKeywords: Record<string, string> = {
-    python: 'Python', javascript: 'JavaScript', typescript: 'TypeScript',
-    react: 'React', vue: 'Vue.js', angular: 'Angular',
-    'node.js': 'Node.js', nodejs: 'Node.js',
-    sql: 'SQL', postgresql: 'PostgreSQL', mysql: 'MySQL',
-    java: 'Java', php: 'PHP', 'c#': 'C#', 'c++': 'C++',
-    excel: 'Excel', powerpoint: 'PowerPoint', word: 'Word',
-    photoshop: 'Photoshop', illustrator: 'Illustrator', figma: 'Figma',
-    html: 'HTML', css: 'CSS',
-    docker: 'Docker', git: 'Git', linux: 'Linux',
-    marketing: 'Marketing', 'seo': 'SEO', 'crm': 'CRM',
-    comptabilité: 'Comptabilité', gestion: 'Gestion', management: 'Management',
-  };
-  const userLower = userMessage.toLowerCase();
-  const detectedSkills = Object.entries(skillKeywords)
-    .filter(([keyword]) => userLower.includes(keyword))
-    .map(([, label]) => label);
-  if (detectedSkills.length > 0) {
-    updates.skills = detectedSkills;
-  }
-
-  // ── Interests ────────────────────────────────────────────────────────────
-  const interestMatch = userMessage.match(
-    /(?:je m'intéresse|j'aime|je suis passionné par|ma passion est|j'adore)\s+([^.!?,\n]{3,50})/i
-  );
-  if (interestMatch) {
-    updates.interests = [interestMatch[1].trim()];
-  }
-
-  return Object.keys(updates).length > 0 ? updates : null;
-}
-
 // ── Generate smart suggestions ────────────────────────────────────────────────
 function generateSuggestions(mode: string, context: Record<string, unknown>): string[] {
   const profile = (context?.profile ?? {}) as Record<string, unknown>;
@@ -665,7 +561,7 @@ Deno.serve(async (req) => {
     }
 
     // ── Extract profile updates from conversation ──────────────────────────
-    const rawUpdates = extractProfileUpdates(message, reply);
+    const rawUpdates = extractProfileUpdates(message);
     let profileUpdates: Record<string, unknown> | null = null;
     if (rawUpdates) {
       const clean: Record<string, unknown> = {};

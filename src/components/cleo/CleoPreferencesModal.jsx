@@ -12,7 +12,7 @@ export const DEFAULT_PREFERENCES = {
   defaultMode: 'career_advisor',
   responseStyle: 'balanced',   // 'concise' | 'balanced' | 'detailed'
   autoProfileUpdate: true,
-  ttsAutoPlay: true,
+  readAloud: false,
   language: 'fr',
 };
 
@@ -89,6 +89,13 @@ const CleoPreferencesModal = ({ isOpen, onClose }) => {
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   const update = (key, value) => setPrefs(p => ({ ...p, [key]: value }));
 
   const handleSave = () => {
@@ -123,13 +130,18 @@ const CleoPreferencesModal = ({ isOpen, onClose }) => {
             onClick={onClose}
           />
 
-          {/* Modal */}
+          {/* Centered by this flex wrapper: framer-motion writes its own
+              `transform` on the panel, which would cancel -translate-x/y-1/2. */}
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cleo-prefs-title"
             initial={{ opacity: 0, scale: 0.96, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white rounded-2xl shadow-2xl z-50 overflow-hidden max-h-[90vh] flex flex-col"
+            className="pointer-events-auto w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden max-h-full flex flex-col"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-violet-600 to-indigo-600 text-white shrink-0">
@@ -138,11 +150,11 @@ const CleoPreferencesModal = ({ isOpen, onClose }) => {
                   <Sliders className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="font-bold text-base text-white">Préférences IA</h2>
+                  <h2 id="cleo-prefs-title" className="font-bold text-base text-white">Préférences IA</h2>
                   <p className="text-xs text-indigo-200">Personnalise le comportement de Cléo</p>
                 </div>
               </div>
-              <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/20 transition-colors">
+              <button onClick={onClose} aria-label="Fermer" className="p-2 rounded-lg hover:bg-white/20 transition-colors">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -224,9 +236,9 @@ const CleoPreferencesModal = ({ isOpen, onClose }) => {
                   />
                   <ToggleRow
                     label="Synthèse vocale automatique"
-                    description="Lis les réponses de Cléo à voix haute"
-                    checked={prefs.ttsAutoPlay}
-                    onChange={v => update('ttsAutoPlay', v)}
+                    description="Cléo lit ses réponses à voix haute"
+                    checked={prefs.readAloud}
+                    onChange={v => update('readAloud', v)}
                   />
                 </div>
               </div>
@@ -260,6 +272,7 @@ const CleoPreferencesModal = ({ isOpen, onClose }) => {
               </div>
             </div>
           </motion.div>
+          </div>
         </>
       )}
     </AnimatePresence>,
