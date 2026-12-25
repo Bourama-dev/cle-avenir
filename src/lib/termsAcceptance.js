@@ -2,7 +2,7 @@ import { supabase } from '@/lib/customSupabaseClient';
 
 /** Versions écrites dans /terms et /privacy, utilisées tant qu'aucun texte n'est publié en base. */
 export const TERMS_VERSION = '3.1';
-export const PRIVACY_VERSION = '2.0';
+export const PRIVACY_VERSION = '2.1';
 
 /** Versions que l'utilisateur peut lire en ce moment (un texte publié en base remplace la page). */
 export const currentLegalVersions = async () => {

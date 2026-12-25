@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PageHelmet from '@/components/SEO/PageHelmet';
-import { Shield, Lock, Eye, Database, UserCheck, Trash2, Mail, ChevronRight, ArrowLeft, CheckCircle } from 'lucide-react';
+import { Shield, Lock, Eye, Database, UserCheck, Trash2, Mail, MessageCircle, ChevronRight, ArrowLeft, CheckCircle } from 'lucide-react';
 import { PRIVACY_VERSION } from '@/lib/termsAcceptance';
 import { useLegalDocument } from '@/hooks/useLegalDocument';
 import DynamicLegalContent from '@/components/legal/DynamicLegalContent';
@@ -10,10 +10,19 @@ import { AnimatedSection, AnimatedItem } from '@/components/ui/AnimatedSection';
 const sections = [
   { id: 'collecte', icon: Database, label: 'Donnees collectees' },
   { id: 'utilisation', icon: Eye, label: 'Utilisation' },
+  { id: 'cleo', icon: MessageCircle, label: 'Cléo (IA)' },
   { id: 'protection', icon: Lock, label: 'Protection' },
   { id: 'droits', icon: UserCheck, label: 'Vos droits' },
   { id: 'suppression', icon: Trash2, label: 'Suppression' },
   { id: 'contact', icon: Mail, label: 'Contact DPO' },
+];
+
+const cleoItems = [
+  { title: 'Une intelligence artificielle', desc: "Cléo est une IA. Elle peut se tromper et ne remplace ni un conseiller d'orientation ni un professionnel de santé. Évitez de lui confier des informations sensibles (santé, religion, opinions, vie intime)." },
+  { title: 'Ce qui est transmis pour répondre', desc: "Pour rédiger ses réponses, nous transmettons à OpenAI, prestataire situé aux États-Unis, donc hors de l'Union européenne : votre message, les derniers messages de la discussion, et, si vous êtes connecté, des éléments de votre profil (prénom, objectif, résultats du test, compétences, niveau d'études, métiers recommandés). Le simulateur d'entretien lui transmet aussi votre prénom, le poste ou l'offre visée et vos réponses." },
+  { title: 'Ce que fait OpenAI de ces données', desc: "Selon les conditions de son interface pour les entreprises, OpenAI n'utilise pas ces données pour entraîner ses modèles et peut les conserver jusqu'à 30 jours pour détecter les abus, ou plus longtemps si la loi l'y oblige." },
+  { title: 'Vos discussions et la mémoire de Cléo', desc: "Lorsque vous êtes connecté, vos discussions sont enregistrées dans votre compte. Pour ne pas vous reposer les mêmes questions, Cléo relit des extraits de vos discussions précédentes, qui sont alors eux aussi transmis à OpenAI. Vous pouvez couper cette mémoire dans les préférences de Cléo (réglage propre à chaque appareil). Une discussion que vous supprimez sort aussi de sa mémoire." },
+  { title: 'Lecture à voix haute', desc: "Elle est désactivée par défaut. Si vous l'activez, le texte des réponses de Cléo peut être transmis à ElevenLabs, prestataire de synthèse vocale, ou lu par la voix de votre navigateur." },
 ];
 
 const PrivacyPage = () => {
@@ -55,7 +64,7 @@ const PrivacyPage = () => {
           </AnimatedItem>
           <AnimatedItem>
             <div className="inline-flex items-center gap-2 bg-violet-500/10 border border-violet-500/20 rounded-full px-4 py-2 text-violet-300 text-sm font-medium mb-6">
-              <Shield className="w-4 h-4" /> Mise a jour — Avril 2026
+              <Shield className="w-4 h-4" /> Mise a jour — Décembre 2026
             </div>
           </AnimatedItem>
           <AnimatedItem>
@@ -70,7 +79,7 @@ const PrivacyPage = () => {
           </AnimatedItem>
           <AnimatedItem>
             <div className="flex flex-wrap justify-center gap-8 mt-12">
-              {[{value:'RGPD',label:'Conforme'},{value:'100%',label:'Donnees en UE'},{value:'30j',label:'Delai reponse'},{value:'AES-256',label:'Chiffrement'}].map(s => (
+              {[{value:'RGPD',label:'Conforme'},{value:'UE',label:'Hébergement'},{value:'30j',label:'Delai reponse'},{value:'AES-256',label:'Chiffrement'}].map(s => (
                 <div key={s.value} className="text-center">
                   <div className="text-2xl font-black text-violet-300">{s.value}</div>
                   <div className="text-xs text-slate-500 mt-1 uppercase tracking-wider">{s.label}</div>
@@ -153,9 +162,27 @@ const PrivacyPage = () => {
         </AnimatedSection>
 
         <AnimatedSection>
+          <section id="cleo" className="scroll-mt-20">
+            <AnimatedItem>
+              <SectionHeader icon={MessageCircle} title="Cléo, notre assistante IA" gradient="from-blue-500 to-violet-500" number="03" />
+            </AnimatedItem>
+            <div className="mt-8 space-y-4">
+              {cleoItems.map((item) => (
+                <AnimatedItem key={item.title}>
+                  <div className="p-5 bg-white/[0.03] border border-white/[0.06] rounded-2xl">
+                    <h3 className="font-semibold text-white mb-1">{item.title}</h3>
+                    <p className="text-sm text-slate-400 leading-relaxed">{item.desc}</p>
+                  </div>
+                </AnimatedItem>
+              ))}
+            </div>
+          </section>
+        </AnimatedSection>
+
+        <AnimatedSection>
           <section id="protection" className="scroll-mt-20">
             <AnimatedItem>
-              <SectionHeader icon={Lock} title="Protection et securite" gradient="from-blue-500 to-cyan-500" number="03" />
+              <SectionHeader icon={Lock} title="Protection et securite" gradient="from-blue-500 to-cyan-500" number="04" />
             </AnimatedItem>
             <div className="mt-8 grid md:grid-cols-3 gap-4">
               {[
@@ -181,7 +208,7 @@ const PrivacyPage = () => {
         <AnimatedSection>
           <section id="droits" className="scroll-mt-20">
             <AnimatedItem>
-              <SectionHeader icon={UserCheck} title="Vos droits RGPD" gradient="from-cyan-500 to-teal-500" number="04" />
+              <SectionHeader icon={UserCheck} title="Vos droits RGPD" gradient="from-cyan-500 to-teal-500" number="05" />
             </AnimatedItem>
             <div className="mt-8 space-y-3">
               {[
@@ -218,7 +245,7 @@ const PrivacyPage = () => {
         <AnimatedSection>
           <section id="suppression" className="scroll-mt-20">
             <AnimatedItem>
-              <SectionHeader icon={Trash2} title="Suppression de vos donnees" gradient="from-teal-500 to-emerald-500" number="05" />
+              <SectionHeader icon={Trash2} title="Suppression de vos donnees" gradient="from-teal-500 to-emerald-500" number="06" />
             </AnimatedItem>
             <div className="mt-8 space-y-4">
               {[
@@ -250,7 +277,7 @@ const PrivacyPage = () => {
         <AnimatedSection>
           <section id="contact" className="scroll-mt-20">
             <AnimatedItem>
-              <SectionHeader icon={Mail} title="Contact DPO" gradient="from-emerald-500 to-violet-500" number="06" />
+              <SectionHeader icon={Mail} title="Contact DPO" gradient="from-emerald-500 to-violet-500" number="07" />
             </AnimatedItem>
             <AnimatedItem>
               <div className="mt-8 p-8 bg-gradient-to-br from-violet-900/20 to-indigo-900/20 border border-violet-500/20 rounded-3xl">
@@ -275,7 +302,7 @@ const PrivacyPage = () => {
 
       </div>
       <div className="border-t border-white/5 py-8 px-6 text-center">
-        <p className="text-slate-600 text-sm">Politique de confidentialite CleAvenir — v{PRIVACY_VERSION} — Avril 2026 — RGPD (UE) 2016/679</p>
+        <p className="text-slate-600 text-sm">Politique de confidentialite CleAvenir — v{PRIVACY_VERSION} — Décembre 2026 — RGPD (UE) 2016/679</p>
       </div>
     </div>
     </DynamicLegalContent>
