@@ -3702,9 +3702,9 @@
     "semantic_hash": ""
   },
   "src/pages/FormationDetailPage.jsx": {
-    "mtime": 1798057119.1171012,
-    "seen": 1798057702.181989,
-    "ast_hash": "60a1cc2654bfa9d2f2bab462a903484d",
+    "mtime": 1798189433.6778557,
+    "seen": 1798189672.6766818,
+    "ast_hash": "efd29b500f92581733d3781677b0f992",
     "semantic_hash": ""
   },
   "src/pages/FormationsPage.jsx": {
@@ -3834,9 +3834,9 @@
     "semantic_hash": ""
   },
   "src/pages/PrivacyPage.jsx": {
-    "mtime": 1798057119.1171012,
-    "seen": 1798057702.182017,
-    "ast_hash": "bfd5dd9c21cbf3f33e2e622e8c962282",
+    "mtime": 1798189531.2767217,
+    "seen": 1798189672.6767054,
+    "ast_hash": "23e421c3ee8ef72aac37662465e7b79f",
     "semantic_hash": ""
   },
   "src/pages/ProfilePage.jsx": {
@@ -4584,9 +4584,9 @@
     "semantic_hash": ""
   },
   "src/services/formationService.js": {
-    "mtime": 1798057119.12468,
-    "seen": 1798057702.1822236,
-    "ast_hash": "033aa421eacbd5a3e3fe7859bab4e8b4",
+    "mtime": 1798189433.6778557,
+    "seen": 1798189672.676823,
+    "ast_hash": "9a223978a9a6f310a98735eb8c5cc378",
     "semantic_hash": ""
   },
   "src/services/franceTravail.js": {
@@ -5946,9 +5946,9 @@
     "semantic_hash": ""
   },
   "src/lib/termsAcceptance.js": {
-    "mtime": 1798057119.116414,
-    "seen": 1798057702.1819386,
-    "ast_hash": "33de502a75c13817ea4a6b9cbb3b3870",
+    "mtime": 1798189531.2768683,
+    "seen": 1798189672.676613,
+    "ast_hash": "312c0b561cb23853601cdd27fe27ed0c",
     "semantic_hash": ""
   },
   "src/components/YouTubeVideo.jsx": {
