@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/customSupabaseClient';
+import { loadPreferences } from '@/components/cleo/CleoPreferencesModal';
 
 export const AICoachService = {
   
@@ -54,7 +55,8 @@ export const AICoachService = {
       body: { 
         message: content, 
         history: history, 
-        user_id: userId 
+        user_id: userId,
+        context: { memory: loadPreferences().memory }
       }
     });
 

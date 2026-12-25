@@ -20,8 +20,8 @@ const PlansPage = () => {
   return (
     <div className="min-h-screen bg-slate-50 font-sans flex flex-col">
       <PageHelmet
-        title="CléAvenir est 100% gratuit"
-        description="CléAvenir est entièrement gratuit : test d'orientation, analyse détaillée, plan d'action et coach IA, sans aucune limite ni carte bancaire."
+        title="Accès à CléAvenir"
+        description="Tout ce qui est inclus dans CléAvenir : test d'orientation, analyse détaillée, plan d'action et coach IA, sans aucune limite ni carte bancaire."
         keywords="gratuit, orientation professionnelle, test métier, formations, CléAvenir"
         breadcrumbs={[{ name: 'Accueil', url: '/' }, { name: 'Nos offres', url: '/plans' }]}
       />
@@ -33,7 +33,7 @@ const PlansPage = () => {
               <Sparkles className="h-8 w-8 text-violet-600" />
             </div>
             <TextReveal
-              text="CléAvenir est 100% gratuit"
+              text="Tout CléAvenir, sans abonnement"
               as="h1"
               className="text-4xl font-bold text-slate-900 mb-4"
             />

@@ -1,14 +1,13 @@
 # CléAvenir — Trouve ta voie avec l'intelligence artificielle
 
-> Orientation personnalisée, analyse IA de ton profil, fiches métiers et formations — tout au même endroit, 100 % gratuit.
+> Orientation personnalisée, analyse IA de ton profil, fiches métiers et formations — tout au même endroit.
 
 ## Test d'orientation gratuit
 
 Fais le test d'orientation IA en 5 minutes et découvre les métiers qui te correspondent vraiment.
 
-- Test sans inscription
+- Test en 5 minutes
 - Résultat immédiat
-- 100 % gratuit
 
 [Faire le test gratuit](https://www.cleavenir.com/test) · [Comment ça marche ?](https://www.cleavenir.com/how-it-works)
 

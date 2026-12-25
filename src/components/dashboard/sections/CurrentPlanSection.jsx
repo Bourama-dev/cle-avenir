@@ -19,12 +19,12 @@ const CurrentPlanContent = () => (
         <div className="flex items-center gap-2">
           <h3 className="text-3xl font-bold mb-1 flex items-center gap-2">
             <Sparkles className="h-6 w-6 text-violet-500" />
-            100% Gratuit
+            Accès complet
           </h3>
         </div>
 
         <p className="text-sm text-slate-500">
-          Accès complet et illimité à toutes les fonctionnalités de CléAvenir.
+          Toutes les fonctionnalités de CléAvenir, sans limite.
         </p>
       </div>
     </CardContent>

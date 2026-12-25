@@ -1,6 +1,20 @@
 import { supabase } from '@/lib/customSupabaseClient';
 import { profilingService } from '@/services/profilingService';
 
+// Titles given automatically at creation: the sidebar shows the subject of the
+// discussion instead, until the user renames it.
+const GENERIC_TITLES = new Set(['Nouvelle session', 'Nouvelle discussion', 'Conversation Cléo', '']);
+const GREETING = /^(?:bonjour|bonsoir|salut|coucou|hello|hey|yo|cc|slt|bjr)(?:\s+(?:cl[ée]o|toi|à toi))?[\s!.,?]*$/i;
+
+/** Discussion title from its first message that is more than a greeting. */
+export function titleFromMessages(contents) {
+  const subject = contents.map(c => String(c || '').replace(/\s+/g, ' ').trim()).find(c => c && !GREETING.test(c));
+  if (!subject) return 'Nouvelle discussion';
+  if (subject.length <= 48) return subject;
+  const cut = subject.slice(0, 48);
+  return `${cut.slice(0, cut.lastIndexOf(' ') > 24 ? cut.lastIndexOf(' ') : 48)}…`;
+}
+
 export const cleoService = {
 
   // ── Session management ─────────────────────────────────────────────────────
@@ -28,7 +42,21 @@ export const cleoService = {
       .order('updated_at', { ascending: false });
 
     if (error) throw error;
-    return data || [];
+    const sessions = data || [];
+
+    const untitled = sessions.filter(s => GENERIC_TITLES.has((s.title || '').trim())).map(s => s.id);
+    if (untitled.length === 0) return sessions;
+
+    const { data: userMessages } = await supabase
+      .from('chat_messages')
+      .select('session_id, content')
+      .in('session_id', untitled)
+      .eq('role', 'user')
+      .order('created_at', { ascending: true });
+
+    return sessions.map(s => (untitled.includes(s.id)
+      ? { ...s, title: titleFromMessages((userMessages || []).filter(m => m.session_id === s.id).map(m => m.content)) }
+      : s));
   },
 
   async deleteSession(sessionId) {
@@ -50,11 +78,12 @@ export const cleoService = {
 
   async getHistory(sessionId) {
     if (!sessionId) return [];
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('chat_messages')
       .select('*')
       .eq('session_id', sessionId)
       .order('created_at', { ascending: true });
+    if (error) throw error;
     return data || [];
   },
 
@@ -157,9 +186,9 @@ export const cleoService = {
     const { data, error } = await supabase.functions.invoke('chat-advisor', {
       body: {
         message,
-        history: history.slice(-10),
+        history: history.slice(-40),
         userId,
-        context: { profile: context?.profile, risks: context?.risks, responseStyle: context?.responseStyle },
+        context: { profile: context?.profile, risks: context?.risks, responseStyle: context?.responseStyle, memory: context?.memory },
         mode
       }
     });
@@ -198,7 +227,7 @@ export const cleoService = {
       'location', 'skills', 'interests', 'constraints',
     ]);
 
-    if (data.profileUpdates && userId) {
+    if (data.profileUpdates && userId && context?.autoProfileUpdate !== false) {
       const safe = Object.fromEntries(
         Object.entries(data.profileUpdates).filter(([k]) => ALLOWED_PROFILE_FIELDS.has(k))
       );

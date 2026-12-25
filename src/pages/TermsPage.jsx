@@ -138,7 +138,7 @@ const TermsPage = () => {
             <div className="mt-8">
               <div className="grid gap-4 mb-8 max-w-md">
                 {[
-                  {name:'CleAvenir',price:'0 EUR',color:'border-violet-500',badge:'100% gratuit',features:['Test d orientation et resultats complets','Plan d action personnalise','Cleo IA et simulation entretien','CV et lettres de motivation','Metiers, formations et offres']},
+                  {name:'CleAvenir',price:'0 EUR',color:'border-violet-500',badge:'Gratuit',features:['Test d orientation et resultats complets','Plan d action personnalise','Cleo IA et simulation entretien','CV et lettres de motivation','Metiers, formations et offres']},
                 ].map(plan => (
                   <AnimatedItem key={plan.name}>
                     <div className={`relative p-6 bg-white/[0.03] border rounded-2xl ${plan.color}`}>

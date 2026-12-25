@@ -79,6 +79,7 @@ export const activityService = {
         ...act,
         status: userProgress ? userProgress.status : 'available',
         score: userProgress?.score || 0,
+        completed_at: userProgress?.completed_at || null,
         user_activity_id: userProgress?.id
       };
     });
@@ -95,6 +96,7 @@ export const activityService = {
         ...a,
         status: localProgress[a.id]?.status || 'available',
         score: localProgress[a.id]?.score || 0,
+        completed_at: localProgress[a.id]?.completed_at || null,
       }));
 
     return [...dbActivities, ...localActivities];

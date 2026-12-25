@@ -3,6 +3,9 @@ import {
   buildInterviewRequest, createCredit, getQuota, sanitizeConfig, sanitizeTurns, useCredit,
 } from './interview.ts';
 import { anonymousKey, CHAT_LIMIT_REPLY, consumeChatMessage } from './limits.ts';
+import { loadMemory, memoryPrompt } from './memory.ts';
+import { extractProfileUpdates } from './profile.ts';
+import { givesHelp, HELP_REPLY, isDistress, SAFETY_RULES, withHelp } from './safety.ts';
 
 const CHAT_MODES = ['career_advisor', 'learning_coach', 'interview_coach'];
 
@@ -34,6 +37,10 @@ function capContext(v: unknown, depth = 0): unknown {
   return v;
 }
 
+// What is sent to the model of the current discussion, newest first.
+const MAX_HISTORY = 40;
+const MAX_HISTORY_CHARS = 24000;
+
 const INTERVIEW_LINK = "[Lancer le simulateur d'entretien](/interview)";
 
 const CORS = {
@@ -52,6 +59,8 @@ function json(body: unknown, status = 200) {
 // ── Site-data tools (function calling) ────────────────────────────────────────
 // Lets Cléo look up real, current site content instead of relying only on the
 // static "SITE CONTEXT" blurb and the user's own profile.
+const FORMATION_LEVELS = ['CAP', 'BAC', 'BAC+2', 'BAC+3', 'BAC+5'];
+
 const TOOLS = [
   {
     type: 'function',
@@ -85,12 +94,13 @@ const TOOLS = [
     type: 'function',
     function: {
       name: 'search_formations',
-      description: "Recherche des formations réelles (titre, organisme, ville, coût, niveau requis, débouchés) dans la base CléAvenir. Utilise ceci dès qu'on te demande des formations, écoles, ou comment se former à un métier.",
+      description: "Recherche des formations réelles en France (CAP, bac, BTS, BUT, licences, écoles) avec l'établissement et la ville, dans la base CléAvenir (sources : ONISEP et Parcoursup). Utilise ceci dès qu'on te demande des formations, écoles, ou comment se former à un métier.",
       parameters: {
         type: 'object',
         properties: {
-          query: { type: 'string', description: 'Mot-clé (intitulé de formation ou métier visé)' },
-          city: { type: 'string', description: 'Ville ou région pour filtrer (optionnel)' },
+          query: { type: 'string', description: 'Domaine ou diplôme en 1 à 3 mots, comme dans un intitulé officiel (ex: "informatique", "CAP cuisine", "infirmier"). Traduis un métier en domaine ("développeur web" → "informatique") et écris les sigles en toutes lettres (STAPS → "activités physiques sportives"), sauf BTS, BUT et CAP. Pas de ville ici.' },
+          city: { type: 'string', description: 'Ville, département ou région en toutes lettres (optionnel)' },
+          level: { type: 'string', enum: FORMATION_LEVELS, description: 'Niveau obtenu à la fin de la formation, seulement si la personne en précise un (optionnel)' },
         },
         required: ['query'],
       },
@@ -111,6 +121,19 @@ const TOOLS = [
     },
   },
 ] as const;
+
+// Tells the model when the search had to be widened, so it never presents a
+// distant or loosely related course as an exact answer.
+function formationNote(first: Record<string, unknown> | undefined, city: unknown): { note?: string } {
+  if (!first) return { note: "Aucune formation trouvée dans la base : dis-le sans conclure qu'il n'en existe pas, n'en invente pas et propose un autre mot-clé." };
+  const notes: string[] = [];
+  if (city && first.zone !== 'ville') {
+    const where: Record<string, string> = { departement: 'dans le même département', region: 'dans la même région', france: 'ailleurs en France' };
+    notes.push(`Rien trouvé dans la ville demandée si c'en est une : ces formations sont ${where[String(first.zone)]}. Précise-le.`);
+  }
+  if (first.match === 'proche') notes.push('Aucun intitulé ne correspond exactement : présente-les comme des pistes proches.');
+  return notes.length ? { note: notes.join(' ') } : {};
+}
 
 // deno-lint-ignore no-explicit-any
 async function executeTool(sb: any, name: string, args: Record<string, unknown>): Promise<unknown> {
@@ -145,17 +168,15 @@ async function executeTool(sb: any, name: string, args: Record<string, unknown>)
     if (name === 'search_formations') {
       const q = safeQ(args.query);
       if (!q) return { error: 'query manquant' };
-      let query = sb
-        .from('formations_enriched')
-        .select('id, title, provider_name, description, cost, duration, required_education_level, location_city, region')
-        .eq('is_active', true)
-        .or(`title.ilike.%${q}%,description.ilike.%${q}%`)
-        .limit(5);
-      if (args.city) query = query.ilike('location_city', `%${safeQ(args.city)}%`);
-      const { data, error } = await query;
+      const { data, error } = await sb.rpc('search_formations', {
+        p_query: q,
+        p_place: safeQ(args.city) || null,
+        p_level: FORMATION_LEVELS.includes(String(args.level)) ? args.level : null,
+      });
       if (error) return { error: error.message };
-      const results = (data ?? []).map((f: Record<string, unknown>) => ({ ...f, url: `/formation/${f.id}` }));
-      return { results };
+      const rows = (data ?? []) as Record<string, unknown>[];
+      const results = rows.map(({ id, zone: _zone, match: _match, ...f }) => ({ ...f, url: `/formation/${id}` }));
+      return { ...formationNote(rows[0], args.city), results };
     }
 
     if (name === 'search_articles') {
@@ -293,9 +314,9 @@ SITE CONTEXT (CléAvenir):
 OUTILS DE RECHERCHE (utilise-les activement, ne réponds JAMAIS "je ne sais pas" sans avoir essayé) :
 - search_metiers : recherche des métiers réels par mot-clé
 - get_metier_detail : fiche complète d'un métier (à partir de son code)
-- search_formations : recherche des formations réelles (ville, coût, niveau requis)
+- search_formations : recherche des formations réelles (établissement, ville, niveau). Les masters n'y figurent pas : pour un bac+5 hors écoles, dis-le. Les formations de niveau CAP et bac n'y couvrent pas encore toute la France : si tu n'en trouves pas près de chez la personne, ne dis jamais qu'il n'y en a pas, dis que la base est en cours de remplissage et conseille de demander au CIO ou à l'établissement
 - search_articles : recherche dans les articles/actualités publiés du site
-Dès qu'une question porte sur un métier, une formation, un secteur ou un contenu du site, appelle l'outil correspondant avant de répondre plutôt que de deviner. Cite les informations trouvées (intitulé, code, ville, coût...) pour rester factuel.
+Dès qu'une question porte sur un métier, une formation, un secteur ou un contenu du site, appelle l'outil correspondant avant de répondre plutôt que de deviner. Cite les informations trouvées (intitulé, établissement, code, ville...) pour rester factuel.
 LIENS — règle stricte : quand un résultat d'outil contient un champ "url", recopie-le EXACTEMENT tel quel dans un lien Markdown, ex: [Voir la fiche métier](/metier/M1810). Ces URLs commencent TOUJOURS par /metier/ ou /formation/ (chemins internes CléAvenir). Il est INTERDIT de construire, deviner ou modifier une URL toi-même, et INTERDIT d'écrire un lien vers un site externe (meteojob.com, indeed.fr, pole-emploi.fr, ou tout domaine en https://...) — CléAvenir n'a pas de partenariat avec ces sites et un tel lien serait faux. Si un résultat n'a pas de champ "url" (ex: search_articles), ne mets aucun lien pour cet élément.
 `;
 
@@ -358,114 +379,7 @@ STYLE DE RÉPONSE:
 - Utilise **gras** pour les termes clés, listes à puces pour énumérer
 - Personnalise avec le prénom et le contexte du profil
 - Propose toujours une action concrète à la fin
-- Chaleureux et complice, jamais froid ni corporate
-
-MÉMOIRE CONVERSATIONNELLE: Tu te souviens de toute la conversation. Utilise le contexte précédent.`;
-}
-
-// ── Profile extraction from conversation ─────────────────────────────────────
-// Analyzes both the user message AND Cléo's reply to detect profile info.
-// Returns null if nothing is found.
-function extractProfileUpdates(
-  userMessage: string,
-  reply: string
-): Record<string, unknown> | null {
-  const combined = `${userMessage} ${reply}`;
-  const lower = combined.toLowerCase();
-  const updates: Record<string, unknown> = {};
-
-  // ── Career goal ──────────────────────────────────────────────────────────
-  const goalPatterns = [
-    /(?:je vise|je veux devenir|je voudrais être|je souhaite devenir|je vise le poste de|mon objectif est d(?:e|')|je vise un poste de)\s+([^.!?,\n]{3,60})/i,
-    /(?:mon projet(?:\s+professionnel)?\s+(?:est|:))\s+([^.!?,\n]{3,60})/i,
-    /(?:objectif\s*(?:professionnel)?\s*:)\s*([^.!?,\n]{3,60})/i,
-    /(?:devenir|être)\s+(développeur|médecin|infirmier|avocat|comptable|designer|architecte|ingénieur|professeur|enseignant|chef de projet|directeur|manager|commercial|marketing|data scientist|analyste)[^.!?,\n]{0,40}/i,
-  ];
-  for (const pattern of goalPatterns) {
-    const match = combined.match(pattern);
-    if (match) {
-      updates.main_goal = match[1].trim();
-      break;
-    }
-  }
-
-  // ── Location ────────────────────────────────────────────────────────────
-  const locationPatterns = [
-    /(?:j'habite\s+(?:à|en)|je vis\s+(?:à|en)|je suis\s+(?:basé|situé)(?:e)?\s+(?:à|en)|je réside\s+(?:à|en))\s+([A-ZÀ-Ÿa-zà-ÿ][a-zà-ÿ\-]+(?:\s[A-ZÀ-Ÿ][a-zà-ÿ\-]+)?)/i,
-    /(?:je suis de|originaire de|ma ville est)\s+([A-ZÀ-Ÿa-zà-ÿ][a-zà-ÿ\-]+(?:\s[A-ZÀ-Ÿ][a-zà-ÿ\-]+)?)/i,
-  ];
-  for (const pattern of locationPatterns) {
-    const match = combined.match(pattern);
-    if (match) {
-      updates.location = match[1].trim();
-      break;
-    }
-  }
-
-  // ── Education level ──────────────────────────────────────────────────────
-  if (/bac\s*\+\s*5|master\s*2|m2\b|doctorat|phd|grande\s+école/i.test(lower)) {
-    updates.education_level = 'bac+5';
-  } else if (/master\s*1|m1\b|bac\s*\+\s*4/i.test(lower)) {
-    updates.education_level = 'bac+4';
-  } else if (/licence|bachelor|bac\s*\+\s*3/i.test(lower)) {
-    updates.education_level = 'bac+3';
-  } else if (/\bbts\b|\bdut\b|\biut\b|bac\s*\+\s*2/i.test(lower)) {
-    updates.education_level = 'bac+2';
-  } else if (/\bbac\b|terminale\b/i.test(lower) && !/bac\s*\+/i.test(lower)) {
-    updates.education_level = 'bac';
-  } else if (/cap\b|bep\b/i.test(lower)) {
-    updates.education_level = 'cap_bep';
-  }
-
-  // ── Salary expectations ──────────────────────────────────────────────────
-  const salaryPatterns = [
-    /(\d{1,3})\s*k\s*(?:€|euros?)/i,           // "35k€" or "35 k euros"
-    /(\d{4,6})\s*(?:€|euros?)/i,                 // "35000€" or "35000 euros"
-    /salaire\s+(?:de\s+|souhaité\s+)?(\d[\d\s]*)\s*(?:k|000)?\s*(?:€|euros?)/i,
-  ];
-  for (const pattern of salaryPatterns) {
-    const match = combined.match(pattern);
-    if (match) {
-      let amount = parseInt(match[1].replace(/\s/g, ''));
-      if (amount < 1000) amount *= 1000; // "35k" → 35000
-      if (amount >= 15000 && amount <= 250000) {
-        updates.constraints = { salary_expectations: amount };
-        break;
-      }
-    }
-  }
-
-  // ── Technical skills (from user message only, not Cléo's response) ──────
-  const skillKeywords: Record<string, string> = {
-    python: 'Python', javascript: 'JavaScript', typescript: 'TypeScript',
-    react: 'React', vue: 'Vue.js', angular: 'Angular',
-    'node.js': 'Node.js', nodejs: 'Node.js',
-    sql: 'SQL', postgresql: 'PostgreSQL', mysql: 'MySQL',
-    java: 'Java', php: 'PHP', 'c#': 'C#', 'c++': 'C++',
-    excel: 'Excel', powerpoint: 'PowerPoint', word: 'Word',
-    photoshop: 'Photoshop', illustrator: 'Illustrator', figma: 'Figma',
-    html: 'HTML', css: 'CSS',
-    docker: 'Docker', git: 'Git', linux: 'Linux',
-    marketing: 'Marketing', 'seo': 'SEO', 'crm': 'CRM',
-    comptabilité: 'Comptabilité', gestion: 'Gestion', management: 'Management',
-  };
-  const userLower = userMessage.toLowerCase();
-  const detectedSkills = Object.entries(skillKeywords)
-    .filter(([keyword]) => userLower.includes(keyword))
-    .map(([, label]) => label);
-  if (detectedSkills.length > 0) {
-    updates.skills = detectedSkills;
-  }
-
-  // ── Interests ────────────────────────────────────────────────────────────
-  const interestMatch = userMessage.match(
-    /(?:je m'intéresse|j'aime|je suis passionné par|ma passion est|j'adore)\s+([^.!?,\n]{3,50})/i
-  );
-  if (interestMatch) {
-    updates.interests = [interestMatch[1].trim()];
-  }
-
-  return Object.keys(updates).length > 0 ? updates : null;
+- Chaleureux et complice, jamais froid ni corporate`;
 }
 
 // ── Generate smart suggestions ────────────────────────────────────────────────
@@ -591,9 +505,12 @@ Deno.serve(async (req) => {
     if (!message) return json({ error: 'Missing message' }, 400);
     const chatMode = CHAT_MODES.includes(mode) ? mode : 'career_advisor';
 
+    let distress = isDistress(message);
+
     // ── Anti-abuse limit on Cléo messages ──────────────────────────────────
     const allowed = await consumeChatMessage(sb, userId, userId ? null : await anonymousKey(req));
     if (!allowed) {
+      if (distress) return json({ reply: HELP_REPLY, suggestions: [] });
       return json({ reply: CHAT_LIMIT_REPLY, suggestions: ['Explorer les métiers', 'Trouver une formation'], limited: true });
     }
 
@@ -629,12 +546,14 @@ Deno.serve(async (req) => {
     // The system prompt is always built here: a client-supplied one would turn
     // this endpoint into a free general-purpose LLM proxy.
     const style = RESPONSE_STYLES[context.responseStyle as string] ?? RESPONSE_STYLES.normal;
-    const systemPrompt = `${buildSystemPrompt(chatMode, enrichedContext)}\n\n${lengthRule(style)}`;
-
+    let historyChars = 0;
     const historyMessages = (history as { role: string; content: string }[])
-      .slice(-12)
+      .slice(-MAX_HISTORY)
       .filter(m => typeof m?.content === 'string' && m.content.trim())
-      .map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content.slice(0, 4000) }));
+      .map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content.slice(0, 4000) }))
+      .reverse()
+      .filter(m => (historyChars += m.content.length) <= MAX_HISTORY_CHARS)
+      .reverse();
 
     const cleanHistory: { role: string; content: string }[] = [];
     for (const msg of historyMessages) {
@@ -649,6 +568,14 @@ Deno.serve(async (req) => {
 
     const allMessages = [...cleanHistory, { role: 'user', content: message }];
 
+    // Earlier discussions, unless the user turned the memory off.
+    const memory = userId && sb && context.memory !== false
+      ? await loadMemory(sb, userId, [message, ...historyMessages.map((m) => m.content)])
+      : '';
+    const systemPrompt = [
+      buildSystemPrompt(chatMode, enrichedContext), memoryPrompt(memory), SAFETY_RULES, lengthRule(style),
+    ].join('\n\n');
+
     // ── Call AI ────────────────────────────────────────────────────────────
     let reply: string;
 
@@ -656,16 +583,27 @@ Deno.serve(async (req) => {
       console.warn('[chat-advisor] OPENAI_API_KEY not set — returning fallback');
       reply = `Salut ! Je suis Cléo, ton coach de carrière. Pour activer toutes mes capacités, l'administrateur doit configurer la clé OPENAI_API_KEY dans les variables d'environnement Supabase. En attendant, explore le catalogue de métiers et passe ton test d'orientation ! 🚀`;
     } else {
-      reply = await callOpenAI(anthropicKey, systemPrompt, allMessages, sb);
+      try {
+        reply = await callOpenAI(anthropicKey, systemPrompt, allMessages, sb);
+      } catch (err) {
+        if (!distress) throw err;
+        console.error('[chat-advisor] Error:', err);
+        reply = HELP_REPLY;
+      }
+      // Distress in words isDistress() can't list: the model gave the helpline.
+      distress ||= givesHelp(reply);
       // The interview coach always points to the simulator, whether or not
       // the model remembered to add the link.
-      if (chatMode === 'interview_coach' && !reply.includes('](/interview)')) {
+      if (chatMode === 'interview_coach' && !distress && !reply.includes('](/interview)')) {
         reply = `${reply.trim()}\n\n👉 ${INTERVIEW_LINK}`;
       }
     }
 
+    // Nothing else than help: no profile update, no career suggestion.
+    if (distress) return json({ reply: withHelp(reply), suggestions: [], profileUpdates: null });
+
     // ── Extract profile updates from conversation ──────────────────────────
-    const rawUpdates = extractProfileUpdates(message, reply);
+    const rawUpdates = extractProfileUpdates(message);
     let profileUpdates: Record<string, unknown> | null = null;
     if (rawUpdates) {
       const clean: Record<string, unknown> = {};

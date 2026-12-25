@@ -123,7 +123,7 @@ const CleoActivitySystem = ({ onStartActivity }) => {
             <h1 className="text-2xl font-bold text-slate-900 mb-1 flex items-center gap-2">
                Développement & Compétences <Sparkles className="text-amber-400 w-5 h-5" />
             </h1>
-            <p className="text-slate-500 text-sm">Gérez votre progression et validez vos acquis.</p>
+            <p className="text-slate-500 text-sm">Suis ta progression et valide tes acquis.</p>
           </div>
           
           <div className="flex items-center gap-6">
@@ -146,13 +146,13 @@ const CleoActivitySystem = ({ onStartActivity }) => {
             <div className="flex justify-between items-center mb-6">
                <TabsList className="bg-white border border-slate-200 p-1 shadow-sm">
                   <TabsTrigger value="roadmap" className="data-[state=active]:bg-violet-50 data-[state=active]:text-violet-700 gap-2">
-                     <ListTodo size={14} /> Roadmap
+                     <ListTodo size={14} /> Parcours
                   </TabsTrigger>
                   <TabsTrigger value="catalog" className="data-[state=active]:bg-violet-50 data-[state=active]:text-violet-700 gap-2">
                      <LayoutGrid size={14} /> Catalogue
                   </TabsTrigger>
                   <TabsTrigger value="stats" className="data-[state=active]:bg-violet-50 data-[state=active]:text-violet-700 gap-2">
-                     <BarChart3 size={14} /> Analytics
+                     <BarChart3 size={14} /> Statistiques
                   </TabsTrigger>
                </TabsList>
             </div>

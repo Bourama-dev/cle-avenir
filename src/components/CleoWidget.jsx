@@ -6,7 +6,8 @@ import { missingAccountStep } from '@/lib/age';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSubscriptionAccess } from '@/hooks/useSubscriptionAccess';
 import { FEATURES } from '@/constants/subscriptionTiers';
-import { supabase } from '@/lib/customSupabaseClient';
+import { cleoService } from '@/services/cleoService';
+import { loadPreferences } from '@/components/cleo/CleoPreferencesModal';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { renderMarkdown } from '@/utils/markdownUtils';
@@ -52,7 +53,7 @@ const UpgradePanel = ({ onNavigate }) => {
       </Button>
 
       <p className="text-center text-[10px] text-slate-400">
-        Tout est gratuit · Accès complet inclus
+        Accès complet inclus
       </p>
     </div>
   );
@@ -92,6 +93,7 @@ const CleoWidget = () => {
   const aboveActionBar = pathname.startsWith('/cv-builder') || pathname.startsWith('/cover-letter-builder');
   const { hasAccess, loading: subLoading } = useSubscriptionAccess();
   const scrollRef = useRef(null);
+  const sessionRef = useRef(null); // discussion saved in the history, like on /cleo
   const inputRef = useRef(null);
 
   const canAccessCleo = hasAccess(FEATURES.AI_COACH);
@@ -131,11 +133,18 @@ const CleoWidget = () => {
         .filter(m => m.id !== 'welcome')
         .map(m => ({ role: m.role, content: m.content }));
 
-      const { data, error } = await supabase.functions.invoke('chat-advisor', {
-        body: { message: content, history, userId: user?.id, mode: 'career_advisor' },
-      });
+      if (!sessionRef.current) {
+        try {
+          sessionRef.current = (await cleoService.createSession(user.id)).id;
+        } catch (err) {
+          console.warn('[CleoWidget] discussion not saved', err);
+        }
+      }
 
-      if (error) throw error;
+      const data = await cleoService.sendMessage(user.id, sessionRef.current, content, history, {
+        memory: loadPreferences().memory,
+        autoProfileUpdate: false,
+      });
 
       const reply = data?.reply ?? "Je n'ai pas pu générer une réponse. Réessaie dans un instant.";
       const suggestions = Array.isArray(data?.suggestions) ? data.suggestions : [];

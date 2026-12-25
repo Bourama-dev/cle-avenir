@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, CheckCircle2, Sparkles, Target, Zap, Search,
-  GraduationCap, BookOpen, Clock, ChevronRight, Briefcase, Wand2, Gift, PlayCircle,
+  GraduationCap, BookOpen, Clock, ChevronRight, Briefcase, Wand2, PlayCircle,
 } from 'lucide-react';
 import { motion, useReducedMotion, useInView } from 'framer-motion';
 import PageHelmet from '@/components/SEO/PageHelmet';
@@ -49,7 +49,6 @@ const STATS = [
   { value: 5,     suffix: ' min',  label: 'Pour passer le test',       icon: Clock },
   { value: 1500,  suffix: '+',     label: 'Fiches métiers (ROME)',     icon: Briefcase },
   { value: 3,     suffix: '',      label: 'Sources officielles',       icon: BookOpen },
-  { value: 100,   suffix: ' %',    label: 'Gratuit, sans carte bancaire', icon: Gift },
 ];
 
 const STEPS = [
@@ -245,7 +244,7 @@ const HomePage = ({ onNavigate }) => {
             </motion.h1>
 
             <motion.p {...heroIn(0.3)} className="text-lg md:text-xl text-slate-500 dark:text-slate-300 leading-relaxed max-w-md">
-              Test d'orientation, analyse IA, métiers et formations. 100&nbsp;% gratuit.
+              Test d'orientation, analyse IA, métiers et formations.
             </motion.p>
 
             <motion.div {...heroIn(0.45)} className="flex flex-col sm:flex-row gap-3 pt-1">
@@ -265,7 +264,7 @@ const HomePage = ({ onNavigate }) => {
             </motion.div>
 
             <motion.div {...heroIn(0.6)} className="flex flex-wrap gap-x-5 gap-y-2">
-              {['Test sans inscription', 'Résultat immédiat', '100 % Gratuit'].map((label) => (
+              {['Test en 5 minutes', 'Résultat immédiat'].map((label) => (
                 <span key={label} className="flex items-center gap-1.5 text-sm font-medium text-slate-500 dark:text-slate-400">
                   <CheckCircle2 className="w-4 h-4 text-violet-500 shrink-0" />
                   {label}
@@ -325,7 +324,7 @@ const HomePage = ({ onNavigate }) => {
       {/* ══ STATS ═══════════════════════════════════════════════════════════ */}
       <section className="relative z-10 -mt-10 px-4 md:px-5">
         <Reveal>
-          <div className="max-w-6xl mx-auto rounded-3xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-xl shadow-violet-900/10 grid grid-cols-2 lg:grid-cols-4 lg:divide-x divide-slate-100 dark:divide-slate-800">
+          <div className="max-w-6xl mx-auto rounded-3xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-xl shadow-violet-900/10 grid grid-cols-1 sm:grid-cols-3 lg:divide-x divide-slate-100 dark:divide-slate-800">
             {STATS.map((stat, i) => {
               const Icon = stat.icon;
               return (
@@ -458,10 +457,10 @@ const HomePage = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* ══ GRATUIT ═════════════════════════════════════════════════════════ */}
+      {/* ══ ACCÈS COMPLET ═══════════════════════════════════════════════════ */}
       <section className="pt-14 md:pt-24">
         <div className="max-w-3xl mx-auto">
-          <SectionHead eyebrow="100 % gratuit">
+          <SectionHead eyebrow="Accès complet">
             Tout est inclus, sans abonnement
           </SectionHead>
           <p className="px-5 md:px-0 -mt-3 mb-5 md:mb-8 text-slate-500 dark:text-slate-400">
