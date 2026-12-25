@@ -1,5 +1,10 @@
 import { supabase } from '@/lib/customSupabaseClient';
 
+// Sending an error can itself fail and raise a new error (browser extensions that wrap
+// fetch do this). Without these limits, a database outage turns into an endless loop.
+const MAX_ERRORS_PER_MINUTE = 5;
+const PAUSE_AFTER_FAILURE_MS = 5 * 60 * 1000;
+
 export const MonitoringService = {
   isInitialized: false,
 
@@ -26,8 +31,20 @@ export const MonitoringService = {
     }
   },
 
+  _errorTimes: [],
+  _errorsPausedUntil: 0,
+
+  _canSendError() {
+    const now = Date.now();
+    if (now < this._errorsPausedUntil) return false;
+    this._errorTimes = this._errorTimes.filter((time) => now - time < 60000);
+    if (this._errorTimes.length >= MAX_ERRORS_PER_MINUTE) return false;
+    this._errorTimes.push(now);
+    return true;
+  },
+
   async logError(error, context = {}) {
-    if (!error) return;
+    if (!error || !this._canSendError()) return;
 
     const errorLog = {
       message: error.message || 'Unknown error',
@@ -50,10 +67,12 @@ export const MonitoringService = {
         .from('error_logs')
         .insert([errorLog]);
 
-      if (dbError && import.meta.env.DEV) {
-        console.warn('Failed to log error to Supabase:', dbError);
+      if (dbError) {
+        this._errorsPausedUntil = Date.now() + PAUSE_AFTER_FAILURE_MS;
+        if (import.meta.env.DEV) console.warn('Failed to log error to Supabase:', dbError);
       }
     } catch (e) {
+      this._errorsPausedUntil = Date.now() + PAUSE_AFTER_FAILURE_MS;
       console.warn('Failed to log error (exception):', e);
     }
   },
