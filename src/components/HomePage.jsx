@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { motion, useReducedMotion, useInView } from 'framer-motion';
 import PageHelmet from '@/components/SEO/PageHelmet';
+import { HOME_SEO } from '@/data/publicPages';
 import { AuthService } from '@/services/authService';
 import CleoMascot from '@/components/cleo/CleoMascot';
 import YouTubeVideo from '@/components/YouTubeVideo';
@@ -211,9 +212,9 @@ const HomePage = ({ onNavigate }) => {
   return (
     <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-950 overflow-x-clip">
       <PageHelmet
-        title="CléAvenir - Test de Carrière Intelligent & Orientation IA"
-        description="Découvrez votre avenir professionnel avec CléAvenir. Test d'orientation gratuit, analyse IA des compétences, fiches métiers, formations et offres d'emploi."
-        keywords="orientation, orientation professionnelle, test orientation gratuit, quel métier faire, recherche métier, offres d'emploi, carrière, formation, Parcoursup, alternance, stage, apprentissage, reconversion professionnelle, bilan de compétences, IA orientation, emploi, trouver sa voie, orientation après bac"
+        title={HOME_SEO.title}
+        description={HOME_SEO.description}
+        keywords="orientation, orientation professionnelle, test d'orientation, quel métier faire, recherche métier, offres d'emploi, carrière, formation, Parcoursup, alternance, stage, apprentissage, reconversion professionnelle, bilan de compétences, IA orientation, emploi, trouver sa voie, orientation après bac"
         image="https://www.cleavenir.com/og-image.jpg"
         breadcrumbs={[{ name: 'Accueil', url: '/' }]}
       />

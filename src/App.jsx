@@ -53,6 +53,7 @@ import ProgressBar from '@/components/ui/ProgressBar';
 // Immediate Load
 import DynamicBackground from '@/components/DynamicBackground';
 
+const EstablishmentsPage = lazy(() => import('@/pages/EstablishmentsPage'));
 const HomePage = lazy(() => import('@/components/HomePage'));
 const MaintenancePage = lazy(() => import('@/components/MaintenancePage'));
 const LandingHeroPage = lazy(() => import('@/pages/LandingHeroPage'));
@@ -365,6 +366,7 @@ const PageContent = () => {
                   <Route path="/metiers/:slug" element={<RedirectWithParam to="/metier" paramName="slug" />} />
                   <Route path="/formations" element={<PageTransition><FormationsPage /></PageTransition>} />
                   <Route path="/formation/:slug" element={<PageTransition><FormationDetailPage /></PageTransition>} />
+                  <Route path="/etablissements" element={<PageTransition><EstablishmentsPage /></PageTransition>} />
                   <Route path="/lycees" element={<PageTransition><LyceesPage /></PageTransition>} />
                   <Route path="/lycee/:uai" element={<PageTransition><LyceeDetailPage /></PageTransition>} />
                   <Route path="/formations/:slug" element={<RedirectWithParam to="/formation" paramName="slug" />} />

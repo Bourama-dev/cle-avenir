@@ -1,3 +1,6 @@
+import { metierToSlug } from '@/utils/slugUtils';
+import { TEST_SEO } from '@/data/publicPages';
+
 /**
  * SEO Preset Configurations for Common Page Types
  * Use these to quickly implement SEO on different page templates
@@ -73,13 +76,12 @@ export const formationDetailSEO = (formationData) => ({
 export const metierDetailSEO = (metierData) => ({
   title: `${metierData.name} - Guide Complet du Métier`,
   description: metierData.description || `Découvrez le métier de ${metierData.name}. Formations, salaires, évolutions de carrière et offres d'emploi.`,
-  keywords: `${metierData.name}, métier, carrière, formation, salaire, emploi, ${metierData.sector}`,
+  keywords: `${metierData.name}, métier, carrière, formation, salaire, emploi`,
   image: metierData.image || 'https://www.cleavenir.com/og-image.jpg',
   breadcrumbs: [
     { name: 'Accueil', url: '/' },
     { name: 'Explorer les Métiers', url: '/metiers' },
-    { name: metierData.sector, url: `/metiers?sector=${metierData.sector}` },
-    { name: metierData.name, url: `/metiers/${metierData.id}` }
+    { name: metierData.name, url: `/metier/${metierToSlug({ code: metierData.id, libelle: metierData.name })}` }
   ]
 });
 
@@ -164,9 +166,9 @@ export const categoryPageSEO = (pageData) => ({
  * @returns {Object} PageHelmet props
  */
 export const testPageSEO = () => ({
-  title: 'Test d\'Orientation Professionnel Gratuit - CléAvenir',
-  description: 'Découvrez votre orientation professionnelle avec notre test gratuit alimenté par l\'IA. Analysez vos compétences et trouvez les métiers qui vous conviennent.',
-  keywords: 'test orientation gratuit, test métier, orientation professionnelle, quel métier me convient, trouver sa voie, IA orientation, Parcoursup, orientation après bac, reconversion professionnelle, bilan de compétences, carrière',
+  title: TEST_SEO.title,
+  description: TEST_SEO.description,
+  keywords: 'test RIASEC, test d\'orientation, test métier, orientation professionnelle, quel métier me convient, trouver sa voie, IA orientation, Parcoursup, orientation après bac, reconversion professionnelle, bilan de compétences, carrière',
   image: 'https://www.cleavenir.com/og-image.jpg',
   breadcrumbs: [
     { name: 'Accueil', url: '/' },

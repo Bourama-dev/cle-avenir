@@ -6,6 +6,16 @@ import { romeApiService } from './romeApiService';
 
 const TABLE_NAME = 'rome_metiers';
 
+// Quand l'API France Travail ne répond pas, on ne reçoit que la fiche de base (sans compétences) :
+// elle s'affiche, mais ne doit pas rester 24 h en cache à la place de la fiche complète.
+const isFullMetier = (metier) =>
+  [metier?.competencesMobilisees, metier?.competencesMobiliseesPrincipales]
+    .some((list) => Array.isArray(list) && list.length > 0);
+
+const cacheIfFull = (code, metier) => {
+  if (isFullMetier(metier)) setCachedMetier(code, metier);
+};
+
 // Lexique RIASEC (français) utilisé pour affiner le profil de chaque métier à partir de son texte.
 // Le catalogue ne fournit qu'un RIASEC majeur/mineur : sans cela des centaines de métiers ont
 // exactement le même vecteur et donc le même score.
@@ -316,7 +326,7 @@ export const metierService = {
     if (!code) return {};
     
     const cachedData = getCachedMetier(code);
-    if (cachedData) {
+    if (isFullMetier(cachedData)) {
       return cachedData;
     }
 
@@ -336,11 +346,11 @@ export const metierService = {
       
       if (!data || Object.keys(data).length === 0) {
         const dbData = await metierService.getMetierByCode(code);
-        setCachedMetier(code, dbData);
+        cacheIfFull(code, dbData);
         return dbData;
       }
       
-      setCachedMetier(code, data);
+      cacheIfFull(code, data);
       return data;
     } catch (error) {
       console.error('Error fetching metier from Edge Function, falling back to DB:', error);
@@ -351,7 +361,7 @@ export const metierService = {
       
       try {
         const dbData = await metierService.getMetierByCode(code);
-        setCachedMetier(code, dbData);
+        cacheIfFull(code, dbData);
         return dbData;
       } catch (dbError) {
          console.error('Fallback DB fetch failed as well:', dbError);

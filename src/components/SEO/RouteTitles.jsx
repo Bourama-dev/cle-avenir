@@ -5,13 +5,14 @@ import { useLocation } from 'react-router-dom';
 // Titres (et descriptions) par défaut par route, repris dans les balises de partage. Les pages qui montent leur propre <PageHelmet> (plus profond
 // dans l'arbre) prennent le dessus : ceci évite seulement le titre générique « CléAvenir ».
 const TITLES = [
-  ['/test', 'Test d’orientation gratuit'],
+  ['/test', 'Test RIASEC en ligne'],
   ['/adaptive-test', 'Test d’orientation adaptatif'],
   ['/test-results', 'Résultats de ton test d’orientation'],
   ['/test-formations', 'Formations pour ton profil'],
   ['/test-plan', 'Ton plan d’action'],
   ['/metiers', 'Explorer les métiers'],
   ['/formations', 'Trouver une formation'],
+  ['/etablissements', 'Collèges et lycées'],
   ['/lycees', 'Lycées et établissements'],
   ['/offres-emploi', 'Offres d\'emploi, Stages et Alternances en France', 'Parcourez des milliers d\'offres d\'emploi, de stages et d\'alternances en France. Trouvez votre prochain poste grâce à notre moteur de recherche intelligent.'],
   ['/login', 'Connexion'],

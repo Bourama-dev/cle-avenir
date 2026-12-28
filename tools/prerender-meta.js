@@ -17,6 +17,7 @@
 import fs   from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { HOME_SEO, TEST_SEO, ESTABLISHMENTS_PAGE } from '../src/data/publicPages.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST      = path.resolve(__dirname, '../dist');
@@ -62,18 +63,20 @@ function buildBreadcrumbSchema(items) {
 const ROUTES = [
   {
     path: '/',
-    title: 'CléAvenir - Test de Carrière Intelligent & Orientation IA',
-    description: "CléAvenir : test d'orientation professionnel gratuit, analyse IA de vos compétences, milliers de formations (Parcoursup, alternance) et offres d'emploi en France.",
-    keywords: 'orientation, orientation professionnelle, test orientation gratuit, quel métier faire, recherche métier, offres d\'emploi, carrière, formation, Parcoursup, alternance, stage, reconversion professionnelle, emploi',
+    title: HOME_SEO.title,
+    description: HOME_SEO.description,
+    staticText: HOME_SEO.staticText,
+    keywords: 'orientation, orientation professionnelle, test d\'orientation, quel métier faire, recherche métier, offres d\'emploi, carrière, formation, Parcoursup, alternance, stage, reconversion professionnelle, emploi',
     ogType: 'website',
     breadcrumb: [{ name: 'Accueil', url: '/' }],
     schemaType: 'WebSite',
   },
   {
     path: '/test',
-    title: "Test d'Orientation Professionnel Gratuit - CléAvenir",
-    description: "Découvrez votre orientation professionnelle avec notre test gratuit alimenté par l'IA. Analysez vos compétences, trouvez les métiers et formations qui vous correspondent.",
-    keywords: 'test orientation gratuit, test métier, quel métier me convient, trouver sa voie, IA orientation, Parcoursup, orientation après bac, reconversion professionnelle, bilan de compétences',
+    title: TEST_SEO.title,
+    description: TEST_SEO.description,
+    staticText: TEST_SEO.staticText,
+    keywords: 'test RIASEC, test d\'orientation, test métier, quel métier me convient, trouver sa voie, IA orientation, Parcoursup, orientation après bac, reconversion professionnelle, bilan de compétences',
     ogType: 'website',
     breadcrumb: [{ name: 'Accueil', url: '/' }, { name: 'Test d\'Orientation', url: '/test' }],
     schemaType: 'WebApplication',
@@ -93,6 +96,27 @@ const ROUTES = [
     keywords: 'recherche formation, BTS, licence, master, CAP, bachelor, alternance, apprentissage, Parcoursup, école, université, CFA, formation professionnelle, orientation après bac',
     ogType: 'website',
     breadcrumb: [{ name: 'Accueil', url: '/' }, { name: 'Formations', url: '/formations' }],
+  },
+  {
+    path: '/lycees',
+    title: 'Trouver un lycée général, techno ou pro | CléAvenir',
+    description: 'Cherchez un lycée général, technologique ou professionnel en France : informations, formations proposées et conseils pour les collégiens.',
+    keywords: 'trouver un lycée, lycée général, lycée technologique, lycée professionnel, orientation après la troisième',
+    ogType: 'website',
+    breadcrumb: [{ name: 'Accueil', url: '/' }, { name: 'Lycées', url: '/lycees' }],
+  },
+  {
+    path: ESTABLISHMENTS_PAGE.path,
+    title: ESTABLISHMENTS_PAGE.title,
+    description: ESTABLISHMENTS_PAGE.description,
+    keywords: "outil d'orientation collège, outil d'orientation lycée, suivi orientation élèves, test RIASEC lycée",
+    ogType: 'website',
+    breadcrumb: [{ name: 'Accueil', url: '/' }, { name: 'Établissements', url: ESTABLISHMENTS_PAGE.path }],
+    faq: ESTABLISHMENTS_PAGE.faq,
+    staticText: {
+      ...ESTABLISHMENTS_PAGE,
+      links: [['/contact', 'Demander une démonstration'], ['/test', 'Voir le test RIASEC'], ['/', 'Accueil']],
+    },
   },
   {
     path: '/offres-emploi',
@@ -233,6 +257,23 @@ function escape(str) {
     .replace(/>/g, '&gt;');
 }
 
+// Texte lisible sans JavaScript : la même information que la page affichée
+function buildStaticText({ h1, intro, sections, faq = [], links }) {
+  const list = (s) => {
+    const tag = s.ordered ? 'ol' : 'ul';
+    return `<${tag}>${s.items.map((i) => `<li>${escape(i)}</li>`).join('')}</${tag}>`;
+  };
+  return `<noscript>
+      <main>
+        <h1>${escape(h1)}</h1>
+        <p>${escape(intro)}</p>
+        ${sections.map((s) => `<h2>${escape(s.title)}</h2>${list(s)}`).join('\n        ')}
+        ${faq.map((f) => `<h3>${escape(f.question)}</h3><p>${escape(f.answer)}</p>`).join('\n        ')}
+        <p>${links.map(([href, label]) => `<a href="${href}">${escape(label)}</a>`).join(' · ')}</p>
+      </main>
+    </noscript>`;
+}
+
 const META_KEY = /<meta\s[^>]*?(?:name|property)="([^"]+)"/g;
 
 function injectMeta(html, route) {
@@ -245,6 +286,18 @@ function injectMeta(html, route) {
   let jsonLd = [buildOrganizationSchema()];
   if (route.breadcrumb) {
     jsonLd.push(buildBreadcrumbSchema(route.breadcrumb));
+  }
+
+  if (route.faq) {
+    jsonLd.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: route.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    });
   }
 
   const metaBlock = `
@@ -307,7 +360,9 @@ function injectMeta(html, route) {
     .replace(/<meta (?=(?:name="(?:description|keywords|robots|twitter:(?!site"))|property="og:))/g, '<meta data-rh="true" ')
     .replace('<link rel="canonical"', '<link data-rh="true" rel="canonical"');
 
-  return base.replace('</head>', () => `${block}\n  </head>`);
+  const page = base.replace('</head>', () => `${block}\n  </head>`);
+  if (!route.staticText) return page;
+  return page.replace('<div id="root">', (root) => `${buildStaticText(route.staticText)}\n    ${root}`);
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -335,5 +390,12 @@ for (const route of ROUTES) {
   generated++;
   console.log(`[prerender-meta] ✓ ${route.path}`);
 }
+
+// Pages sans fichier dédié (/metier/…, /formation/…, /lycee/…) : même modèle, mais sans
+// canonical ni og:url. Sinon elles se déclarent toutes comme une copie de l'accueil.
+const fallback = injectMeta(template, { ...ROUTES[0], breadcrumb: null, staticText: null })
+  .replace(/^[ \t]*<link [^>]*rel="canonical"[^>]*>\r?\n/gm, '')
+  .replace(/^[ \t]*<meta [^>]*(?:og:url|twitter:url)"[^>]*>\r?\n/gm, '');
+fs.writeFileSync(path.join(DIST, 'app.html'), fallback, 'utf-8');
 
 console.log(`[prerender-meta] ${generated} routes générées avec métadonnées complètes.`);

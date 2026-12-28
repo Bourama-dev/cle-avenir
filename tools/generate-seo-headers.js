@@ -21,6 +21,7 @@ const PUBLIC_ROUTES = [
   '/careers',
   '/actualites',
   '/how-it-works',
+  '/etablissements',
   '/plans',
   '/about',
   '/contact',
@@ -129,9 +130,9 @@ function buildVercelJson() {
       ]
     },
 
-    // ──── Sitemap & robots.txt ────
+    // ──── Sitemap ────
     {
-      source: '/(sitemap\\.xml|robots\\.txt)',
+      source: '/sitemap.xml',
       headers: [
         {
           key: 'Content-Type',

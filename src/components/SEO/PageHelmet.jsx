@@ -13,6 +13,7 @@ const PageHelmet = ({
   author = 'CléAvenir',
   article = false,
   noIndex = false,
+  canonicalPath = null, // adresse officielle si la page répond à plusieurs URL
   schemaType = null, // 'article', 'job', 'course', 'faq', 'localbusiness'
   breadcrumbs = null, // Array of {name, url}
   hreflangAlternates = null, // Array of {lang, href}
@@ -22,7 +23,7 @@ const PageHelmet = ({
 }) => {
   const location = useLocation();
   const baseUrl = 'https://www.cleavenir.com';
-  const canonicalUrl = `${baseUrl}${location.pathname}`;
+  const canonicalUrl = `${baseUrl}${canonicalPath || location.pathname}`;
 
   const siteTitle = 'CléAvenir';
   const fullTitle = (!title || title === siteTitle || String(title).includes(siteTitle)) ? (title || siteTitle) : `${title} | ${siteTitle}`;
