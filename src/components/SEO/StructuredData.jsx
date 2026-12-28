@@ -16,7 +16,7 @@ const StructuredData = () => {
     ],
     "contactPoint": {
       "@type": "ContactPoint",
-      "telephone": "+33-1-00-00-00-00",
+      "url": "https://www.cleavenir.com/contact",
       "contactType": "customer service",
       "areaServed": "FR",
       "availableLanguage": "French"

@@ -37,7 +37,7 @@ import { JobMarketTrends, SalaryComparisonChart, SkillsRadarChart } from '@/comp
 import { formatSalary, getMetierSalary } from '@/utils/salaryUtils';
 import { fetchFormations as fetchParcoursupFormations } from '@/services/parcoursup';
 import { extractFormationKeywords } from '@/utils/formationKeywords';
-import { slugToMetierCode } from '@/utils/slugUtils';
+import { metierToSlug, slugToMetierCode } from '@/utils/slugUtils';
 import { AnimatedSection, AnimatedItem } from '@/components/ui/AnimatedSection';
 import MagneticButton from '@/components/ui/MagneticButton';
 import { motion } from 'framer-motion';
@@ -287,7 +287,10 @@ const MetierDetailPage = () => {
     salary: getMetierSalary(metier),
     id: metier.code || metier.code_rome,
   };
-  const metierSEOProps = metierDetailSEO(adaptedMetierData);
+  const metierSEOProps = {
+    ...metierDetailSEO(adaptedMetierData),
+    canonicalPath: `/metier/${metierToSlug({ code: adaptedMetierData.id, libelle: adaptedMetierData.name })}`,
+  };
 
   return (
     <div className="min-h-screen bg-slate-50/50 pb-20 animate-in fade-in duration-500">

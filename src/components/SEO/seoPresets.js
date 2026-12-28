@@ -1,3 +1,5 @@
+import { metierToSlug } from '@/utils/slugUtils';
+
 /**
  * SEO Preset Configurations for Common Page Types
  * Use these to quickly implement SEO on different page templates
@@ -73,13 +75,12 @@ export const formationDetailSEO = (formationData) => ({
 export const metierDetailSEO = (metierData) => ({
   title: `${metierData.name} - Guide Complet du Métier`,
   description: metierData.description || `Découvrez le métier de ${metierData.name}. Formations, salaires, évolutions de carrière et offres d'emploi.`,
-  keywords: `${metierData.name}, métier, carrière, formation, salaire, emploi, ${metierData.sector}`,
+  keywords: `${metierData.name}, métier, carrière, formation, salaire, emploi`,
   image: metierData.image || 'https://www.cleavenir.com/og-image.jpg',
   breadcrumbs: [
     { name: 'Accueil', url: '/' },
     { name: 'Explorer les Métiers', url: '/metiers' },
-    { name: metierData.sector, url: `/metiers?sector=${metierData.sector}` },
-    { name: metierData.name, url: `/metiers/${metierData.id}` }
+    { name: metierData.name, url: `/metier/${metierToSlug({ code: metierData.id, libelle: metierData.name })}` }
   ]
 });
 

@@ -95,6 +95,14 @@ const ROUTES = [
     breadcrumb: [{ name: 'Accueil', url: '/' }, { name: 'Formations', url: '/formations' }],
   },
   {
+    path: '/lycees',
+    title: 'Trouver un lycée général, techno ou pro | CléAvenir',
+    description: 'Cherchez un lycée général, technologique ou professionnel en France : informations, formations proposées et conseils pour les collégiens.',
+    keywords: 'trouver un lycée, lycée général, lycée technologique, lycée professionnel, orientation après la troisième',
+    ogType: 'website',
+    breadcrumb: [{ name: 'Accueil', url: '/' }, { name: 'Lycées', url: '/lycees' }],
+  },
+  {
     path: '/offres-emploi',
     title: "Offres d'emploi, Stages et Alternances en France | CléAvenir",
     description: "Parcourez des milliers d'offres d'emploi, de stages et d'alternances en France. Trouvez votre prochain poste grâce à notre moteur de recherche intelligent.",
@@ -335,5 +343,12 @@ for (const route of ROUTES) {
   generated++;
   console.log(`[prerender-meta] ✓ ${route.path}`);
 }
+
+// Pages sans fichier dédié (/metier/…, /formation/…, /lycee/…) : même modèle, mais sans
+// canonical ni og:url. Sinon elles se déclarent toutes comme une copie de l'accueil.
+const fallback = injectMeta(template, { ...ROUTES[0], breadcrumb: null })
+  .replace(/^[ \t]*<link [^>]*rel="canonical"[^>]*>\r?\n/gm, '')
+  .replace(/^[ \t]*<meta [^>]*(?:og:url|twitter:url)"[^>]*>\r?\n/gm, '');
+fs.writeFileSync(path.join(DIST, 'app.html'), fallback, 'utf-8');
 
 console.log(`[prerender-meta] ${generated} routes générées avec métadonnées complètes.`);
