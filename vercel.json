@@ -543,6 +543,19 @@
       ]
     },
     {
+      "source": "/etablissements/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "index, follow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/plans/:path*",
       "headers": [
         {

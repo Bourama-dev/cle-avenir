@@ -29,6 +29,7 @@ const STATIC_ROUTES = [
 
   // Contenu éditorial
   { url: '/how-it-works',  changefreq: 'monthly', priority: '0.85' },
+  { url: '/etablissements', changefreq: 'monthly', priority: '0.85' },
   { url: '/actualites',    changefreq: 'weekly',  priority: '0.85' },
   { url: '/lycees',        changefreq: 'weekly',  priority: '0.8' },
 

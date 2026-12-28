@@ -21,6 +21,7 @@ const PUBLIC_ROUTES = [
   '/careers',
   '/actualites',
   '/how-it-works',
+  '/etablissements',
   '/plans',
   '/about',
   '/contact',

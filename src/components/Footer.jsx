@@ -71,6 +71,11 @@ const Footer = ({ onNavigate }) => {
                 Trouver une formation
               </Link>
             </li>
+            <li>
+              <Link to="/etablissements" className="inline-block py-1.5 hover:text-indigo-400 transition-colors">
+                Collèges et lycées
+              </Link>
+            </li>
              <li>
               <Link to="/tarifs" className="inline-block py-1.5 hover:text-indigo-400 transition-colors">
                 Tarifs

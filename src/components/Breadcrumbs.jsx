@@ -35,6 +35,7 @@ const routeNameMap = {
   'login': 'Connexion',
   'signup': 'Inscription',
   'cleo': 'Assistant Cléo',
+  'etablissements': 'Collèges et lycées',
   'institutions': 'Établissements',
   'recommendations': 'Recommandations',
   'offers-formations': 'Offres & Formations',
