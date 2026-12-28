@@ -96,6 +96,18 @@ const ExpandableList = ({ items, limit = 5, renderItem, emptyMessage = "Aucune d
 /* ── Safety helpers ── */
 const toSafeArray = (v) => (Array.isArray(v) ? v : []);
 
+// Compétences détaillées de France Travail, sinon celles de notre base.
+// « Communication, Organisation » est la valeur par défaut de presque tous les métiers : on ne l'affiche pas.
+const getSkills = (metier) => {
+  const detailed = [metier.competencesMobilisees, metier.competencesMobiliseesPrincipales]
+    .map(toSafeArray)
+    .find((list) => list.length > 0);
+  if (detailed) return detailed;
+  const own = toSafeArray(metier.required_skills);
+  const isDefault = own.length === 2 && own.includes('Communication') && own.includes('Organisation');
+  return isDefault ? [] : own;
+};
+
 const getRiasecData = (metier) => {
   const scores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
 
@@ -407,8 +419,9 @@ const MetierDetailPage = () => {
                         </CardHeader>
                         <CardContent className="pt-6">
                           <ExpandableList
-                              items={toSafeArray(metier.competencesMobilisees || metier.competencesMobiliseesPrincipales)}
+                              items={getSkills(metier)}
                               limit={8}
+                              emptyMessage="Le détail des compétences vient de France Travail et n'est pas disponible pour le moment. Réessayez un peu plus tard."
                               renderItem={(skill, idx) => {
                                 const label = typeof skill === 'string' ? skill : skill.libelle;
                                 return (
@@ -424,6 +437,7 @@ const MetierDetailPage = () => {
                   </AnimatedItem>
 
                   {/* Environnement */}
+                  {toSafeArray(metier.contextesTravail).length > 0 && (
                   <AnimatedItem>
                     <Card className="border-slate-200 shadow-sm rounded-2xl">
                         <CardHeader className="bg-slate-50/50 border-b border-slate-100">
@@ -442,6 +456,7 @@ const MetierDetailPage = () => {
                         </CardContent>
                     </Card>
                   </AnimatedItem>
+                  )}
                 </AnimatedSection>
 
                 {/* Sidebar within Overview */}
