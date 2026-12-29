@@ -13,8 +13,6 @@ const MetierFilterPanel = ({
 
   const sortOptions = [
     { value: 'score', label: '⭐ Meilleur Match', desc: 'Score de compatibilité' },
-    { value: 'demand', label: '📈 Haute Demande', desc: 'Demande du marché' },
-    { value: 'growth', label: '🌱 Croissance', desc: 'Potentiel de croissance' },
     { value: 'name', label: '🔤 Alphabétique', desc: 'Ordre alphabétique' },
   ];
 

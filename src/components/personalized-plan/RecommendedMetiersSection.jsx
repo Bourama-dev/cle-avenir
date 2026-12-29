@@ -85,10 +85,12 @@ const MetierCard = ({ metier, idx, userProfile, onAddMetier, navigate }) => {
           <Euro className="w-4 h-4 mr-2 text-emerald-600 shrink-0" />
           <span className="truncate">{getMetierSalary(metier)}</span>
         </div>
-        <div className="flex items-center text-sm text-slate-700 font-medium">
-          <TrendingUp className="w-4 h-4 mr-2 text-blue-600 shrink-0" />
-          <span className="truncate">{metier.debouches || metier.demandLevel || 'Opportunités variables'}</span>
-        </div>
+        {metier.debouches && (
+          <div className="flex items-center text-sm text-slate-700 font-medium">
+            <TrendingUp className="w-4 h-4 mr-2 text-blue-600 shrink-0" />
+            <span className="truncate">{metier.debouches}</span>
+          </div>
+        )}
       </div>
 
       {educationGap && (

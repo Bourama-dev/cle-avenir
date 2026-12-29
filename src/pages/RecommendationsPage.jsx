@@ -15,13 +15,6 @@ import { StatsGrid } from '@/components/cleo/charts/CleoChartLibrary';
 import { AnimatedSection, AnimatedItem } from '@/components/ui/AnimatedSection';
 import TiltCard from '@/components/ui/TiltCard';
 
-const DEMAND_LABELS = {
-  très_élevée: 'Très forte',
-  élevée: 'Forte',
-  moyenne: 'Moyenne',
-  faible: 'Faible',
-};
-
 const RecommendationsPage = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -196,12 +189,12 @@ const RecommendationsPage = () => {
                            <span className="text-slate-400 flex items-center gap-1 text-xs"><DollarSign className="w-3 h-3" /> Salaire</span>
                            <span className="font-medium text-slate-700 line-clamp-1">{getMetierSalary(career)}</span>
                         </div>
-                        <div className="space-y-1">
-                           <span className="text-slate-400 flex items-center gap-1 text-xs"><TrendingUp className="w-3 h-3" /> Demande</span>
-                           <span className="font-medium text-slate-700 capitalize line-clamp-1" title={career.debouches}>
-                              {career.debouches || DEMAND_LABELS[career.matchDetails?.details?.demandLevel] || "Non renseignée"}
-                           </span>
-                        </div>
+                        {career.debouches && (
+                          <div className="space-y-1">
+                             <span className="text-slate-400 flex items-center gap-1 text-xs"><TrendingUp className="w-3 h-3" /> Demande</span>
+                             <span className="font-medium text-slate-700 capitalize line-clamp-1" title={career.debouches}>{career.debouches}</span>
+                          </div>
+                        )}
                      </div>
 
                      {career.description && (

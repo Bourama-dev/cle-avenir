@@ -183,12 +183,6 @@ const TestResultsPage = () => {
 
     // Sorting
     switch (currentSort) {
-      case 'demand':
-        filtered.sort((a, b) => (b.demandScore || 0) - (a.demandScore || 0));
-        break;
-      case 'growth':
-        filtered.sort((a, b) => (b.growthScore || 0) - (a.growthScore || 0));
-        break;
       case 'name':
         filtered.sort((a, b) => a.name.localeCompare(b.name));
         break;
