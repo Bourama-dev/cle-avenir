@@ -1,40 +1,36 @@
+import { json } from '../_shared/auth.ts';
+import { aiFunction } from '../_shared/aiGuard.ts';
 
-import { corsHeaders } from "./cors.ts";
+const OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions';
 
-const OPENAI_API_URL = "https://api.openai.com/v1/chat/completions";
+const str = (v: unknown, max: number) => String(v ?? '').slice(0, max);
+const data = (v: unknown) => JSON.stringify(v ?? {}).slice(0, 6000);
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
+Deno.serve(aiFunction({ kind: 'analyze-test', perDay: 20, maxBytes: 20_000 }, async ({ body, cors, consume }) => {
+  const { answers, profile, type } = body;
+  if (!answers || typeof answers !== 'object') return json({ error: 'invalid_answers' }, 400, cors);
 
-  try {
-    const { answers, profile, type } = await req.json();
-    const apiKey = Deno.env.get("OPENAI_API_KEY");
+  const apiKey = Deno.env.get('OPENAI_API_KEY');
+  if (!apiKey) return json({ error: 'ai_unavailable' }, 503, cors);
 
-    if (!apiKey) {
-      throw new Error("OpenAI API Key missing");
-    }
+  let systemPrompt = "Tu es un expert en orientation professionnelle.";
+  let userPrompt = '';
 
-    let systemPrompt = "Tu es un expert en orientation professionnelle.";
-    let userPrompt = "";
-
-    if (type === 'enhance_match') {
-      const { jobTitle, jobDesc, userTraits } = answers;
-      systemPrompt += " Ton but est d'expliquer pourquoi un métier correspond au profil d'un utilisateur.";
-      userPrompt = `
-        Métier: ${jobTitle} (${jobDesc})
-        Traits utilisateur: ${JSON.stringify(userTraits)}
+  if (type === 'enhance_match') {
+    systemPrompt += " Ton but est d'expliquer pourquoi un métier correspond au profil d'un utilisateur.";
+    userPrompt = `
+        Métier: ${str(answers.jobTitle, 200)} (${str(answers.jobDesc, 2000)})
+        Traits utilisateur: ${data(answers.userTraits)}
         
         Génère 3 points courts (max 1 phrase chacun) expliquant pourquoi c'est un bon match. 
         Sois encourageant et précis. Réponds en JSON: { "points": ["point 1", "point 2", "point 3"] }
       `;
-    } else {
-      // General analysis
-      systemPrompt += " Analyse les réponses au test d'orientation pour déduire le profil psychologique.";
-      userPrompt = `
-        Réponses ou Vecteur: ${JSON.stringify(answers)}
-        Profil: ${JSON.stringify(profile || {})}
+  } else {
+    // General analysis
+    systemPrompt += " Analyse les réponses au test d'orientation pour déduire le profil psychologique.";
+    userPrompt = `
+        Réponses ou Vecteur: ${data(answers)}
+        Profil: ${data(profile)}
         
         Génère une analyse concise :
         1. "superpower": La plus grande force (ex: Créativité débridée).
@@ -43,44 +39,30 @@ Deno.serve(async (req) => {
         
         Réponds en JSON uniquement : { "superpower": "...", "blindspot": "...", "advice": "..." }
       `;
-    }
-
-    const response = await fetch(OPENAI_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: "gpt-6-luna",
-        // temperature is only accepted on this model with reasoning off.
-        reasoning_effort: "none",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt }
-        ],
-        temperature: 0.7,
-        response_format: { type: "json_object" }
-      }),
-    });
-
-    if (!response.ok) {
-        const txt = await response.text();
-        throw new Error(`OpenAI Error: ${txt}`);
-    }
-
-    const data = await response.json();
-    const result = JSON.parse(data.choices[0].message.content);
-
-    return new Response(JSON.stringify(result), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-
-  } catch (error) {
-    console.error("Error:", error);
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
   }
-});
+
+  const refused = await consume();
+  if (refused) return refused;
+
+  const response = await fetch(OPENAI_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model: 'gpt-6-luna',
+      // temperature is only accepted on this model with reasoning off.
+      reasoning_effort: 'none',
+      max_completion_tokens: 600,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt },
+      ],
+      temperature: 0.7,
+      response_format: { type: 'json_object' },
+    }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) throw new Error(`OpenAI ${response.status}: ${await response.text()}`);
+
+  const result = await response.json();
+  return json(JSON.parse(result.choices[0].message.content), 200, cors);
+}));

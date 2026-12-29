@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {
   buildInterviewRequest, createCredit, getQuota, sanitizeConfig, sanitizeTurns, useCredit,
 } from './interview.ts';
-import { anonymousKey, CHAT_LIMIT_REPLY, consumeChatMessage } from './limits.ts';
+import { AUTH_REQUIRED_REPLY, CHAT_LIMIT_REPLY, consumeChatMessage } from './limits.ts';
 import { loadMemory, memoryPrompt } from './memory.ts';
 import { extractProfileUpdates } from './profile.ts';
 import { givesHelp, HELP_REPLY, isDistress, SAFETY_RULES, withHelp } from './safety.ts';
@@ -483,9 +483,8 @@ Deno.serve(async (req) => {
     // ── Enrich context with user data from DB ──────────────────────────────
     let enrichedContext = { ...context };
 
-    // Created whenever the DB is reachable — used both for profile
-    // enrichment (below, when logged in) and for the search_* tool calls
-    // (always, so anonymous visitors can still ask about site content).
+    // Created whenever the DB is reachable: caller identity, profile
+    // enrichment and search_* tool calls.
     const sb = (supabaseUrl && supabaseKey) ? createClient(supabaseUrl, supabaseKey) : null;
 
     // ── Identify the caller from their session token ───────────────────────
@@ -507,8 +506,15 @@ Deno.serve(async (req) => {
 
     let distress = isDistress(message);
 
+    // An account is required before anything is sent to the AI provider. The
+    // helpline is given to everyone, without any AI call.
+    if (!userId) {
+      if (distress) return json({ reply: HELP_REPLY, suggestions: [] });
+      return json({ error: 'auth_required', reply: AUTH_REQUIRED_REPLY, suggestions: [] });
+    }
+
     // ── Anti-abuse limit on Cléo messages ──────────────────────────────────
-    const allowed = await consumeChatMessage(sb, userId, userId ? null : await anonymousKey(req));
+    const allowed = await consumeChatMessage(sb, userId);
     if (!allowed) {
       if (distress) return json({ reply: HELP_REPLY, suggestions: [] });
       return json({ reply: CHAT_LIMIT_REPLY, suggestions: ['Explorer les métiers', 'Trouver une formation'], limited: true });
