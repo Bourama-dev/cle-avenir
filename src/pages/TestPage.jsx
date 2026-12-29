@@ -2,7 +2,10 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Timer, ArrowLeft, ArrowRight, CheckCircle2, AlertCircle, LayoutDashboard } from 'lucide-react';
-import { optimizedQuestions, RIASEC_MAX_POSSIBLE, RIASEC_META } from '@/data/optimizedQuestions';
+import { optimizedQuestions, RIASEC_META, TIEBREAK_ACTIVITIES } from '@/data/optimizedQuestions';
+import {
+  applyTiebreak, computeProfile, computeProfileCode, computeProfileMeta, getTiebreakCandidates,
+} from '@/utils/riasecTestScoring';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
@@ -10,53 +13,6 @@ import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { supabase } from '@/lib/customSupabaseClient';
 import PageHelmet from '@/components/SEO/PageHelmet';
 import { testPageSEO } from '@/components/SEO/seoPresets';
-
-/* ─── Scoring helpers ────────────────────────────────────────────────────── */
-
-/**
- * Compute normalised RIASEC profile (0-100 per dimension) from answers map.
- * Uses RIASEC_MAX_POSSIBLE which is derived dynamically from the questions file,
- * so it stays correct even if the number of questions changes.
- */
-function computeProfile(answers) {
-  const rawScores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
-
-  Object.values(answers).forEach(({ category, value }) => {
-    rawScores[category] = (rawScores[category] || 0) + value;
-  });
-
-  const profile = {};
-  Object.entries(rawScores).forEach(([cat, raw]) => {
-    const max = RIASEC_MAX_POSSIBLE[cat] || 1;
-    profile[cat] = Math.min(100, Math.round((raw / max) * 100));
-  });
-
-  return profile;
-}
-
-/** Returns top-3 RIASEC letters sorted by score, e.g. "ISA" */
-function computeProfileCode(profile) {
-  const sorted = Object.entries(profile).sort(([, a], [, b]) => b - a);
-  // Seules les dimensions réellement présentes (> 0) entrent dans le code : pas de lettres à 0 %.
-  const present = sorted.filter(([, v]) => v > 0).slice(0, 3);
-  return (present.length ? present : sorted.slice(0, 1)).map(([letter]) => letter).join('');
-}
-
-/**
- * Calcule des métadonnées sur la clarté du profil :
- * - clarity : 'élevée' | 'modérée' | 'diffuse'
- * - gap     : écart entre la 1re et 2e dimension (indicateur de dominance)
- * - engagement : moyenne des 3 dimensions les plus fortes (0-100)
- */
-function computeProfileMeta(profile) {
-  const sorted = Object.entries(profile).sort(([, a], [, b]) => b - a);
-  const gap = (sorted[0]?.[1] || 0) - (sorted[1]?.[1] || 0);
-  const clarity = gap >= 25 ? 'élevée' : gap >= 12 ? 'modérée' : 'diffuse';
-  const engagement = Math.round(
-    sorted.slice(0, 3).reduce((s, [, v]) => s + v, 0) / 3
-  );
-  return { clarity, gap, engagement };
-}
 
 /* ─── Sub-component: results shown immediately after the last question ──── */
 
@@ -147,6 +103,38 @@ const ResultsPreview = ({ profile, profileCode, onViewResults }) => {
   );
 };
 
+/* ─── Question finale quand les premières dimensions sont trop proches ──── */
+
+const TiebreakQuestion = ({ candidates, onChoose, onBack }) => (
+  <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 flex flex-col items-center justify-center p-4">
+    <Card className="w-full max-w-2xl border-none shadow-xl bg-white">
+      <CardContent className="p-8 md:p-12 text-center space-y-6">
+        <p className="text-sm font-semibold text-indigo-700">Dernière question</p>
+        <h2 className="text-2xl md:text-3xl font-bold text-slate-800">
+          Que préféreriez-vous faire toute la journée ?
+        </h2>
+        <p className="text-slate-600">Vos réponses sont très proches. Ce choix aide à les départager.</p>
+        <div className="grid gap-3 pt-2">
+          {candidates.map((dim) => (
+            <button
+              key={dim}
+              type="button"
+              onClick={() => onChoose(dim)}
+              className="p-4 rounded-xl border-2 border-slate-200 bg-white text-lg font-medium text-left text-slate-700 hover:border-indigo-400 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors"
+            >
+              <span className="mr-3" aria-hidden="true">{TIEBREAK_ACTIVITIES[dim].emoji}</span>
+              {TIEBREAK_ACTIVITIES[dim].text}
+            </button>
+          ))}
+        </div>
+        <Button variant="ghost" onClick={onBack} className="text-slate-600">
+          <ArrowLeft className="w-4 h-4 mr-2" /> Revoir mes réponses
+        </Button>
+      </CardContent>
+    </Card>
+  </div>
+);
+
 /* ─── Dot navigation — shows answered/unanswered questions ─────────────── */
 
 const QuestionDots = ({ total, current, answers, onJump }) => (
@@ -220,6 +208,7 @@ const TestPage = () => {
   // Computed profile — only set after handleSubmit
   const [computedProfile, setComputedProfile] = useState(null);
   const [profileCode, setProfileCode] = useState('');
+  const [tiebreak, setTiebreak] = useState(null);
 
   /* ── Timer ── */
   useEffect(() => {
@@ -311,16 +300,36 @@ const TestPage = () => {
       return;
     }
 
-    setIsSubmitting(true);
-
     const profile = computeProfile(answers);
+    const candidates = getTiebreakCandidates(profile);
+    if (candidates.length) {
+      setTiebreak(candidates);
+      window.scrollTo(0, 0);
+      return;
+    }
+    finishTest(profile, answers);
+  };
+
+  const handleTiebreak = (choice) => {
+    const finalAnswers = {
+      ...answers,
+      // value 0 : ce choix ne compte pas comme une réponse de plus dans la moyenne.
+      departage: { category: choice, value: 0, parmi: tiebreak },
+    };
+    setAnswers(finalAnswers);
+    setTiebreak(null);
+    finishTest(applyTiebreak(computeProfile(answers), choice), finalAnswers);
+  };
+
+  const finishTest = (profile, finalAnswers) => {
+    setIsSubmitting(true);
     const code = computeProfileCode(profile);
 
     // Persist to localStorage for TestResultsPage and ProfilePage
     localStorage.setItem('test_riasec_profile',      JSON.stringify(profile));
     localStorage.setItem('test_riasec_profile_code', code);
     localStorage.setItem('test_riasec_profile_meta', JSON.stringify(computeProfileMeta(profile)));
-    localStorage.setItem('temp_test_answers',        JSON.stringify(answers));
+    localStorage.setItem('temp_test_answers',        JSON.stringify(finalAnswers));
     localStorage.setItem('temp_test_scores',         JSON.stringify(profile));
 
     clearTestProgress();
@@ -351,7 +360,7 @@ const TestPage = () => {
 
       if (profileComplete) {
         // Save test result to DB (non-blocking)
-        const profile = computedProfile || computeProfile(answers);
+        const profile = computedProfile;
         // Moyenne des 3 dimensions dominantes — métrique significative vs moyenne des 6
         const sortedScores = Object.values(profile).sort((a, b) => b - a);
         const testScore = Math.round(
@@ -402,6 +411,10 @@ const TestPage = () => {
     );
   }
 
+  if (tiebreak) {
+    return <TiebreakQuestion candidates={tiebreak} onChoose={handleTiebreak} onBack={() => setTiebreak(null)} />;
+  }
+
   /* ── Test in progress ── */
   const currentQuestion = optimizedQuestions[currentIdx];
   const progress = (answeredCount / totalQuestions) * 100;
@@ -409,9 +422,6 @@ const TestPage = () => {
   const isLastQuestion = currentIdx === totalQuestions - 1;
 
   if (!currentQuestion) return null;
-
-  // Category color for the current question
-  const catMeta = RIASEC_META[currentQuestion.category] || {};
 
   return (
     <>
@@ -475,13 +485,6 @@ const TestPage = () => {
             >
               <Card className="border-none shadow-xl bg-white/80 backdrop-blur-sm">
                 <CardContent className="p-8 md:p-12 text-center space-y-8">
-                  {/* Category badge */}
-                  <div className="flex justify-center">
-                    <span className={`text-xs font-semibold uppercase tracking-widest px-3 py-1 rounded-full ${catMeta.bgLight} ${catMeta.textColor}`}>
-                      {catMeta.label}
-                    </span>
-                  </div>
-
                   <div className="text-6xl">{currentQuestion.emoji}</div>
 
                   <h2 className="text-2xl md:text-3xl font-bold text-slate-800 leading-relaxed">
@@ -497,7 +500,7 @@ const TestPage = () => {
                           onClick={() => handleSelect(opt.value)}
                           className={`p-4 rounded-xl border-2 transition-all duration-200 text-lg font-medium text-left
                             ${isSelected
-                              ? `border-indigo-600 ${catMeta.bgLight} ${catMeta.textColor} shadow-md`
+                              ? 'border-indigo-600 bg-indigo-50 text-indigo-700 shadow-md'
                               : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:bg-slate-50'
                             }`}
                         >
