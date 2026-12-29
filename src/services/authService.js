@@ -80,9 +80,7 @@ export const AuthService = {
       if (consentError) console.error('[authService] Terms acceptance not saved:', consentError.message);
 
       // Slack notification (non-blocking — failure must not break signup)
-      supabase.functions.invoke('notify-slack-new-user', {
-        body: { user_id: authData.user.id }
-      }).catch(err => console.warn('[authService] Slack notification failed:', err));
+      supabase.functions.invoke('notify-slack-new-user').catch(err => console.warn('[authService] Slack notification failed:', err));
 
       return { data: authData, error: null };
     } catch (error) {
@@ -254,9 +252,7 @@ export const AuthService = {
       if (consentError) throw consentError;
 
       // Slack notification (non-blocking)
-      supabase.functions.invoke('notify-slack-new-user', {
-        body: { user_id: userId }
-      }).catch(err => console.warn('[authService] Slack notification failed:', err));
+      supabase.functions.invoke('notify-slack-new-user').catch(err => console.warn('[authService] Slack notification failed:', err));
 
       return { error: null };
     } catch (error) {

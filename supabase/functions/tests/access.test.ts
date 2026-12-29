@@ -1,5 +1,5 @@
 import { assert, assertEquals } from 'jsr:@std/assert@1';
-import { load, openAi, post, SCHOOL, withWorld } from './helpers.ts';
+import { load, openAi, post, SCHOOL, USER, withWorld } from './helpers.ts';
 
 const AI: Record<string, { body: Record<string, unknown>; provider: () => Response }> = {
   'analyze-test': { body: { answers: { R: 80 } }, provider: openAi('{"advice":"ok"}') },
@@ -80,4 +80,15 @@ Deno.test('fonctions retirées : 410, sans aucun appel sortant', async () => {
       assertEquals(calls.all.length, 0);
     });
   }
+});
+
+Deno.test('notify-slack-new-user : aucune donnée personnelle, compte exigé', async () => {
+  const handler = await load('notify-slack-new-user');
+  const profiles = [{ first_name: 'Awa', last_name: 'Test', email: 'awa@test.fr', age_range: '15-17' }];
+  await withWorld({ counts: { profiles: 59 }, tables: { profiles } }, async (calls) => {
+    assertEquals((await handler(post({}, 'anon'))).status, 401);
+    assertEquals(calls.provider.length, 0);
+    assertEquals((await handler(post({ user_id: USER }))).status, 200);
+    assertEquals(JSON.parse(calls.provider[0].body), { text: 'Nouvelle inscription sur CléAvenir. Total : 59 comptes.' });
+  });
 });

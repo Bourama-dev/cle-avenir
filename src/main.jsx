@@ -28,6 +28,12 @@ if (import.meta.env.VITE_SENTRY_DSN) {
           Sentry.replayIntegration({ maskAllText: true, blockAllMedia: true }),
         ]
       : [],
+    // Ni journaux de console ni paramètres d'adresse : ils peuvent contenir des données personnelles
+    beforeBreadcrumb: (crumb) => {
+      if (crumb.category === 'console') return null;
+      if (crumb.data?.url) crumb.data.url = String(crumb.data.url).split('?')[0];
+      return crumb;
+    },
     tracesSampleRate: consentManager.hasAnalyticsConsent() ? 0.1 : 0,
     replaysSessionSampleRate: consentManager.hasAnalyticsConsent() ? 0.1 : 0,
     replaysOnErrorSampleRate: consentManager.hasAnalyticsConsent() ? 1.0 : 0,
