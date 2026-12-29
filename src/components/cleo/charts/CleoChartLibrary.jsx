@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   BarChart, Bar, LineChart, Line, AreaChart, Area,
-  RadarChart, Radar, PolarAngleAxis, PolarRadiusAxis, PolarGrid, PieChart, Pie, Cell, XAxis, YAxis,
+  PieChart, Pie, Cell, XAxis, YAxis,
   CartesianGrid, Tooltip, Legend, ResponsiveContainer, ScatterChart, Scatter
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,37 +10,6 @@ import { TrendingUp, TrendingDown, BarChart3, PieChart as PieChartIcon } from 'l
 import { cn } from '@/lib/utils';
 
 // ============ SKILLS RADAR CHART ============
-export const SkillsRadarChart = ({ data = [], title = "Compétences requises" }) => {
-  if (!data || data.length === 0) return null;
-
-  const COLORS = ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b'];
-
-  return (
-    <Card className="w-full border-blue-100 bg-gradient-to-br from-blue-50 to-transparent">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-semibold flex items-center gap-2">
-          <BarChart3 className="w-4 h-4 text-blue-600" />
-          {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <ResponsiveContainer width="100%" height={300}>
-          <RadarChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-            <PolarAngleAxis dataKey="name" tick={{ fontSize: 12, fill: '#64748b' }} />
-            <PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fontSize: 11, fill: '#94a3b8' }} />
-            <Radar name="Niveau requis" dataKey="required" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.6} />
-            <Radar name="Votre niveau" dataKey="current" stroke="#10b981" fill="#10b981" fillOpacity={0.3} />
-            <Tooltip contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px' }} />
-            <Legend />
-          </RadarChart>
-        </ResponsiveContainer>
-      </CardContent>
-    </Card>
-  );
-};
-
-// ============ SALARY COMPARISON CHART ============
 export const SalaryComparisonChart = ({ data = [], title = "Comparaison des salaires" }) => {
   if (!data || data.length === 0) return null;
 

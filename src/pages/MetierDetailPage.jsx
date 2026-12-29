@@ -24,6 +24,7 @@ import MatchingContextPanel from '@/components/metiers/MatchingContextPanel';
 import OnisepCard from '@/components/metiers/OnisepCard';
 import MarcheTravailCard from '@/components/metiers/MarcheTravailCard';
 import SortantsFormationCard from '@/components/metiers/SortantsFormationCard';
+import ProfilRiasecCard from '@/components/metiers/ProfilRiasecCard';
 import SalairesMetierCard from '@/components/metiers/SalairesMetierCard';
 import { Progress } from "@/components/ui/progress";
 
@@ -34,7 +35,6 @@ import CreatePlanModal from '@/components/plans/CreatePlanModal';
 import MetierLoadingSpinner from '@/components/MetierLoadingSpinner';
 import MetierErrorState from '@/components/MetierErrorState';
 import { useMetierDataFetcher } from '@/utils/metierDataFetcher';
-import { SkillsRadarChart } from '@/components/cleo/charts/CleoChartLibrary';
 import { formatSalary, getMetierSalary } from '@/utils/salaryUtils';
 import { fetchFormations as fetchParcoursupFormations } from '@/services/parcoursup';
 import { extractFormationKeywords } from '@/utils/formationKeywords';
@@ -107,41 +107,6 @@ const getSkills = (metier) => {
   const own = toSafeArray(metier.required_skills);
   const isDefault = own.length === 2 && own.includes('Communication') && own.includes('Organisation');
   return isDefault ? [] : own;
-};
-
-const getRiasecData = (metier) => {
-  const scores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
-
-  if (metier.riasec_vector) {
-     let vector = metier.riasec_vector;
-     if (typeof vector === 'string') {
-       try { vector = JSON.parse(vector); } catch { vector = {}; }
-     }
-     Object.keys(vector || {}).forEach(k => {
-        if (scores[k] !== undefined) scores[k] = Math.min(100, Math.round(vector[k] * 100));
-     });
-  } else if (metier.riasecMajeur) {
-     scores[metier.riasecMajeur] = 95;
-     if (metier.riasecMineur) {
-        metier.riasecMineur.split('').forEach(letter => {
-           if (scores[letter] !== undefined) scores[letter] = 65;
-        });
-     }
-  }
-
-  const isAllZero = Object.values(scores).every(v => v === 0);
-  if (isAllZero) {
-    scores.R = 40; scores.I = 50; scores.A = 20; scores.S = 30; scores.E = 60; scores.C = 70;
-  }
-
-  return [
-    { letter: 'R', name: 'Réaliste', score: scores.R, color: 'bg-red-500', text: 'text-red-700', border: 'border-red-200', bg: 'bg-red-50' },
-    { letter: 'I', name: 'Investigateur', score: scores.I, color: 'bg-blue-500', text: 'text-blue-700', border: 'border-blue-200', bg: 'bg-blue-50' },
-    { letter: 'A', name: 'Artistique', score: scores.A, color: 'bg-yellow-500', text: 'text-yellow-700', border: 'border-yellow-200', bg: 'bg-yellow-50' },
-    { letter: 'S', name: 'Social', score: scores.S, color: 'bg-green-500', text: 'text-green-700', border: 'border-green-200', bg: 'bg-green-50' },
-    { letter: 'E', name: 'Entreprenant', score: scores.E, color: 'bg-orange-500', text: 'text-orange-700', border: 'border-orange-200', bg: 'bg-orange-50' },
-    { letter: 'C', name: 'Conventionnel', score: scores.C, color: 'bg-purple-500', text: 'text-purple-700', border: 'border-purple-200', bg: 'bg-purple-50' },
-  ].sort((a, b) => b.score - a.score);
 };
 
 const MetierDetailPage = () => {
@@ -289,8 +254,6 @@ const MetierDetailPage = () => {
       </div>
     );
   }
-
-  const riasecData = getRiasecData(metier);
 
   const adaptedMetierData = {
     name: metier.libelle,
@@ -467,16 +430,9 @@ const MetierDetailPage = () => {
 
                 {/* Sidebar within Overview */}
                 <AnimatedSection className="space-y-6">
-                  {/* RIASEC Profile with Radar Chart */}
-                  <AnimatedItem>
-                    <SkillsRadarChart
-                      data={riasecData.map(item => ({
-                        name: item.name,
-                        required: item.score,
-                        current: Math.max(40, item.score - 10)
-                      }))}
-                      title="Profil RIASEC"
-                    />
+                  {/* Profil RIASEC du métier, comparé au test de l'utilisateur */}
+                  <AnimatedItem className="empty:hidden">
+                    <ProfilRiasecCard romeCode={metier.code || metier.code_rome} />
                   </AnimatedItem>
 
                   {/* ONISEP official career profile */}
