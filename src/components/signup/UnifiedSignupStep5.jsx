@@ -191,11 +191,11 @@ const UnifiedSignupStep5 = ({ formData, handleFieldChange, errors, onNext, onPre
                <div className="p-1.5 bg-indigo-100 rounded-lg">
                    <Building className="w-5 h-5 text-indigo-600" />
                </div>
-               <Label htmlFor="establishmentCode" className="text-base font-bold text-indigo-900">Code d'établissement (Optionnel)</Label>
+               <Label htmlFor="establishmentCode" className="text-base font-bold text-indigo-900">Code d'invitation de l'établissement (Optionnel)</Label>
             </div>
             
             <p className="text-sm text-indigo-700/80 mb-3 leading-relaxed">
-               Si vous rejoignez via une école ou une entreprise, saisissez le code fourni pour lier votre compte.
+               Si vous rejoignez via une école ou une entreprise, saisissez le code d'invitation fourni pour lier votre compte.
             </p>
 
             <div className="flex gap-2 relative">

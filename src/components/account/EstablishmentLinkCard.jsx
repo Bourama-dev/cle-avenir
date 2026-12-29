@@ -7,8 +7,8 @@ import { School, Loader2 } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 
 /**
- * Lets a student join (or leave) their school's space with the establishment
- * code. The database resolves the code into profiles.establishment_id; the
+ * Lets a student join (or leave) their school's space with a secret
+ * invitation code created by the school. The database resolves the code into profiles.establishment_id; the
  * school then sees the student's orientation progress in its dashboard.
  */
 const EstablishmentLinkCard = ({ userId }) => {
@@ -43,7 +43,7 @@ const EstablishmentLinkCard = ({ userId }) => {
       if (error) throw error;
 
       if (value && !data.establishment_id) {
-        toast({ variant: 'destructive', title: 'Code inconnu', description: "Vérifie le code transmis par ton établissement." });
+        toast({ variant: 'destructive', title: 'Code non valable', description: "Vérifie le code ou demande-en un nouveau à ton établissement : il a pu expirer." });
         return;
       }
       setLinked(data.establishment_id ? { name: data.institution_name } : null);
@@ -93,17 +93,17 @@ const EstablishmentLinkCard = ({ userId }) => {
             }}
           >
             <p className="text-sm text-slate-500">
-              Ton lycée ou ton école utilise CléAvenir ? Saisis le code qu'il t'a transmis pour qu'il puisse
+              Ton lycée ou ton école utilise CléAvenir ? Saisis le code d'invitation qu'il t'a transmis pour qu'il puisse
               t'accompagner dans ton orientation.
             </p>
             <div className="flex gap-2">
               <Input
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="Code établissement"
+                placeholder="Code d'invitation"
                 maxLength={20}
                 className="uppercase"
-                aria-label="Code établissement"
+                aria-label="Code d'invitation"
               />
               <Button type="submit" disabled={saving || !code.trim()}>
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Valider'}

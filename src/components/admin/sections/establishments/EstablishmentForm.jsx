@@ -337,7 +337,7 @@ const EstablishmentForm = ({ initialData, onSubmit, onCancel }) => {
                 <div>
                    <p className="font-semibold mb-1 text-amber-800">Note de sécurité</p>
                    Les emails ajoutés ici peuvent se connecter à l'espace établissement (/establishment/login, bouton « Créer mon accès »).
-                   Le code établissement est à transmettre aux élèves pour qu'ils se rattachent.
+                   Les élèves se rattachent avec un code d'invitation, à créer sur la page de l'établissement.
                 </div>
              </div>
           </TabsContent>

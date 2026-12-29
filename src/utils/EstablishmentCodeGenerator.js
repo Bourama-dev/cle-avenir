@@ -56,12 +56,11 @@ export const EstablishmentCodeGenerator = {
     if (!code) return false;
     
     try {
-      // Check in educational_institutions (using 'code' or 'uai' column)
-      // We check both columns just in case of schema variations
+      // 'code' and 'uai' hold the same value; only 'uai' can be read by every account
       const { data, error } = await supabase
         .from('educational_institutions')
         .select('id')
-        .or(`establishment_code.eq.${code},uai.eq.${code}`)
+        .eq('uai', code)
         .maybeSingle();
 
       if (error) {

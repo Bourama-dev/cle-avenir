@@ -1,0 +1,13 @@
+set role authenticated;
+set test.uid = '00000000-0000-0000-0000-000000000013';
+select tap(refused('select code from educational_institutions'), 'code interne fermé');
+select tap(refused('select director_name, contact_email from educational_institutions'), 'contacts fermés');
+select tap(refused('select * from educational_institutions'), 'select * fermé');
+select tap((select count(id) from educational_institutions where uai is not null) = 2, 'fiche publique lisible');
+select tap((select count(*) from get_establishments_private(array(select id from educational_institutions))) = 0, 'élève : aucune donnée interne');
+set test.uid = '00000000-0000-0000-0000-000000000001';
+select tap((select array_agg(code) from get_establishments_private(array(select id from educational_institutions))) = '{CODEAAAA}', 'équipe A : son code seulement');
+set test.uid = '00000000-0000-0000-0000-000000000099';
+select tap((select count(*) from get_establishments_private(array(select id from educational_institutions))) = 2, 'admin : tous');
+update educational_institutions set code = 'NEWCODE1' where name = 'Lycée B';
+select tap((select count(code) from get_establishments_private(array(select id from educational_institutions)) where code = 'NEWCODE1') = 1, 'admin : modification du code');

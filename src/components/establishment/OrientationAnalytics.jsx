@@ -223,7 +223,7 @@ const OrientationAnalytics = ({ students, onShowStudents }) => {
     return (
       <Card>
         <CardContent className="py-10 text-center text-sm text-slate-500">
-          Les graphiques apparaîtront dès que vos premiers élèves seront rattachés. Partagez votre code établissement pour commencer.
+          Les graphiques apparaîtront dès que vos premiers élèves seront rattachés. Créez un code d'invitation pour commencer.
         </CardContent>
       </Card>
     );

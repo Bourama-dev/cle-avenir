@@ -74,7 +74,7 @@ const EstablishmentCodeManager = ({ code, onRegenerate, disabled }) => {
       </div>
       
       <p className="text-sm text-slate-500 mb-2">
-        Identifiant unique utilisé pour relier les étudiants à cet établissement.
+        Identifiant interne de l'établissement. Il ne rattache pas les élèves : pour cela, créez un code d'invitation sur la page de l'établissement.
       </p>
 
       <div className="flex gap-2">

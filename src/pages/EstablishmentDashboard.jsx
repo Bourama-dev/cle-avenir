@@ -12,9 +12,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-  LogOut, Users, Building2, ClipboardCheck, GraduationCap, Copy, Download, Search,
+  LogOut, Users, Building2, ClipboardCheck, GraduationCap, Download, Search,
   Loader2, RefreshCw, Trash2, UserPlus, Mail, X,
 } from 'lucide-react';
+import EstablishmentInvitations from '@/components/establishment/EstablishmentInvitations';
 import { RIASEC_LABELS, studentLevel, studentSituation } from '@/lib/establishmentAnalytics';
 
 const OrientationAnalytics = lazy(() => import('@/components/establishment/OrientationAnalytics'));
@@ -121,15 +122,6 @@ const EstablishmentDashboard = () => {
     setTab('students');
   };
 
-  const copyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(info?.code || '');
-      toast({ title: 'Code copié', description: 'Partagez-le à vos élèves.' });
-    } catch {
-      toast({ variant: 'destructive', title: 'Copie impossible', description: info?.code });
-    }
-  };
-
   const addStaff = async (e) => {
     e.preventDefault();
     const email = newEmail.trim().toLowerCase();
@@ -226,25 +218,7 @@ const EstablishmentDashboard = () => {
             </Alert>
           )}
 
-          {/* Code to share with students */}
-          <Card className="border-blue-200 bg-blue-50/60">
-            <CardContent className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <p className="font-semibold text-slate-900">Code établissement</p>
-                <p className="text-sm text-slate-600">
-                  Vos élèves le saisissent à l'inscription ou dans « Mon compte » pour être rattachés à votre établissement.
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xl font-bold tracking-widest text-blue-700 bg-white border border-blue-200 rounded-lg px-4 py-2">
-                  {info?.code || '—'}
-                </span>
-                <Button variant="outline" size="icon" onClick={copyCode} disabled={!info?.code} aria-label="Copier le code">
-                  <Copy className="h-4 w-4" />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          {establishment?.id && <EstablishmentInvitations establishmentId={establishment.id} />}
 
           {loading && !overview ? (
             <div className="flex justify-center py-16">
@@ -330,7 +304,7 @@ const EstablishmentDashboard = () => {
                       )}
                       {students.length === 0 ? (
                         <p className="text-sm text-slate-500 py-8 text-center">
-                          Aucun élève rattaché pour l'instant. Partagez votre code établissement pour qu'ils vous rejoignent.
+                          Aucun élève rattaché pour l'instant. Créez un code d'invitation pour qu'ils vous rejoignent.
                         </p>
                       ) : (
                         <div className="overflow-x-auto -mx-6 px-6">

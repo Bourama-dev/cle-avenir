@@ -1,8 +1,8 @@
 import { supabase } from '@/lib/customSupabaseClient';
 
 /**
- * Validates an establishment code and checks its existence in the database.
- * @param {string} code - The establishment code to validate
+ * Validates a secret invitation code and checks that it is still usable in the database.
+ * @param {string} code - The invitation code to validate
  * @returns {Promise<{isValid: boolean, institution: object|null, message: string}>}
  */
 export const verifyEstablishmentCode = async (code) => {
@@ -40,7 +40,7 @@ export const verifyEstablishmentCode = async (code) => {
     return { 
       isValid: false, 
       institution: null, 
-      message: "Aucun établissement trouvé avec ce code." 
+      message: "Ce code d'invitation est inconnu ou n'est plus valable." 
     };
 
   } catch (err) {

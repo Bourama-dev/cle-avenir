@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Building, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
+import EstablishmentInvitations from '@/components/establishment/EstablishmentInvitations';
 import AnalyticsDashboard from '@/components/establishment/analytics/AnalyticsDashboard';
 
 const EstablishmentDashboardPage = () => {
@@ -95,6 +96,8 @@ const EstablishmentDashboardPage = () => {
             </div>
           </div>
         </div>
+
+        <EstablishmentInvitations establishmentId={establishment.id} />
 
         {/* Integration of the new Analytics Dashboard */}
         <AnalyticsDashboard />
