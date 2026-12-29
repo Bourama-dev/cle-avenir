@@ -185,7 +185,7 @@ En cas de litige, vous pouvez recourir à la médiation de la consommation.`,
 CléAvenir s'engage à traiter vos données personnelles conformément au Règlement Général sur la Protection des Données (RGPD).
 
 ## Contact vie privée
-Email : dpo@cleavenir.com
+Email : confidentialite@axyagroup.fr
 
 ## Vos droits
 
@@ -205,7 +205,7 @@ Vous pouvez exporter vos données dans un format lisible par machine.
 Vous pouvez vous opposer au traitement de vos données à des fins marketing.
 
 ## Exercer vos droits
-Par email : dpo@cleavenir.com
+Par email : confidentialite@axyagroup.fr
 Ou via votre espace personnel : [Mes préférences RGPD](/user/rgpd)
 
 ## Réclamation

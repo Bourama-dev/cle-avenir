@@ -78,7 +78,7 @@ const DataDeletionRequest = () => {
       toast({
         variant: "destructive",
         title: "Erreur",
-        description: "Impossible d'envoyer la demande. Veuillez nous contacter à dpo@cleavenir.com.",
+        description: "Impossible d'envoyer la demande. Veuillez nous contacter à confidentialite@axyagroup.fr.",
       });
     } finally {
       setLoading(false);

@@ -46,7 +46,7 @@ const recipients = [
 ];
 
 const deletionItems = [
-  { title: 'Une suppression immédiate et définitive', desc: "Depuis « Mon compte », choisissez de supprimer votre compte, puis tapez SUPPRIMER pour confirmer. L'effacement est immédiat et ne peut pas être annulé. Aucun e-mail de confirmation n'est envoyé. Pensez à télécharger vos données avant. Si vous ne pouvez pas vous connecter, écrivez à dpo@cleavenir.com." },
+  { title: 'Une suppression immédiate et définitive', desc: "Depuis « Mon compte », choisissez de supprimer votre compte, puis tapez SUPPRIMER pour confirmer. L'effacement est immédiat et ne peut pas être annulé. Aucun e-mail de confirmation n'est envoyé. Pensez à télécharger vos données avant. Si vous ne pouvez pas vous connecter, écrivez à confidentialite@axyagroup.fr." },
   { title: 'Ce qui est effacé', desc: "Votre compte, votre profil, vos discussions avec Cléo, vos résultats de tests, les fichiers que vous avez déposés (CV) et les autres lignes de notre base liées à votre compte : favoris, historique, mesures d'usage, demandes. Les messages envoyés avec la même adresse e-mail sont aussi effacés si cette adresse a été confirmée." },
   { title: 'Ce que nous conservons', desc: 'Trois éléments restent dans notre base après la suppression :', list: [
     { name: 'La preuve de la suppression', text: "une trace qui contient seulement l'identifiant technique du compte et la date." },
@@ -296,7 +296,7 @@ const PrivacyPage = () => {
             <AnimatedItem>
               <div className="flex gap-3 p-4 bg-amber-500/5 border border-amber-500/20 rounded-xl mt-6">
                 <span className="text-amber-400 flex-shrink-0">ℹ️</span>
-                <p className="text-sm text-amber-200/80">Pour exercer vos droits : connectez-vous et ouvrez la page <Link to="/user/rgpd" className="underline">Confidentialité & Données</Link>, ou écrivez à dpo@cleavenir.com. Nous répondons dans un délai maximal d'un mois.</p>
+                <p className="text-sm text-amber-200/80">Pour exercer vos droits : connectez-vous et ouvrez la page <Link to="/user/rgpd" className="underline">Confidentialité & Données</Link>, ou écrivez à confidentialite@axyagroup.fr. Nous répondons dans un délai maximal d'un mois.</p>
               </div>
             </AnimatedItem>
           </section>
@@ -339,7 +339,7 @@ const PrivacyPage = () => {
                 <h3 className="font-bold text-lg text-white mb-2">Une question sur vos données ?</h3>
                 <p className="text-slate-400 text-sm mb-6">Écrivez-nous pour toute question ou demande sur vos données personnelles. Si notre réponse ne vous convient pas, vous pouvez saisir la CNIL.</p>
                 <div className="space-y-3 mb-6">
-                  {[{label:'Email',value:'dpo@cleavenir.com'},{label:'Adresse',value:'CleAvenir — 30 rue du Faubourg Saint-Vincent, 45000 Orleans, France'},{label:'Délai de réponse',value:'Un mois maximum'}].map(c => (
+                  {[{label:'Email',value:'confidentialite@axyagroup.fr'},{label:'Adresse',value:'CleAvenir — 30 rue du Faubourg Saint-Vincent, 45000 Orleans, France'},{label:'Délai de réponse',value:'Un mois maximum'}].map(c => (
                     <div key={c.label}>
                       <span className="text-xs text-slate-500 uppercase tracking-wider">{c.label}</span>
                       <p className="text-sm text-white font-medium">{c.value}</p>

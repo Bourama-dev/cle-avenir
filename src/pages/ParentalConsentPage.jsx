@@ -68,7 +68,7 @@ const ParentalConsentPage = () => {
           <h2 className="text-xl font-bold text-slate-900">Demande indisponible</h2>
           <p className="text-slate-600">{error}</p>
           <p className="text-sm text-slate-400">
-            Pour toute aide : <a href="mailto:dpo@cleavenir.com" className="text-indigo-600">dpo@cleavenir.com</a>
+            Pour toute aide : <a href="mailto:confidentialite@axyagroup.fr" className="text-indigo-600">confidentialite@axyagroup.fr</a>
           </p>
         </div>
       </div>
@@ -94,7 +94,7 @@ const ParentalConsentPage = () => {
           <p className="text-xs text-slate-500">Gardez l'email reçu : son lien permet de retirer votre autorisation à tout moment.</p>
           <p className="text-xs text-slate-400">
             Vous pouvez demander la suppression des données à tout moment :{' '}
-            <a href="mailto:dpo@cleavenir.com" className="text-indigo-600">dpo@cleavenir.com</a>
+            <a href="mailto:confidentialite@axyagroup.fr" className="text-indigo-600">confidentialite@axyagroup.fr</a>
           </p>
         </div>
       </div>
@@ -171,7 +171,7 @@ const ParentalConsentPage = () => {
             <p className="text-xs text-slate-400 mt-2">
               Ces données ne sont jamais vendues. Vous pouvez demander leur suppression à tout
               moment :{' '}
-              <a href="mailto:dpo@cleavenir.com" className="text-indigo-600">dpo@cleavenir.com</a>
+              <a href="mailto:confidentialite@axyagroup.fr" className="text-indigo-600">confidentialite@axyagroup.fr</a>
             </p>
           </div>
 

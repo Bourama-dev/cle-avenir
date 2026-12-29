@@ -41,7 +41,7 @@ const PreferencesRGPDPage = () => {
                 <Lock className="w-6 h-6 text-amber-600 mb-3" />
                 <h3 className="font-semibold text-slate-800 mb-1">Limiter le traitement</h3>
                 <p className="text-sm text-slate-500 mb-3">Demander la suspension temporaire du traitement de vos données.</p>
-                <a href="mailto:dpo@cleavenir.com?subject=Demande limitation traitement">
+                <a href="mailto:confidentialite@axyagroup.fr?subject=Demande limitation traitement">
                   <Button variant="outline" size="sm" className="w-full">Nous écrire</Button>
                 </a>
               </div>
@@ -62,10 +62,10 @@ const PreferencesRGPDPage = () => {
               Pour toute question ou demande concernant vos données personnelles, écrivez-nous :
             </p>
             <a
-              href="mailto:dpo@cleavenir.com"
+              href="mailto:confidentialite@axyagroup.fr"
               className="inline-flex items-center gap-2 px-4 py-2 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors text-slate-700 font-medium mt-2"
             >
-              <Mail className="w-4 h-4" /> dpo@cleavenir.com
+              <Mail className="w-4 h-4" /> confidentialite@axyagroup.fr
             </a>
             <p className="text-sm text-slate-500 mt-3">
               Nous nous engageons à répondre à toute demande dans un délai maximal <strong>d'un mois</strong>, conformément au RGPD.
@@ -98,10 +98,10 @@ const PreferencesRGPDPage = () => {
               Même sans compte CléAvenir, vous pouvez exercer vos droits RGPD en nous écrivant directement :
             </p>
             <a
-              href="mailto:dpo@cleavenir.com?subject=Demande exercice droits RGPD"
+              href="mailto:confidentialite@axyagroup.fr?subject=Demande exercice droits RGPD"
               className="inline-flex items-center gap-2 px-4 py-2 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors text-slate-700 font-medium mt-3"
             >
-              <Mail className="w-4 h-4" /> dpo@cleavenir.com
+              <Mail className="w-4 h-4" /> confidentialite@axyagroup.fr
             </a>
           </div>
         </div>

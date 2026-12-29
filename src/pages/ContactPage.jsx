@@ -85,9 +85,9 @@ const ContactPage = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-slate-600 mb-1">Pour tout support :</p>
-                <a href="mailto:dpo@cleavenir.com" className="text-rose-600 hover:underline font-medium">dpo@cleavenir.com</a>
-                <p className="text-sm text-slate-600 mt-4 mb-1">Partenariats :</p>
+                <p className="text-sm text-slate-600 mb-1">Pour vos données personnelles :</p>
+                <a href="mailto:confidentialite@axyagroup.fr" className="text-rose-600 hover:underline font-medium">confidentialite@axyagroup.fr</a>
+                <p className="text-sm text-slate-600 mt-4 mb-1">Support et partenariats :</p>
                 <a href="mailto:contact@cleavenir.com" className="text-rose-600 hover:underline font-medium">contact@cleavenir.com</a>
               </CardContent>
             </Card>

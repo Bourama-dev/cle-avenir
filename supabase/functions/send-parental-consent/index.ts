@@ -150,7 +150,7 @@ serve(async (req) => {
 
       <p style="color:#94a3b8;font-size:13px;line-height:1.6;margin-bottom:0;">
         Des questions ? Écrivez-nous :
-        <a href="mailto:dpo@cleavenir.com" style="color:#4f46e5;">dpo@cleavenir.com</a><br>
+        <a href="mailto:confidentialite@axyagroup.fr" style="color:#4f46e5;">confidentialite@axyagroup.fr</a><br>
         <a href="${siteUrl}/privacy" style="color:#4f46e5;">Politique de confidentialité</a> —
         <a href="${siteUrl}/terms" style="color:#4f46e5;">Conditions d'utilisation</a>
       </p>
