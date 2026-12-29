@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PageHelmet from '@/components/SEO/PageHelmet';
-import { Shield, Lock, Eye, Database, UserCheck, Trash2, Mail, MessageCircle, ChevronRight, ArrowLeft, CheckCircle } from 'lucide-react';
+import { Shield, Lock, Eye, Database, UserCheck, Trash2, Mail, MessageCircle, Share2, ChevronRight, ArrowLeft, CheckCircle } from 'lucide-react';
 import { PRIVACY_VERSION } from '@/lib/termsAcceptance';
 import { useLegalDocument } from '@/hooks/useLegalDocument';
 import DynamicLegalContent from '@/components/legal/DynamicLegalContent';
@@ -11,6 +11,7 @@ const sections = [
   { id: 'collecte', icon: Database, label: 'Donnees collectees' },
   { id: 'utilisation', icon: Eye, label: 'Utilisation' },
   { id: 'cleo', icon: MessageCircle, label: 'Cléo (IA)' },
+  { id: 'destinataires', icon: Share2, label: 'Destinataires' },
   { id: 'protection', icon: Lock, label: 'Protection' },
   { id: 'droits', icon: UserCheck, label: 'Vos droits' },
   { id: 'suppression', icon: Trash2, label: 'Suppression' },
@@ -23,6 +24,24 @@ const cleoItems = [
   { title: 'Ce que fait OpenAI de ces données', desc: "Selon les conditions de son interface pour les entreprises, OpenAI n'utilise pas ces données pour entraîner ses modèles et peut les conserver jusqu'à 30 jours pour détecter les abus, ou plus longtemps si la loi l'y oblige." },
   { title: 'Vos discussions et la mémoire de Cléo', desc: "Lorsque vous êtes connecté, vos discussions sont enregistrées dans votre compte. Pour ne pas vous reposer les mêmes questions, Cléo relit des extraits de vos discussions précédentes, qui sont alors eux aussi transmis à OpenAI. Vous pouvez couper cette mémoire dans les préférences de Cléo (réglage propre à chaque appareil). Une discussion que vous supprimez sort aussi de sa mémoire." },
   { title: 'Lecture à voix haute', desc: "Elle est désactivée par défaut. Si vous l'activez, le texte des réponses de Cléo peut être transmis à ElevenLabs, prestataire de synthèse vocale, ou lu par la voix de votre navigateur." },
+];
+
+const recipients = [
+  { name: 'Supabase', purpose: 'Base de données, connexion au compte et fichiers (serveurs à Francfort, Allemagne).', data: "Toutes les données de votre compte : profil, résultats de tests, discussions, CV." },
+  { name: 'Vercel', purpose: "Hébergement du site et, avec votre accord, mesure d'audience (Vercel Analytics et Speed Insights).", data: 'Adresse IP et données techniques de connexion ; pages visitées si vous avez accepté les cookies.' },
+  { name: 'OpenAI', purpose: "Réponses de Cléo, simulateur d'entretien et analyses par IA.", data: 'Voir la section « Cléo, notre assistante IA ».' },
+  { name: 'ElevenLabs', purpose: 'Lecture à voix haute, uniquement si vous la lancez.', data: 'Le texte à lire, qui peut reprendre des éléments de votre échange.' },
+  { name: 'Hugging Face', purpose: 'Outils de rédaction de CV et de rapprochement avec des métiers. Aucune page du site ne les utilise à ce jour.', data: 'Le texte soumis, sans votre nom ni votre adresse e-mail ajoutés par nous.' },
+  { name: 'Stripe', purpose: 'Paiement des abonnements.', data: "Adresse e-mail, identifiant de compte et formule choisie. Vos données de carte sont saisies directement chez Stripe : nous ne les voyons pas." },
+  { name: 'Resend', purpose: "Envoi des e-mails du service, dont la demande d'accord parental.", data: "Adresse e-mail du destinataire et contenu du message (prénom, adresse e-mail du parent le cas échéant)." },
+  { name: 'Slack', purpose: "Information de l'équipe lors d'une nouvelle inscription.", data: 'Le nombre total de comptes, sans aucune donnée personnelle.' },
+  { name: 'n8n, hébergé chez Hostinger', purpose: "Automatisation interne déclenchée à l'inscription.", data: "Un simple signal, sans aucune donnée personnelle." },
+  { name: 'Sentry', purpose: "Détection des erreurs techniques et, avec votre accord, enregistrement de la navigation (textes et images masqués).", data: "Adresse IP, navigateur, page concernée et description de l'erreur." },
+  { name: 'Google Tag Manager', purpose: "Mesure d'audience, uniquement avec votre accord.", data: 'Adresse IP, cookies et pages visitées.' },
+  { name: 'Metricool', purpose: "Mesure d'audience, uniquement avec votre accord.", data: 'Adresse IP et pages visitées.' },
+  { name: 'Google (connexion) et YouTube', purpose: 'Connexion avec un compte Google, si vous la choisissez, et lecture des vidéos de présentation.', data: "Nom, adresse e-mail et photo du compte Google ; adresse IP lors de la lecture d'une vidéo." },
+  { name: "Services publics d'adresses et OpenStreetMap", purpose: 'Recherche de villes et de distances.', data: 'La ville ou le code postal recherché et votre adresse IP.' },
+  { name: 'Votre établissement scolaire', purpose: "Suivi de votre orientation, uniquement si vous vous y rattachez avec un code d'invitation.", data: "Nom, adresse e-mail, niveau d'études et résultats de vos tests. Vous pouvez vous détacher à tout moment." },
 ];
 
 const PrivacyPage = () => {
@@ -180,18 +199,40 @@ const PrivacyPage = () => {
         </AnimatedSection>
 
         <AnimatedSection>
+          <section id="destinataires" className="scroll-mt-20">
+            <AnimatedItem>
+              <SectionHeader icon={Share2} title="Qui reçoit vos données" gradient="from-violet-500 to-blue-500" number="04" />
+            </AnimatedItem>
+            <p className="mt-8 text-sm text-slate-400 leading-relaxed">
+              Nous ne vendons pas vos données. Voici les destinataires auxquels le site en transmet, et dans quel but.
+              Plusieurs, dont OpenAI, sont situés aux États-Unis : des données peuvent donc être traitées hors de l'Union européenne.
+            </p>
+            <div className="mt-6 grid md:grid-cols-2 gap-4">
+              {recipients.map((recipient) => (
+                <AnimatedItem key={recipient.name}>
+                  <div className="p-5 bg-white/[0.03] border border-white/[0.06] rounded-2xl h-full">
+                    <h3 className="font-semibold text-white mb-1">{recipient.name}</h3>
+                    <p className="text-sm text-slate-400 leading-relaxed">{recipient.purpose}</p>
+                    <p className="text-sm text-slate-400 leading-relaxed mt-2"><span className="text-violet-300">Données transmises : </span>{recipient.data}</p>
+                  </div>
+                </AnimatedItem>
+              ))}
+            </div>
+          </section>
+        </AnimatedSection>
+
+        <AnimatedSection>
           <section id="protection" className="scroll-mt-20">
             <AnimatedItem>
-              <SectionHeader icon={Lock} title="Protection et securite" gradient="from-blue-500 to-cyan-500" number="04" />
+              <SectionHeader icon={Lock} title="Protection et securite" gradient="from-blue-500 to-cyan-500" number="05" />
             </AnimatedItem>
-            <div className="mt-8 grid md:grid-cols-3 gap-4">
+            <div className="mt-8 grid md:grid-cols-2 gap-4">
               {[
                 {icon:'🔒',title:'Chiffrement AES-256',desc:'Donnees chiffrees au repos et en transit via TLS 1.3'},
                 {icon:'🇪🇺',title:'Hebergement EU',desc:'Donnees en Europe sur serveurs Supabase Frankfurt'},
-                {icon:'🛡️',title:'Tests penetration',desc:'Audits securite reguliers par experts independants'},
                 {icon:'🔑',title:'Auth PKCE',desc:'OAuth 2.0 securise avec rotation automatique des tokens'},
                 {icon:'📊',title:'Journaux acces',desc:'Chaque acces a vos donnees est enregistre et auditable'},
-                {icon:'⏱️',title:'Retention limitee',desc:'Suppression automatique selon politique de conservation'},
+                {icon:'⏱️',title:'Conservation',desc:'Vos donnees sont conservees tant que votre compte existe. Vous pouvez le supprimer a tout moment depuis « Mon compte ».'},
               ].map((item,i) => (
                 <AnimatedItem key={i}>
                   <div className="p-5 bg-white/[0.03] border border-white/[0.06] rounded-2xl hover:border-cyan-500/30 transition-all">
@@ -208,7 +249,7 @@ const PrivacyPage = () => {
         <AnimatedSection>
           <section id="droits" className="scroll-mt-20">
             <AnimatedItem>
-              <SectionHeader icon={UserCheck} title="Vos droits RGPD" gradient="from-cyan-500 to-teal-500" number="05" />
+              <SectionHeader icon={UserCheck} title="Vos droits RGPD" gradient="from-cyan-500 to-teal-500" number="06" />
             </AnimatedItem>
             <div className="mt-8 space-y-3">
               {[
@@ -245,7 +286,7 @@ const PrivacyPage = () => {
         <AnimatedSection>
           <section id="suppression" className="scroll-mt-20">
             <AnimatedItem>
-              <SectionHeader icon={Trash2} title="Suppression de vos donnees" gradient="from-teal-500 to-emerald-500" number="06" />
+              <SectionHeader icon={Trash2} title="Suppression de vos donnees" gradient="from-teal-500 to-emerald-500" number="07" />
             </AnimatedItem>
             <div className="mt-8 space-y-4">
               {[
@@ -277,7 +318,7 @@ const PrivacyPage = () => {
         <AnimatedSection>
           <section id="contact" className="scroll-mt-20">
             <AnimatedItem>
-              <SectionHeader icon={Mail} title="Contact DPO" gradient="from-emerald-500 to-violet-500" number="07" />
+              <SectionHeader icon={Mail} title="Contact DPO" gradient="from-emerald-500 to-violet-500" number="08" />
             </AnimatedItem>
             <AnimatedItem>
               <div className="mt-8 p-8 bg-gradient-to-br from-violet-900/20 to-indigo-900/20 border border-violet-500/20 rounded-3xl">
