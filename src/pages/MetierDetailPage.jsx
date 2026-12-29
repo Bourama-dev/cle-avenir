@@ -24,6 +24,7 @@ import MatchingContextPanel from '@/components/metiers/MatchingContextPanel';
 import OnisepCard from '@/components/metiers/OnisepCard';
 import MarcheTravailCard from '@/components/metiers/MarcheTravailCard';
 import SortantsFormationCard from '@/components/metiers/SortantsFormationCard';
+import SalairesMetierCard from '@/components/metiers/SalairesMetierCard';
 import { Progress } from "@/components/ui/progress";
 
 // New Components
@@ -33,7 +34,7 @@ import CreatePlanModal from '@/components/plans/CreatePlanModal';
 import MetierLoadingSpinner from '@/components/MetierLoadingSpinner';
 import MetierErrorState from '@/components/MetierErrorState';
 import { useMetierDataFetcher } from '@/utils/metierDataFetcher';
-import { JobMarketTrends, SalaryComparisonChart, SkillsRadarChart } from '@/components/cleo/charts/CleoChartLibrary';
+import { SkillsRadarChart } from '@/components/cleo/charts/CleoChartLibrary';
 import { formatSalary, getMetierSalary } from '@/utils/salaryUtils';
 import { fetchFormations as fetchParcoursupFormations } from '@/services/parcoursup';
 import { extractFormationKeywords } from '@/utils/formationKeywords';
@@ -436,6 +437,11 @@ const MetierDetailPage = () => {
                     </Card>
                   </AnimatedItem>
 
+                  {/* Marché du travail (masqué s'il n'y a pas de données) */}
+                  <AnimatedItem className="empty:hidden">
+                    <MarcheTravailCard romeCode={metier.code || metier.code_rome} />
+                  </AnimatedItem>
+
                   {/* Environnement */}
                   {toSafeArray(metier.contextesTravail).length > 0 && (
                   <AnimatedItem>
@@ -480,11 +486,6 @@ const MetierDetailPage = () => {
                       metierTitle={metier.libelle}
                     />
                   </AnimatedItem>
-
-                  {/* Labor market stats */}
-                  <AnimatedItem>
-                    <MarcheTravailCard romeCode={metier.code || metier.code_rome} />
-                  </AnimatedItem>
                 </AnimatedSection>
               </div>
             </TabsContent>
@@ -507,8 +508,8 @@ const MetierDetailPage = () => {
                 </div>
                 </AnimatedItem>
 
-                {/* Employment outcomes after training */}
-                <AnimatedItem>
+                {/* Accès à l'emploi (masqué s'il n'y a pas de données) */}
+                <AnimatedItem className="empty:hidden">
                   <SortantsFormationCard romeCode={metier.code || metier.code_rome} />
                 </AnimatedItem>
 
@@ -608,32 +609,9 @@ const MetierDetailPage = () => {
                 </Card>
                 </AnimatedItem>
 
-                {/* Market Insights Section */}
-                <AnimatedItem>
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-6">Tendances du marché et rémunération</h3>
-                  <div className="grid lg:grid-cols-2 gap-6">
-                    <JobMarketTrends
-                      data={[
-                        { month: 'Jan', offers: 45 },
-                        { month: 'Fév', offers: 52 },
-                        { month: 'Mar', offers: 48 },
-                        { month: 'Avr', offers: 61 },
-                        { month: 'Mai', offers: 58 },
-                        { month: 'Juin', offers: 70 },
-                      ]}
-                      title="Offres d'emploi par mois"
-                    />
-                    <SalaryComparisonChart
-                      data={[
-                        { name: 'Débutant', min: 24, avg: 28, max: 32 },
-                        { name: 'Confirmé', min: 32, avg: 38, max: 45 },
-                        { name: 'Expert', min: 45, avg: 55, max: 65 },
-                      ]}
-                      title="Fourchettes de salaire annuel"
-                    />
-                  </div>
-                </div>
+                {/* Salaires réels (masqués s'il n'y a pas de données) */}
+                <AnimatedItem className="empty:hidden">
+                  <SalairesMetierCard romeCode={metier.code || metier.code_rome} />
                 </AnimatedItem>
 
                 {/* Info Box */}
