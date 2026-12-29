@@ -1,172 +1,76 @@
 /**
- * RIASEC Orientation Test — 27 Questions
+ * Test d'orientation RIASEC : 30 questions, 5 par dimension.
  *
- * Distribution : R×5 · I×5 · A×4 · S×5 · E×4 · C×4 = 27
+ * Règles de rédaction :
+ * - une seule activité par question, sinon on ne sait pas à quoi la personne répond ;
+ * - des activités concrètes, compréhensibles sans les avoir déjà pratiquées ;
+ * - une activité qui relève d'une seule dimension ;
+ * - jamais deux questions de suite sur la même dimension.
  *
- * Questions are INTERLEAVED so no two consecutive questions share the same
- * RIASEC category (reduces response bias and category priming).
+ * Les identifiants (r11, i11…) diffèrent de ceux de l'ancien test de 27 questions (r1, i1…) :
+ * les réponses déjà enregistrées ne peuvent pas être confondues avec celles-ci. Si le sens
+ * d'une question change, lui donner un nouvel identifiant.
  *
- * Each question targets a single, well-defined RIASEC dimension based on
- * Holland's occupational theory (behaviors, interests, and preferences —
- * NOT abstract environment preferences).
- *
- * Scale values: 0 = Pas du tout · 33 = Un peu · 66 = Beaucoup · 100 = Passionnément
- * Normalization: rawScore / (n_questions_per_category × 100) × 100
+ * Score d'une dimension : moyenne de ses 5 réponses, de 0 à 100.
  */
 
 const OPTIONS = [
-  { text: 'Pas du tout',  value: 0   },
-  { text: 'Un peu',       value: 33  },
-  { text: 'Beaucoup',     value: 66  },
-  { text: 'Passionnément', value: 100 },
+  { text: 'Pas du tout', value: 0   },
+  { text: 'Un peu',      value: 33  },
+  { text: 'Beaucoup',    value: 66  },
+  { text: 'Énormément',  value: 100 },
 ];
 
 export const optimizedQuestions = [
-  // ── Bloc 1 (R I A S E C) ────────────────────────────────────────────────
-  {
-    id: 'r1', category: 'R', emoji: '🔧',
-    text: "Aimez-vous réparer des objets, assembler du mobilier, entretenir des équipements ou bricoler ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'i1', category: 'I', emoji: '🧠',
-    text: "Aimez-vous chercher à comprendre comment fonctionnent les mécanismes, les matériaux ou les processus ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'a1', category: 'A', emoji: '🎨',
-    text: "Exprimez-vous votre créativité à travers le dessin, la musique, la mode, le textile ou l'écriture ?",
-    options: OPTIONS,
-  },
-  {
-    id: 's1', category: 'S', emoji: '🤝',
-    text: "Aimez-vous aider, secourir ou assister les autres dans leurs difficultés ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'e1', category: 'E', emoji: '🗣️',
-    text: "Aimez-vous convaincre, négocier ou défendre vos idées devant un groupe ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'c1', category: 'C', emoji: '📊',
-    text: "Aimez-vous travailler avec des chiffres, des tableaux ou des bases de données ?",
-    options: OPTIONS,
-  },
-
-  // ── Bloc 2 (R I A S E C) ────────────────────────────────────────────────
-  {
-    id: 'r2', category: 'R', emoji: '🏗️',
-    text: "Préférez-vous un travail où vous voyez et touchez le résultat tangible — tissus, matériaux, structures ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'i2', category: 'I', emoji: '🔬',
-    text: "Appréciez-vous les problèmes complexes en chimie, physique ou processus qui demandent analyse ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'a2', category: 'A', emoji: '✨',
-    text: "Aimez-vous concevoir et réaliser des projets (espaces, bâtiments, objets) avec liberté créative ?",
-    options: OPTIONS,
-  },
-  {
-    id: 's2', category: 'S', emoji: '🧑‍🏫',
-    text: "Êtes-vous patient·e pour expliquer, enseigner ou transmettre des connaissances à d'autres ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'e2', category: 'E', emoji: '🚀',
-    text: "Êtes-vous à l'aise pour prendre des décisions importantes et assumer des responsabilités de leadership ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'c2', category: 'C', emoji: '📋',
-    text: "Appréciez-vous les tâches qui demandent rigueur, respect des procédures et des réglementations ?",
-    options: OPTIONS,
-  },
-
-  // ── Bloc 3 (R I A S E C) ────────────────────────────────────────────────
-  {
-    id: 'r3', category: 'R', emoji: '🌿',
-    text: "Êtes-vous à l'aise avec les activités physiques, le sport ou le travail en plein air ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'i3', category: 'I', emoji: '📚',
-    text: "Passez-vous du temps à lire, chercher ou approfondir un sujet qui vous passionne ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'a3', category: 'A', emoji: '🎭',
-    text: "Êtes-vous sensible à l'esthétique — couleurs, formes, sons, matériaux, compositions visuelles ?",
-    options: OPTIONS,
-  },
-  {
-    id: 's3', category: 'S', emoji: '👥',
-    text: "Vous sentez-vous énergisé·e après avoir collaboré en équipe ou aidé quelqu'un efficacement ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'e3', category: 'E', emoji: '🏆',
-    text: "Appréciez-vous les contextes compétitifs et les défis ambitieux où vous devez vous dépasser ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'c3', category: 'C', emoji: '📁',
-    text: "Êtes-vous à l'aise pour planifier, organiser et structurer le travail de façon rigoureuse ?",
-    options: OPTIONS,
-  },
-
-  // ── Bloc 4 (R I S E C) ──────────────────────────────────────────────────
-  {
-    id: 'r4', category: 'R', emoji: '⚙️',
-    text: "Aimez-vous utiliser, entretenir ou régler des machines, équipements techniques ou systèmes électroniques ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'i4', category: 'I', emoji: '📐',
-    text: "Êtes-vous attiré·e par les mathématiques, les sciences, l'informatique ou la logique ?",
-    options: OPTIONS,
-  },
-  {
-    id: 's4', category: 'S', emoji: '❤️',
-    text: "Avez-vous de l'empathie naturelle et aimez-vous soutenir ou soigner les personnes en difficulté ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'e4', category: 'E', emoji: '💡',
-    text: "Aimez-vous lancer des projets (immobilier, entreprise, développement) ou créer votre activité ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'c4', category: 'C', emoji: '🏢',
-    text: "Appréciez-vous un cadre bien structuré, avec des rôles et des objectifs clairement définis ?",
-    options: OPTIONS,
-  },
-
-  // ── Bloc 5 (R I S A) ────────────────────────────────────────────────────
-  {
-    id: 'r5', category: 'R', emoji: '🏭',
-    text: "Vous sentez-vous dans votre élément sur le terrain, en atelier, en usine, en labo ou en chantier ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'i5', category: 'I', emoji: '🔭',
-    text: "Préférez-vous travailler en profondeur sur des sujets scientifiques, chimiques ou techniques ?",
-    options: OPTIONS,
-  },
-  {
-    id: 's5', category: 'S', emoji: '👂',
-    text: "Appréciez-vous les métiers de contact : soins, éducation, sécurité, assistance ou conseil ?",
-    options: OPTIONS,
-  },
-  {
-    id: 'a4', category: 'A', emoji: '✍️',
-    text: "Préférez-vous les environnements qui valorisent l'originalité, l'imagination et l'expression personnelle ?",
-    options: OPTIONS,
-  },
+  // Bloc 1
+  { id: 'r11', category: 'R', emoji: '🚲', text: 'Aimeriez-vous réparer un vélo ?', options: OPTIONS },
+  { id: 'i11', category: 'I', emoji: '🧪', text: 'Aimeriez-vous faire des expériences dans un laboratoire ?', options: OPTIONS },
+  { id: 'a11', category: 'A', emoji: '✏️', text: 'Aimeriez-vous dessiner un personnage ?', options: OPTIONS },
+  { id: 's11', category: 'S', emoji: '🧑‍🏫', text: 'Aimeriez-vous aider quelqu’un à comprendre une leçon ?', options: OPTIONS },
+  { id: 'e11', category: 'E', emoji: '🚀', text: 'Aimeriez-vous créer votre entreprise ?', options: OPTIONS },
+  { id: 'c11', category: 'C', emoji: '💶', text: 'Aimeriez-vous tenir les comptes d’une association ?', options: OPTIONS },
+  // Bloc 2
+  { id: 's12', category: 'S', emoji: '🧒', text: 'Aimeriez-vous garder de jeunes enfants ?', options: OPTIONS },
+  { id: 'c12', category: 'C', emoji: '🗂️', text: 'Aimeriez-vous classer des documents ?', options: OPTIONS },
+  { id: 'r12', category: 'R', emoji: '🪚', text: 'Aimeriez-vous construire un meuble en bois ?', options: OPTIONS },
+  { id: 'e12', category: 'E', emoji: '🛍️', text: 'Aimeriez-vous vendre un produit à des clients ?', options: OPTIONS },
+  { id: 'i12', category: 'I', emoji: '🧬', text: 'Aimeriez-vous étudier le fonctionnement du corps humain ?', options: OPTIONS },
+  { id: 'a12', category: 'A', emoji: '📖', text: 'Aimeriez-vous écrire une histoire ?', options: OPTIONS },
+  // Bloc 3
+  { id: 'e13', category: 'E', emoji: '🧭', text: 'Aimeriez-vous diriger une équipe ?', options: OPTIONS },
+  { id: 's13', category: 'S', emoji: '👂', text: 'Aimeriez-vous écouter une personne qui traverse un moment difficile ?', options: OPTIONS },
+  { id: 'i13', category: 'I', emoji: '🧮', text: 'Aimeriez-vous résoudre un problème de maths difficile ?', options: OPTIONS },
+  { id: 'r13', category: 'R', emoji: '🌱', text: 'Aimeriez-vous cultiver un potager ?', options: OPTIONS },
+  { id: 'a13', category: 'A', emoji: '🎭', text: 'Aimeriez-vous jouer un rôle au théâtre ?', options: OPTIONS },
+  { id: 'c13', category: 'C', emoji: '🔎', text: 'Aimeriez-vous vérifier qu’un dossier ne contient pas d’erreur ?', options: OPTIONS },
+  // Bloc 4
+  { id: 'i14', category: 'I', emoji: '🌍', text: 'Aimeriez-vous étudier les causes du changement climatique ?', options: OPTIONS },
+  { id: 'r14', category: 'R', emoji: '⚙️', text: 'Aimeriez-vous utiliser les machines d’un atelier ?', options: OPTIONS },
+  { id: 'c14', category: 'C', emoji: '📅', text: 'Aimeriez-vous préparer le planning d’une équipe ?', options: OPTIONS },
+  { id: 'a14', category: 'A', emoji: '🎵', text: 'Aimeriez-vous composer un morceau de musique ?', options: OPTIONS },
+  { id: 's14', category: 'S', emoji: '🩺', text: 'Aimeriez-vous prendre soin d’une personne malade ?', options: OPTIONS },
+  { id: 'e14', category: 'E', emoji: '🎤', text: 'Aimeriez-vous convaincre un public de soutenir votre projet ?', options: OPTIONS },
+  // Bloc 5
+  { id: 'a15', category: 'A', emoji: '🛋️', text: 'Aimeriez-vous imaginer la décoration d’un lieu ?', options: OPTIONS },
+  { id: 'i15', category: 'I', emoji: '🔭', text: 'Aimeriez-vous lire un article sur une découverte scientifique ?', options: OPTIONS },
+  { id: 'e15', category: 'E', emoji: '💬', text: 'Aimeriez-vous négocier un contrat ?', options: OPTIONS },
+  { id: 'r15', category: 'R', emoji: '🔌', text: 'Aimeriez-vous installer l’électricité dans une maison ?', options: OPTIONS },
+  { id: 'c15', category: 'C', emoji: '📊', text: 'Aimeriez-vous mettre à jour un tableau de chiffres ?', options: OPTIONS },
+  { id: 's15', category: 'S', emoji: '🤝', text: 'Aimeriez-vous animer un atelier pour des personnes âgées ?', options: OPTIONS },
 ];
+
+/**
+ * Question finale, posée seulement quand les premières dimensions sont trop proches
+ * pour être départagées par les 30 réponses.
+ */
+export const TIEBREAK_ACTIVITIES = {
+  R: { emoji: '🛠️', text: 'Travailler de mes mains' },
+  I: { emoji: '🔬', text: 'Comprendre un phénomène' },
+  A: { emoji: '🎨', text: 'Créer une œuvre' },
+  S: { emoji: '🤝', text: 'Aider quelqu’un' },
+  E: { emoji: '🚀', text: 'Diriger un projet' },
+  C: { emoji: '🗂️', text: 'Organiser des informations' },
+};
 
 /**
  * Returns the max possible raw score per RIASEC category,
@@ -187,7 +91,7 @@ export const RIASEC_MAX_POSSIBLE = (() => {
   Object.entries(counts).forEach(([cat, n]) => {
     result[cat] = n * maxOptionValue;
   });
-  return result; // e.g. { R: 500, I: 500, A: 400, S: 500, E: 400, C: 400 }
+  return result;
 })();
 
 /**

@@ -36,11 +36,11 @@ export const HOME_SEO = {
 export const TEST_SEO = {
   title: "Test RIASEC en ligne : trouver son orientation | CléAvenir",
   description:
-    "Passez le test RIASEC de CléAvenir : 27 questions pour connaître votre profil (réaliste, investigateur, artistique, social…) et découvrir des métiers qui y répondent.",
+    "Passez le test RIASEC de CléAvenir : 30 questions pour connaître votre profil (réaliste, investigateur, artistique, social…) et découvrir des métiers qui y répondent.",
   staticText: {
     h1: "Test d'orientation RIASEC",
     intro:
-      'Le test de CléAvenir compte 27 questions et repose sur le modèle RIASEC de John Holland, qui décrit six profils : réaliste, investigateur, artistique, social, entreprenant et conventionnel.',
+      'Le test de CléAvenir compte 30 questions et repose sur le modèle RIASEC de John Holland, qui décrit six profils : réaliste, investigateur, artistique, social, entreprenant et conventionnel.',
     sections: [
       {
         title: 'Ce que donne le test',
@@ -96,7 +96,7 @@ export const ESTABLISHMENTS_PAGE = {
     {
       title: 'Ce que vos élèves peuvent faire',
       items: [
-        'Passer un test RIASEC de 27 questions.',
+        'Passer un test RIASEC de 30 questions.',
         'Explorer des fiches métiers et des formations.',
         "Poser leurs questions à Cléo, le conseiller IA, entre deux rendez-vous d'orientation.",
       ],

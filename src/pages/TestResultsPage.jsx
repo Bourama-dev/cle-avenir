@@ -319,7 +319,7 @@ const TestResultsPage = () => {
     catch { return {}; }
   })();
   const clarityConfig = {
-    élevée:  { label: 'Profil clair',   badge: 'bg-green-100 text-green-800 border-green-200',  tip: 'Tes dimensions dominantes se distinguent nettement — les recommandations sont très fiables.' },
+    élevée:  { label: 'Profil clair',   badge: 'bg-green-100 text-green-800 border-green-200',  tip: 'Une dimension se distingue nettement dans tes réponses. Ces métiers sont des pistes à explorer.' },
     modérée: { label: 'Profil équilibré', badge: 'bg-blue-100 text-blue-800 border-blue-200',   tip: 'Ton profil montre plusieurs dimensions fortes — tu as de la polyvalence.' },
     diffuse: { label: 'Profil polyvalent', badge: 'bg-amber-100 text-amber-800 border-amber-200', tip: 'Tes intérêts sont variés — explore plusieurs pistes pour affiner ton orientation.' },
   }[profileMeta.clarity || 'modérée'];

@@ -296,7 +296,7 @@ const DashboardOverview = ({ user, userProfile, subscriptionTier, isAdmin, onNav
             <p className="text-indigo-100 text-sm mb-4">
               {testStats.count > 0
                 ? 'Affinez votre profil RIASEC avec un nouveau passage.'
-                : 'Découvrez votre profil d\'orientation en 27 questions.'}
+                : 'Découvrez votre profil d\'orientation en 30 questions.'}
             </p>
             <Button onClick={() => onNavigate('/test-orientation')} className="bg-white text-indigo-600 hover:bg-slate-50 font-semibold h-11 rounded-xl px-5">
               {testStats.count > 0 ? 'Refaire le test' : 'Commencer'}
