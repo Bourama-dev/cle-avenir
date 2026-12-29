@@ -89,23 +89,18 @@ export const metierService = {
    */
   formatMetierForMatching: (rawMetier) => {
     try {
-      // riasec_profile est nuancé sur les 6 dimensions ; les autres sources ne connaissent que 2 lettres
-      let riasec = rawMetier.riasec_profile;
-
-      if (!riasec || Object.keys(riasec).length === 0) {
-        riasec = rawMetier.adjusted_weights;
-      }
-
-      if (!riasec || Object.keys(riasec).length === 0 || riasec === '0') {
-         riasec = rawMetier.riasec_vector;
-      }
-
-      if (!riasec || Object.keys(riasec).length === 0 || riasec === '0') {
-        riasec = metierService.generateRiasecWeights(
+      // Une répartition totalise environ 100. Quelques métiers saisis à la main ont à la place des notes
+      // élevées partout, trop plates pour être comparées : leurs deux lettres dominantes suffisent.
+      const isDistribution = (vector) => {
+        const total = Object.values(vector || {}).reduce((sum, v) => sum + (Number(v) || 0), 0);
+        return total > 0 && total <= 150;
+      };
+      const riasec = [rawMetier.riasec_profile, rawMetier.adjusted_weights, rawMetier.riasec_vector]
+        .find(isDistribution)
+        || metierService.generateRiasecWeights(
           rawMetier.riasecmajeur || rawMetier.riasecMajeur,
           rawMetier.riasecmineur || rawMetier.riasecMineur
         );
-      }
 
       // Normalize RIASEC weights to ensure consistent scale (0-100)
       const rawNormalized = {
