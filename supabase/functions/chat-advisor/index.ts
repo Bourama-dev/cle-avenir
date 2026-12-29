@@ -1,11 +1,12 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { AGE_MESSAGES, ageBlock } from '../_shared/age.ts';
 import {
   buildInterviewRequest, createCredit, getQuota, sanitizeConfig, sanitizeTurns, useCredit,
 } from './interview.ts';
-import { anonymousKey, CHAT_LIMIT_REPLY, consumeChatMessage } from './limits.ts';
+import { AUTH_REQUIRED_REPLY, CHAT_LIMIT_REPLY, consumeChatMessage } from './limits.ts';
 import { loadMemory, memoryPrompt } from './memory.ts';
 import { extractProfileUpdates } from './profile.ts';
-import { givesHelp, HELP_REPLY, isDistress, SAFETY_RULES, withHelp } from './safety.ts';
+import { givesHelp, HELP_REPLY, isDistress, SAFETY_RULES, stopsInterview, withHelp } from '../_shared/safety.ts';
 
 const CHAT_MODES = ['career_advisor', 'learning_coach', 'interview_coach'];
 
@@ -405,7 +406,8 @@ function generateSuggestions(mode: string, context: Record<string, unknown>): st
 
 // ── Interview simulator (quota-limited) ──────────────────────────────────────
 // Actions: status → quota only; start → consumes one interview credit;
-// turn / report → must present that credit. Errors come back as HTTP 200
+// turn / report → must present that credit; check → looks for distress only, no AI call
+// (used when the interview runs without AI). Errors come back as HTTP 200
 // with an `error` code, like the rest of this function.
 // deno-lint-ignore no-explicit-any
 async function handleInterview(body: any, userId: string | null, sb: any, apiKey: string | undefined) {
@@ -413,9 +415,17 @@ async function handleInterview(body: any, userId: string | null, sb: any, apiKey
     return json({ error: 'auth_required', message: 'Connecte-toi pour utiliser le simulateur.' });
   }
   const action = body.action;
-  if (!['status', 'start', 'turn', 'report'].includes(action)) {
+  if (!['status', 'start', 'turn', 'report', 'check'].includes(action)) {
     return json({ error: 'invalid_action' }, 400);
   }
+
+  // Before anything else (age, quota, credit, AI): a candidate in distress gets help, not a question.
+  const config = sanitizeConfig(body.config);
+  const turns = sanitizeTurns(body.turns, config);
+  if ([config.jobTitle, config.jobOffer, ...turns.map((t) => t.answer)].some(isDistress)) {
+    return json({ distress: true, reply: HELP_REPLY });
+  }
+  if (action === 'check') return json({ distress: false });
 
   let quota;
   try {
@@ -425,6 +435,9 @@ async function handleInterview(body: any, userId: string | null, sb: any, apiKey
     return json({ error: 'quota_unavailable' });
   }
   if (action === 'status') return json({ quota });
+
+  const blocked = await ageBlock(sb, userId);
+  if (blocked) return json({ error: blocked, message: AGE_MESSAGES[blocked] });
 
   let creditId = body.creditId;
   if (action === 'start') {
@@ -437,8 +450,6 @@ async function handleInterview(body: any, userId: string | null, sb: any, apiKey
 
   if (!apiKey) return json({ error: 'ai_unavailable' });
 
-  const config = sanitizeConfig(body.config);
-  const turns = sanitizeTurns(body.turns, config);
   if (action !== 'start' && !turns.length) return json({ error: 'invalid_turns' }, 400);
 
   const { systemPrompt, messages } = buildInterviewRequest(action, config, turns);
@@ -449,6 +460,8 @@ async function handleInterview(body: any, userId: string | null, sb: any, apiKey
     console.error('[chat-advisor] interview AI error:', err);
     return json({ error: 'ai_unavailable' });
   }
+  // Distress in words isDistress() can't list: the model left the interview.
+  if (stopsInterview(reply)) return json({ distress: true, reply: HELP_REPLY });
 
   // Only charge the credit once the first question was actually produced.
   if (action === 'start') {
@@ -483,9 +496,8 @@ Deno.serve(async (req) => {
     // ── Enrich context with user data from DB ──────────────────────────────
     let enrichedContext = { ...context };
 
-    // Created whenever the DB is reachable — used both for profile
-    // enrichment (below, when logged in) and for the search_* tool calls
-    // (always, so anonymous visitors can still ask about site content).
+    // Created whenever the DB is reachable: caller identity, profile
+    // enrichment and search_* tool calls.
     const sb = (supabaseUrl && supabaseKey) ? createClient(supabaseUrl, supabaseKey) : null;
 
     // ── Identify the caller from their session token ───────────────────────
@@ -507,8 +519,21 @@ Deno.serve(async (req) => {
 
     let distress = isDistress(message);
 
+    // An account is required before anything is sent to the AI provider. The
+    // helpline is given to everyone, without any AI call.
+    if (!userId) {
+      if (distress) return json({ reply: HELP_REPLY, suggestions: [] });
+      return json({ error: 'auth_required', reply: AUTH_REQUIRED_REPLY, suggestions: [] });
+    }
+
+    // Unknown age, or no parental consent before 15: nothing goes to the AI provider.
+    const blocked = await ageBlock(sb, userId);
+    if (blocked) {
+      return json({ error: blocked, reply: distress ? HELP_REPLY : AGE_MESSAGES[blocked], suggestions: [] });
+    }
+
     // ── Anti-abuse limit on Cléo messages ──────────────────────────────────
-    const allowed = await consumeChatMessage(sb, userId, userId ? null : await anonymousKey(req));
+    const allowed = await consumeChatMessage(sb, userId);
     if (!allowed) {
       if (distress) return json({ reply: HELP_REPLY, suggestions: [] });
       return json({ reply: CHAT_LIMIT_REPLY, suggestions: ['Explorer les métiers', 'Trouver une formation'], limited: true });

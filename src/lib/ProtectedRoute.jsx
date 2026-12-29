@@ -5,7 +5,7 @@ import { Loader2 } from 'lucide-react';
 import AccountGate from '@/components/AccountGate';
 import { missingAccountStep } from '@/lib/age';
 
-const ProtectedRoute = ({ children, allowedRoles = [], requiredRole = null, skipAccountGate = false }) => {
+const ProtectedRoute = ({ children, allowedRoles = [], requiredRole = null, skipAccountGate = false, usesAi = false }) => {
   const { user, userProfile, loading, isAdmin } = useAuth();
   const location = useLocation();
   
@@ -45,7 +45,7 @@ const ProtectedRoute = ({ children, allowedRoles = [], requiredRole = null, skip
   }
 
   // 5. Âge inconnu, ou accord parental manquant avant 15 ans
-  const missingStep = skipAccountGate ? null : missingAccountStep(userProfile);
+  const missingStep = skipAccountGate ? null : missingAccountStep(userProfile, { usesAi });
   if (missingStep) return <AccountGate step={missingStep} />;
 
   // 6. Authorized - Render content

@@ -2,7 +2,17 @@ import { supabase } from '@/lib/customSupabaseClient';
 import { EventLogger } from '@/services/eventLoggerService';
 import { EVENT_TYPES } from '@/constants/eventTypes';
 
-export const ESTABLISHMENT_COLUMNS = 'id, name, type, address, website, email, phone, code, status, email_count, student_count, created_at, updated_at, last_access, uai, city, postal_code, region, sector, description, logo_url, contact_email';
+// Columns every account may read. Internal ones (code, contact email, counters) come from
+// get_establishments_private(), which only answers admins and the school's own staff.
+export const ESTABLISHMENT_COLUMNS = 'id, name, type, address, website, email, phone, status, student_count, created_at, updated_at, uai, city, postal_code, region, sector, description, logo_url';
+
+async function withPrivateFields(establishments) {
+  if (!establishments?.length) return [];
+  const { data, error } = await supabase.rpc('get_establishments_private', { p_ids: establishments.map((e) => e.id) });
+  if (error) throw error;
+  const byId = new Map((data || []).map((row) => [row.id, row]));
+  return establishments.map((e) => ({ ...e, ...byId.get(e.id) }));
+}
 
 const EDITABLE_FIELDS = ['name', 'type', 'address', 'website', 'email', 'phone', 'code', 'status', 'email_count', 'uai', 'city', 'postal_code', 'region', 'sector', 'description', 'contact_email', 'code_updated_at', 'paused_at'];
 
@@ -66,7 +76,7 @@ const EstablishmentService = {
 
       const { data, error, count } = await query;
       if (error) throw error;
-      return { data: data || [], count };
+      return { data: await withPrivateFields(data), count };
     } catch (error) {
       console.error('Error in getEstablishments:', error);
       return { data: [], count: 0, error };
@@ -99,7 +109,7 @@ const EstablishmentService = {
       ]);
 
       return {
-        ...data,
+        ...(await withPrivateFields([data]))[0],
         emails: emails.data?.map(e => e.email) || [],
         stats: { studentCount: students.count || 0, formationCount: programs.count || 0, loginCount: 0, activationRate: 0 },
         logs: logs.data || []
@@ -119,7 +129,7 @@ const EstablishmentService = {
       if (emails?.length) await syncAuthorizedEmails(data.id, emails);
 
       await EventLogger.logSchoolEvent(EVENT_TYPES.SCHOOL_CREATED, data.id, data.name);
-      return data;
+      return (await withPrivateFields([data]))[0];
     } catch (error) {
       console.error('Error creating establishment:', error);
       throw error;
@@ -135,7 +145,7 @@ const EstablishmentService = {
       if (error) throw error;
 
       if (emails) await syncAuthorizedEmails(id, emails);
-      return data;
+      return data ? (await withPrivateFields([data]))[0] : data;
     } catch (error) {
       console.error('Error updating establishment:', error);
       throw error;
@@ -157,7 +167,7 @@ const EstablishmentService = {
 
   async getDashboardStats(id) {
     try {
-      const { data, error } = await supabase.from('educational_institutions').select('student_count, email_count').eq('id', id).single();
+      const { data, error } = await supabase.from('educational_institutions').select('student_count').eq('id', id).single();
       if (error) throw error;
       const { count: programCount } = await supabase.from('institution_programs').select('*', { count: 'exact', head: true }).eq('institution_id', id);
       return { totalUsers: data.student_count || 0, activeTests: programCount || 0, completionRate: 0, departmentCount: 0 };

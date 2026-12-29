@@ -21,8 +21,8 @@ const CONFIRM_WORD = 'SUPPRIMER';
 
 /**
  * Droit à l'effacement (RGPD art. 17) : supprime définitivement le compte et toutes les données
- * associées, via la fonction serveur delete_user_completely (qui vérifie que l'appelant est bien
- * le propriétaire du compte).
+ * associées, CV téléversés compris, via la fonction serveur delete-account (qui efface toujours le
+ * compte de l'appelant, jamais un autre).
  */
 const DeleteAccountSection = () => {
   const { user, signOut } = useAuth();
@@ -36,7 +36,7 @@ const DeleteAccountSection = () => {
   const handleDelete = async () => {
     if (!user?.id || !canDelete) return;
     setDeleting(true);
-    const { error } = await supabase.rpc('delete_user_completely', { target_user_id: user.id });
+    const { error } = await supabase.functions.invoke('delete-account');
     if (error) {
       console.error('[DeleteAccount]', error);
       setDeleting(false);
@@ -61,7 +61,8 @@ const DeleteAccountSection = () => {
       </div>
       <p className="text-sm text-slate-600 mb-4">
         Conformément au RGPD, vous pouvez effacer définitivement votre compte et vos données
-        (profil, résultats de test, favoris, historique, conversations). Cette action est
+        (profil, résultats de test, favoris, historique, conversations, CV). Seules les preuves de paiement
+        exigées par la loi sont gardées, sans lien avec votre compte. Cette action est
         immédiate et <strong>irréversible</strong>. Pensez à télécharger vos données avant.
       </p>
       <AlertDialog open={open} onOpenChange={(v) => { if (!deleting) { setOpen(v); if (!v) setConfirmText(''); } }}>

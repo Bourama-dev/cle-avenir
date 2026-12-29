@@ -400,8 +400,8 @@ const PageContent = () => {
                   <Route path="/personalized-plan" element={<ProtectedRoute><PageTransition><PersonalizedPlanPage /></PageTransition></ProtectedRoute>} />
                   <Route path="/plan-personnalise" element={<Navigate to="/personalized-plan" replace />} />
                   <Route path="/apprentissage" element={<ProtectedRoute><LearningPathPage /></ProtectedRoute>} />
-                  <Route path="/interview" element={<ProtectedRoute><InterviewPage /></ProtectedRoute>} />
-                  <Route path="/cleo" element={<ProtectedRoute><CleoPage /></ProtectedRoute>} />
+                  <Route path="/interview" element={<ProtectedRoute usesAi><InterviewPage /></ProtectedRoute>} />
+                  <Route path="/cleo" element={<ProtectedRoute usesAi><CleoPage /></ProtectedRoute>} />
                   <Route path="/cv-builder" element={<ProtectedRoute><CVBuilderPage /></ProtectedRoute>} />
                   <Route path="/cv-builder/:id" element={<ProtectedRoute><CVBuilderPage /></ProtectedRoute>} />
                   <Route path="/cover-letter-builder" element={<ProtectedRoute><CoverLetterBuilderPage /></ProtectedRoute>} />

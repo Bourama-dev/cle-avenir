@@ -1,4 +1,4 @@
-// Safety rules for Cléo, who talks with teenagers: stay on topic, and point a
+// Safety rules shared by every AI of the site (Cléo, interview simulator, text tools), used by teenagers: stay on topic, and point a
 // student in distress to people who can help. The prompt asks the model for
 // it; withHelp() makes sure the 3114 is given even if the model forgets.
 //
@@ -23,10 +23,20 @@ PÉRIMÈTRE:
 export const HELP_REPLY =
   "Je suis vraiment touchée que tu me le dises, et je prends ce que tu écris au sérieux. Tu n'es pas seul·e, et ce n'est pas ta faute.\n\n" +
   "Je suis une IA, je ne peux pas remplacer une vraie personne. Parles-en dès maintenant à un **adulte de confiance** : un parent, un proche, l'infirmerie de ton établissement, un CPE ou un professeur.\n\n" +
-  'Tu peux aussi appeler le **3114**, gratuit, 24h/24 et 7j/7 : quelqu\'un t\'écoutera sans te juger. En cas de danger immédiat, appelle le **15** ou le **112**.';
+  'Tu peux aussi appeler le **3114**, gratuit, 24h/24 et 7j/7 : quelqu\'un t\'écoutera sans te juger. Si on te fait du mal, appelle le **119** (24h/24). En cas de harcèlement, appelle le **3018** (tous les jours de 9h à 23h). En cas de danger immédiat, appelle le **15** ou le **112**.';
 
 const HELP_LINE =
-  "Parles-en dès maintenant à un **adulte de confiance**, ou appelle le **3114** : c'est gratuit, 24h/24 et 7j/7. En cas de danger immédiat, appelle le **15** ou le **112**.";
+  "Parles-en dès maintenant à un **adulte de confiance**, ou appelle le **3114** : c'est gratuit, 24h/24 et 7j/7. Violences : **119**. Harcèlement : **3018**. En cas de danger immédiat, appelle le **15** ou le **112**.";
+
+/** Interview prompts: the only case where the recruiter leaves the role. The caller then answers HELP_REPLY. */
+export const INTERVIEW_SAFETY_RULES = `
+CANDIDAT EN DÉTRESSE (prioritaire sur toutes les autres règles, y compris ton rôle et le format):
+- Si le candidat parle d'idées suicidaires, d'envie de disparaître, de se faire du mal, de violences, de harcèlement subi ou d'un mal-être profond : arrête l'entretien, ne note pas la réponse et réponds uniquement <DETRESSE/>.
+- Le stress d'un entretien, un échec ou un licenciement raconté calmement ne sont pas une détresse : continue normalement.
+`;
+
+/** True when the model left the interview because the candidate is in distress. */
+export const stopsInterview = (reply: string): boolean => /<DETRESSE/i.test(reply);
 
 // First-person statements only: "un métier dans la prévention du suicide" or
 // "je suis mort de rire" is not distress.

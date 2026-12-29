@@ -1024,7 +1024,7 @@ const LearningPathPage = () => {
     supabase.functions.invoke('chat-advisor', {
       body: { message: msg, userId: user.id, mode: 'progress_tracker' },
     }).then(({ data, error }) => {
-      if (!error && data?.reply) {
+      if (!error && !data?.error && data?.reply) {
         const tip = data.reply.replace(/^["«»]+|["«»]+$/g, '').trim().slice(0, 220);
         setAiTip(tip);
         localStorage.setItem(cacheKey, tip);

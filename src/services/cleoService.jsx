@@ -232,7 +232,6 @@ export const cleoService = {
         Object.entries(data.profileUpdates).filter(([k]) => ALLOWED_PROFILE_FIELDS.has(k))
       );
       if (Object.keys(safe).length > 0) {
-        console.log('🧠 Cléo extracted profile data:', safe);
         try {
           await profilingService.updateProfile(userId, safe, "Extrait de la conversation Cléo");
           didUpdateProfile = true;

@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { corsFor, json, getAuthedUser, isAdminUser } from '../_shared/auth.ts';
 import { buildUserExport } from '../_shared/userExport.ts';
+import { removeUserFiles } from '../_shared/userFiles.ts';
 
 // Opérations RGPD réservées aux administrateurs.
 //  search        : retrouver un compte par son email de connexion
@@ -15,7 +16,6 @@ import { buildUserExport } from '../_shared/userExport.ts';
 const RETENTION_DAYS = 30;
 const MAX_PURGE = 20;
 const FOREVER = '876000h'; // 100 ans
-const FILE_BUCKETS = ['cv-uploads']; // fichiers rangés dans un dossier au nom de l'utilisateur
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 class OpError extends Error {
@@ -65,19 +65,6 @@ async function summary(admin: SupabaseClient, u: User) {
     last_sign_in_at: u.last_sign_in_at ?? null,
     deactivated_at: deactivatedAt(u),
   };
-}
-
-async function removeFiles(admin: SupabaseClient, userId: string) {
-  for (const bucket of FILE_BUCKETS) {
-    for (;;) {
-      const { data, error } = await admin.storage.from(bucket).list(userId, { limit: 100 });
-      if (error) throw error;
-      if (!data?.length) break;
-      const { data: removed, error: rmError } = await admin.storage.from(bucket).remove(data.map((f) => `${userId}/${f.name}`));
-      if (rmError) throw rmError;
-      if (!removed?.length) throw new Error('fichiers non supprimés');
-    }
-  }
 }
 
 Deno.serve(async (req) => {
@@ -174,7 +161,7 @@ Deno.serve(async (req) => {
             if (!isPurgeable(user)) throw new Error(`délai de ${RETENTION_DAYS} jours non écoulé`);
             await assertNotAdmin(admin, user.id);
             await audit('ADMIN_PURGE', user.id);
-            await removeFiles(admin, user.id);
+            await removeUserFiles(admin, user.id);
             const { error } = await asCaller.rpc('delete_user_completely', { target_user_id: user.id });
             if (error) throw error;
             purged.push(user.id);
