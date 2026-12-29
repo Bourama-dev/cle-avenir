@@ -22,10 +22,11 @@ export function birthDateError(dateOfBirth) {
 /**
  * Ce qui manque avant de pouvoir utiliser le compte : 'birthdate', 'consent', 'terms' ou null.
  * Un profil non chargé (sans la colonne) ne bloque pas l'utilisateur.
+ * usesAi : page qui parle à une IA. L'âge y est aussi demandé aux organisations, car le serveur l'exige.
  */
-export function missingAccountStep(profile) {
+export function missingAccountStep(profile, { usesAi = false } = {}) {
   if (!profile || profile.date_of_birth === undefined) return null;
-  if (profile.role === 'admin' || profile.role === 'organization') return null;
+  if (profile.role === 'admin' || (profile.role === 'organization' && !usesAi)) return null;
   if (!profile.date_of_birth) return 'birthdate';
   const needsConsent = calculateAge(profile.date_of_birth) < CONSENT_AGE;
   if (needsConsent && profile.parental_consent_status !== 'approved') return 'consent';

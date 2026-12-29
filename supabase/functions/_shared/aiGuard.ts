@@ -1,9 +1,10 @@
 // Entrée commune des fonctions IA appelées directement par le site : compte obligatoire,
-// taille de requête limitée, quota par utilisateur et par jour.
+// âge vérifié, taille de requête limitée, quota par utilisateur et par jour.
 //
 // La clé publique du site passe la vérification JWT de Supabase : seul getAuthedUser() prouve
 // qu'un vrai compte appelle. En cas de doute (quota illisible), on refuse : rien ne part chez le fournisseur.
 import { createClient } from '@supabase/supabase-js';
+import { AGE_MESSAGES, ageBlock } from './age.ts';
 import { corsFor, getAuthedUser, json } from './auth.ts';
 
 const DAY_MS = 86_400_000;
@@ -60,6 +61,8 @@ export function aiFunction(opts: AiGuardOptions, handler: (call: AiCall) => Prom
       if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'invalid_body' }, 400, cors);
 
       const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+      const blocked = await ageBlock(admin, user.id);
+      if (blocked) return json({ error: blocked, message: AGE_MESSAGES[blocked] }, 403, cors);
 
       const consume = async () => {
         const since = new Date(Date.now() - DAY_MS).toISOString();

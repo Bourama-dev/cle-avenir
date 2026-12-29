@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { AGE_MESSAGES, ageBlock } from '../_shared/age.ts';
 import {
   buildInterviewRequest, createCredit, getQuota, sanitizeConfig, sanitizeTurns, useCredit,
 } from './interview.ts';
@@ -426,6 +427,9 @@ async function handleInterview(body: any, userId: string | null, sb: any, apiKey
   }
   if (action === 'status') return json({ quota });
 
+  const blocked = await ageBlock(sb, userId);
+  if (blocked) return json({ error: blocked, message: AGE_MESSAGES[blocked] });
+
   let creditId = body.creditId;
   if (action === 'start') {
     if (quota.remaining <= 0) {
@@ -511,6 +515,12 @@ Deno.serve(async (req) => {
     if (!userId) {
       if (distress) return json({ reply: HELP_REPLY, suggestions: [] });
       return json({ error: 'auth_required', reply: AUTH_REQUIRED_REPLY, suggestions: [] });
+    }
+
+    // Unknown age, or no parental consent before 15: nothing goes to the AI provider.
+    const blocked = await ageBlock(sb, userId);
+    if (blocked) {
+      return json({ error: blocked, reply: distress ? HELP_REPLY : AGE_MESSAGES[blocked], suggestions: [] });
     }
 
     // ── Anti-abuse limit on Cléo messages ──────────────────────────────────

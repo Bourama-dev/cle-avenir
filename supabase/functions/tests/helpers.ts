@@ -34,6 +34,9 @@ export async function load(name: string): Promise<Handler> {
   return handler!;
 }
 
+/** Sauf indication contraire, l'utilisateur est majeur. */
+const DEFAULT_TABLES: Record<string, unknown[]> = { profiles: [{ date_of_birth: '2000-01-01' }] };
+
 export interface World {
   /** Lignes renvoyées par table (GET). */
   tables?: Record<string, unknown[]>;
@@ -78,7 +81,7 @@ export async function withWorld(world: World, fn: (calls: { all: Call[]; provide
       calls.writes.push(call);
       return single ? reply({ id: 'new' }, 201) : reply([{ id: 'new' }], 201);
     }
-    const rows = world.tables?.[name] ?? [];
+    const rows = world.tables?.[name] ?? DEFAULT_TABLES[name] ?? [];
     const count = world.counts?.[name] ?? rows.length;
     if (req.method === 'HEAD') return new Response(null, { headers: { 'Content-Range': `*/${count}` } });
     return single && rows.length ? reply(rows[0]) : reply(rows, 200, { 'Content-Range': `0-0/${count}` });
