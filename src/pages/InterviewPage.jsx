@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { interviewService } from '@/services/interviewService';
-import { aiInterviewService, InterviewQuotaError, quotaMessage } from '@/services/aiInterviewService';
+import { aiInterviewService, InterviewDistressError, InterviewQuotaError, quotaMessage } from '@/services/aiInterviewService';
 import { interviewPrefill } from '@/services/interviewPrefill';
 import { speechRecognitionService } from '@/services/speechRecognitionService';
 import { textToSpeechService } from '@/services/textToSpeechService';
 import { useToast } from '@/components/ui/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Heart, Loader2 } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import { Button } from '@/components/ui/button';
 
 import InterviewSetup from '@/components/Interview/InterviewSetup';
 import LiveInterview from '@/components/Interview/LiveInterview';
@@ -20,7 +22,7 @@ const InterviewPage = () => {
   const { user, userProfile } = useAuth();
   const { toast } = useToast();
 
-  // Stages: 'setup', 'live', 'report', 'results'
+  // Stages: 'setup', 'live', 'report', 'results', 'help' (interview stopped, helplines shown)
   const [stage, setStage] = useState('setup');
   // Offer handed over by a "Préparer l'entretien" button, if any. Read once,
   // then cleared so a later visit to /interview starts from a blank form.
@@ -35,6 +37,7 @@ const InterviewPage = () => {
   const [currentQuestion, setCurrentQuestion] = useState('');
   const [turns, setTurns] = useState([]);
   const [report, setReport] = useState(null);
+  const [helpMessage, setHelpMessage] = useState('');
   const aiPoweredRef = useRef(true);
   const creditIdRef = useRef(null);
   const [quota, setQuota] = useState(null);
@@ -69,6 +72,14 @@ const InterviewPage = () => {
     return () => clearInterval(interval);
   }, [stage, isSpeaking, thinking, timeLeft]);
 
+  const showHelp = (error) => {
+    textToSpeechService.stop();
+    setIsSpeaking(false);
+    setThinking(false);
+    setHelpMessage(error.reply);
+    setStage('help');
+  };
+
   const handleStartInterview = async (interviewConfig) => {
     if (!speechRecognitionService.isAvailable()) {
       toast({ title: "Erreur", description: "Reconnaissance vocale non supportée par votre navigateur. Essaie avec Chrome ou Edge.", variant: "destructive" });
@@ -100,7 +111,9 @@ const InterviewPage = () => {
       setStage('live');
       setTimeout(() => speakQuestion(question), 300);
     } catch (error) {
-      if (error instanceof InterviewQuotaError) {
+      if (error instanceof InterviewDistressError) {
+        showHelp(error);
+      } else if (error instanceof InterviewQuotaError) {
         if (error.quota) setQuota(error.quota);
         toast({ title: "Limite atteinte", description: quotaMessage(error.quota), variant: "destructive" });
       } else {
@@ -172,14 +185,13 @@ const InterviewPage = () => {
     setInterimTranscript('');
     setThinking(true);
 
-    if (session) {
-      interviewService.saveAnswer(session.id, questionIndex, fullAnswer)
-        .catch((error) => console.warn('Answer not persisted:', error));
-    }
-
     try {
       const next = await aiInterviewService.nextTurn(config, answeredTurns, creditIdRef.current, aiPoweredRef.current);
       aiPoweredRef.current = next.aiPowered;
+      if (session) {
+        interviewService.saveAnswer(session.id, questionIndex, fullAnswer)
+          .catch((error) => console.warn('Answer not persisted:', error));
+      }
       const scoredTurns = answeredTurns.map((t, i) => (
         i === questionIndex ? { ...t, analysis: next.analysis, score: next.score } : t
       ));
@@ -195,6 +207,7 @@ const InterviewPage = () => {
         await completeInterview(scoredTurns);
       }
     } catch (error) {
+      if (error instanceof InterviewDistressError) { showHelp(error); return; }
       console.error(error);
       setThinking(false);
       toast({ title: "Erreur", description: "Erreur lors de l'analyse de ta réponse.", variant: "destructive" });
@@ -260,6 +273,18 @@ const InterviewPage = () => {
           <Loader2 className="h-10 w-10 text-purple-600 animate-spin" />
           <p className="text-lg font-semibold text-slate-700">Cléo prépare ton rapport détaillé...</p>
           <p className="text-sm text-slate-500">Analyse de tes réponses, compétence par compétence.</p>
+        </div>
+      )}
+
+      {stage === 'help' && (
+        <div role="alert" className="min-h-[60vh] max-w-xl mx-auto flex flex-col justify-center gap-4 px-4 py-12 text-slate-700">
+          <Heart className="h-10 w-10 text-rose-500" aria-hidden="true" />
+          <h1 className="text-2xl font-bold text-slate-900">On met l'entretien de côté</h1>
+          <div className="space-y-3 leading-relaxed"><ReactMarkdown>{helpMessage}</ReactMarkdown></div>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild><a href="tel:3114">Appeler le 3114</a></Button>
+            <Button variant="outline" onClick={handleRetry}>Quitter l'entretien</Button>
+          </div>
         </div>
       )}
 

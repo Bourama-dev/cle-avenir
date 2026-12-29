@@ -6,7 +6,7 @@ import {
 import { AUTH_REQUIRED_REPLY, CHAT_LIMIT_REPLY, consumeChatMessage } from './limits.ts';
 import { loadMemory, memoryPrompt } from './memory.ts';
 import { extractProfileUpdates } from './profile.ts';
-import { givesHelp, HELP_REPLY, isDistress, SAFETY_RULES, withHelp } from './safety.ts';
+import { givesHelp, HELP_REPLY, isDistress, SAFETY_RULES, stopsInterview, withHelp } from '../_shared/safety.ts';
 
 const CHAT_MODES = ['career_advisor', 'learning_coach', 'interview_coach'];
 
@@ -406,7 +406,8 @@ function generateSuggestions(mode: string, context: Record<string, unknown>): st
 
 // ── Interview simulator (quota-limited) ──────────────────────────────────────
 // Actions: status → quota only; start → consumes one interview credit;
-// turn / report → must present that credit. Errors come back as HTTP 200
+// turn / report → must present that credit; check → looks for distress only, no AI call
+// (used when the interview runs without AI). Errors come back as HTTP 200
 // with an `error` code, like the rest of this function.
 // deno-lint-ignore no-explicit-any
 async function handleInterview(body: any, userId: string | null, sb: any, apiKey: string | undefined) {
@@ -414,9 +415,17 @@ async function handleInterview(body: any, userId: string | null, sb: any, apiKey
     return json({ error: 'auth_required', message: 'Connecte-toi pour utiliser le simulateur.' });
   }
   const action = body.action;
-  if (!['status', 'start', 'turn', 'report'].includes(action)) {
+  if (!['status', 'start', 'turn', 'report', 'check'].includes(action)) {
     return json({ error: 'invalid_action' }, 400);
   }
+
+  // Before anything else (age, quota, credit, AI): a candidate in distress gets help, not a question.
+  const config = sanitizeConfig(body.config);
+  const turns = sanitizeTurns(body.turns, config);
+  if ([config.jobTitle, config.jobOffer, ...turns.map((t) => t.answer)].some(isDistress)) {
+    return json({ distress: true, reply: HELP_REPLY });
+  }
+  if (action === 'check') return json({ distress: false });
 
   let quota;
   try {
@@ -441,8 +450,6 @@ async function handleInterview(body: any, userId: string | null, sb: any, apiKey
 
   if (!apiKey) return json({ error: 'ai_unavailable' });
 
-  const config = sanitizeConfig(body.config);
-  const turns = sanitizeTurns(body.turns, config);
   if (action !== 'start' && !turns.length) return json({ error: 'invalid_turns' }, 400);
 
   const { systemPrompt, messages } = buildInterviewRequest(action, config, turns);
@@ -453,6 +460,8 @@ async function handleInterview(body: any, userId: string | null, sb: any, apiKey
     console.error('[chat-advisor] interview AI error:', err);
     return json({ error: 'ai_unavailable' });
   }
+  // Distress in words isDistress() can't list: the model left the interview.
+  if (stopsInterview(reply)) return json({ distress: true, reply: HELP_REPLY });
 
   // Only charge the credit once the first question was actually produced.
   if (action === 'start') {

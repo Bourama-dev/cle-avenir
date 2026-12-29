@@ -5,6 +5,7 @@
 // qu'un vrai compte appelle. En cas de doute (quota illisible), on refuse : rien ne part chez le fournisseur.
 import { createClient } from '@supabase/supabase-js';
 import { AGE_MESSAGES, ageBlock } from './age.ts';
+import { HELP_REPLY, isDistress } from './safety.ts';
 import { corsFor, getAuthedUser, json } from './auth.ts';
 
 const DAY_MS = 86_400_000;
@@ -16,7 +17,12 @@ export interface AiGuardOptions {
   perDay: number;
   /** Taille maximale du corps de la requête, en octets. */
   maxBytes: number;
+  /** L'utilisateur y écrit librement : un message de détresse reçoit les numéros d'aide, sans appel à l'IA. */
+  freeText?: boolean;
 }
+
+const mentionsDistress = (v: unknown): boolean =>
+  typeof v === 'object' && v !== null ? Object.values(v).some(mentionsDistress) : isDistress(v);
 
 export interface AiCall {
   // deno-lint-ignore no-explicit-any
@@ -59,6 +65,8 @@ export function aiFunction(opts: AiGuardOptions, handler: (call: AiCall) => Prom
       let body: unknown;
       try { body = JSON.parse(raw); } catch { body = null; }
       if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'invalid_body' }, 400, cors);
+
+      if (opts.freeText && mentionsDistress(body)) return json({ error: 'distress', message: HELP_REPLY }, 422, cors);
 
       const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
       const blocked = await ageBlock(admin, user.id);

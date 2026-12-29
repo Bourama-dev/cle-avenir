@@ -45,6 +45,15 @@ export class InterviewQuotaError extends Error {
   }
 }
 
+/** Thrown when the candidate seems to be in distress: the interview stops and shows this message. */
+export class InterviewDistressError extends Error {
+  constructor(reply) {
+    super('Interview stopped');
+    this.name = 'InterviewDistressError';
+    this.reply = reply;
+  }
+}
+
 export const PERIOD_LABELS = { day: "aujourd'hui", month: 'ce mois-ci', total: '' };
 
 /** User-facing sentence for an exhausted quota. */
@@ -74,6 +83,7 @@ async function callSimulator(action, payload = {}) {
     body: { mode: 'interview_simulator', action, ...payload },
   });
   if (error) throw error;
+  if (data?.distress) throw new InterviewDistressError(data.reply);
   if (data?.error) {
     const err = new Error(data.message || data.error);
     err.code = data.error;
@@ -119,6 +129,7 @@ export const aiInterviewService = {
       return { question, aiPowered: true, creditId: data.creditId, quota: data.quota || null };
     } catch (error) {
       if (error.code === 'quota_exceeded') throw new InterviewQuotaError(error.quota);
+      if (error instanceof InterviewDistressError) throw error;
       console.warn('[aiInterview] start fallback:', error);
       return { question: fallbackQuestion(config, 0), aiPowered: false, creditId: null, quota: null };
     }
@@ -127,6 +138,7 @@ export const aiInterviewService = {
   /**
    * Sends the latest answer and gets the next (possibly follow-up) question.
    * @param turns previous turns including the one just answered: [{question, answer}]
+   * @throws {InterviewDistressError} when the interview must stop
    * @returns {Promise<{analysis: string, score: number, question: string|null, aiPowered: boolean}>}
    */
   async nextTurn(config, turns, creditId, aiPowered = true) {
@@ -151,8 +163,16 @@ export const aiInterviewService = {
           aiPowered: true,
         };
       } catch (error) {
+        if (error instanceof InterviewDistressError) throw error;
         console.warn('[aiInterview] turn fallback:', error);
       }
+    }
+
+    // Without AI, the server still looks for signs of distress (no AI call).
+    try {
+      await callSimulator('check', { config: toServerConfig(config), turns: turns.map(({ question, answer }) => ({ question, answer })) });
+    } catch (error) {
+      if (error instanceof InterviewDistressError) throw error;
     }
 
     const local = interviewService.analyzeAnswer(lastAnswer);
@@ -197,6 +217,7 @@ export const aiInterviewService = {
         })),
       };
     } catch (error) {
+      if (error instanceof InterviewDistressError) throw error;
       console.warn('[aiInterview] report fallback:', error);
       return this.localReport(turns);
     }

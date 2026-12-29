@@ -6,7 +6,7 @@ const OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions';
 const str = (v: unknown, max: number) => String(v ?? '').slice(0, max);
 const data = (v: unknown) => JSON.stringify(v ?? {}).slice(0, 6000);
 
-Deno.serve(aiFunction({ kind: 'analyze-test', perDay: 20, maxBytes: 20_000 }, async ({ body, cors, consume }) => {
+Deno.serve(aiFunction({ kind: 'analyze-test', perDay: 20, maxBytes: 20_000, freeText: true }, async ({ body, cors, consume }) => {
   const { answers, profile, type } = body;
   if (!answers || typeof answers !== 'object') return json({ error: 'invalid_answers' }, 400, cors);
 

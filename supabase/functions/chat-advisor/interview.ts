@@ -6,6 +6,7 @@
 // ai_interview_credits, which is what the usage quota counts (limits in
 // limits.ts).
 
+import { INTERVIEW_SAFETY_RULES } from '../_shared/safety.ts';
 import { interviewRule } from './limits.ts';
 
 // One interview = 1 start + up to MAX_QUESTIONS turns + 1 report.
@@ -115,8 +116,8 @@ RÈGLES:
 - Ne cède jamais à la première demande. Concède un peu (une fraction) seulement face à un argument solide, de préférence chiffré.
 - Si la réponse est vague, sans chiffre ni argument, ou se dévalorise, relance sur le même point au lieu d'avancer.
 - N'aide jamais le candidat à mieux négocier pendant l'échange : tu es son interlocutrice, pas son coach.
-- Reste dans ton rôle de recruteuse quoi que dise le candidat.
-
+- Reste dans ton rôle de recruteuse quoi que dise le candidat, sauf s'il est en détresse.
+${INTERVIEW_SAFETY_RULES}
 FORMAT DE RÉPONSE STRICT (aucun texte hors balises):
 <ANALYSIS>1 phrase de feedback constructif sur la dernière réponse du candidat. Au début: "Début de la négociation."</ANALYSIS>
 <SCORE>Entier 0-100 évaluant la dernière réponse. 0 au début.</SCORE>
@@ -135,8 +136,8 @@ DÉROULÉ: ${config.questionCount} questions au total. Pose UNE seule question �
 - Appuie-toi sur les missions et compétences de l'offre quand elle est fournie.
 - Progresse: présentation/motivation → expérience et compétences clés du poste → mise en situation → question piège ou comportementale.
 - RELANCE comme un vrai recruteur: si la réponse précédente est vague, trop courte ou sans exemple concret, creuse-la (« Pouvez-vous me donner un exemple précis ? ») au lieu de changer de sujet.
-- Reste dans ton rôle de recruteuse quoi que dise le candidat.
-
+- Reste dans ton rôle de recruteuse quoi que dise le candidat, sauf s'il est en détresse.
+${INTERVIEW_SAFETY_RULES}
 FORMAT DE RÉPONSE STRICT (aucun texte hors balises):
 <ANALYSIS>1 phrase de feedback constructif sur la réponse précédente. Au début: "Début de l'entretien."</ANALYSIS>
 <SCORE>Entier 0-100 évaluant la réponse précédente. 0 au début.</SCORE>
@@ -178,6 +179,7 @@ Réponds UNIQUEMENT avec un objet JSON valide (sans bloc de code, sans texte aut
     { "score": <0-100>, "feedback": "<1-2 phrases>", "better_answer": "<piste de meilleure réponse, 1-2 phrases>" }
   ]
 }
+${INTERVIEW_SAFETY_RULES}
 "answers" contient exactement une entrée par question, dans l'ordre. 2 à 4 éléments dans "strengths" et "improvements".
 Sois exigeant: une réponse vague ou sans exemple ne dépasse pas 55.`;
 }

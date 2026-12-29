@@ -3,7 +3,7 @@
 // Nothing new is stored: it reads the discussions already saved in
 // chat_messages, so deleting one also deletes what Cléo remembers of it.
 
-import { isDistress } from './safety.ts';
+import { isDistress } from '../_shared/safety.ts';
 
 const MAX_ROWS = 1000;
 const RECENT_CHARS = 10000; // both sides of the most recent exchanges

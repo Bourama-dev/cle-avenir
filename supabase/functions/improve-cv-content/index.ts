@@ -5,7 +5,7 @@ const HUGGING_FACE_API_URL = 'https://api-inference.huggingface.co/models/mistra
 const MIN_TEXT = 10;
 const MAX_TEXT = 3000;
 
-Deno.serve(aiFunction({ kind: 'improve-cv', perDay: 20, maxBytes: 16_000 }, async ({ body, cors, consume }) => {
+Deno.serve(aiFunction({ kind: 'improve-cv', perDay: 20, maxBytes: 16_000, freeText: true }, async ({ body, cors, consume }) => {
   const text = typeof body.text === 'string' ? body.text.trim() : '';
   const section = String(body.section ?? '').replace(/[^\p{L}\p{N} '-]/gu, '').slice(0, 60);
   if (text.length < MIN_TEXT) return json({ success: false, error: 'Le texte est trop court pour être amélioré.' }, 400, cors);
