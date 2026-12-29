@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { User, LogOut, LayoutDashboard, Menu, LogIn, X, Home, BookOpen, Briefcase, Info, Edit, ChevronRight, Building, Rocket, Loader2, Lock, FileText, UserPlus, Crown, Star, ArrowLeft, FolderOpen, Target, Sun, Moon, Newspaper } from 'lucide-react';
+import { User, LogOut, LayoutDashboard, Menu, LogIn, X, Home, BookOpen, Briefcase, Info, Edit, ChevronRight, Building, Rocket, Loader2, Lock, FileText, UserPlus, Crown, Star, ArrowLeft, FolderOpen, Target, Sun, Moon, Newspaper, Search } from 'lucide-react';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { useSystemSettings } from '@/contexts/SystemSettingsContext';
 import { useAdminNavigation } from '@/hooks/useAdminNavigation';
@@ -176,7 +176,7 @@ const Header = ({ onNavigate }) => {
         </Link>
 
         {/* Center: Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-sm font-medium" role="navigation">
+        <nav className="hidden xl:flex items-center gap-5 2xl:gap-8 text-sm font-medium" role="navigation">
            {[
              ...(!user ? [{ path: '/', label: 'Accueil', exact: true }] : []),
              { path: '/test-orientation', label: '🎯 Test' },
@@ -232,7 +232,7 @@ const Header = ({ onNavigate }) => {
         </nav>
 
         {/* Right: Actions */}
-        <div className="flex items-center gap-1 sm:gap-2 md:gap-4 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 md:gap-4 xl:pr-4 shrink-0">
           
           <Button 
             variant="ghost" 
@@ -253,9 +253,10 @@ const Header = ({ onNavigate }) => {
                 onClick={goHome}
                 className="text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] px-2 flex items-center gap-2 font-medium h-10"
                 title="Accueil"
+                aria-label="Accueil"
               >
                 <Home className="w-4 h-4" />
-                <span className="hidden lg:inline text-sm">Accueil</span>
+                <span className="hidden 2xl:inline text-sm">Accueil</span>
               </Button>
               <Button
                 variant="ghost"
@@ -263,9 +264,10 @@ const Header = ({ onNavigate }) => {
                 onClick={goBack}
                 className="text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] px-2 flex items-center gap-2 font-medium h-10"
                 title="Retour"
+                aria-label="Retour"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span className="hidden lg:inline text-sm">Retour</span>
+                <span className="hidden 2xl:inline text-sm">Retour</span>
               </Button>
             </div>
           )}
@@ -283,7 +285,7 @@ const Header = ({ onNavigate }) => {
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="hidden lg:flex hover:bg-[var(--bg-secondary)] font-medium text-[var(--text-primary)] h-10" 
+                className="hidden xl:flex hover:bg-[var(--bg-secondary)] font-medium text-[var(--text-primary)] h-10" 
                 onClick={() => safeNavigate('/dashboard')}
               >
                 Mon Espace
@@ -363,24 +365,24 @@ const Header = ({ onNavigate }) => {
             </div>
           ) : (
              <div className="flex items-center gap-2">
-                <div className="hidden lg:flex items-center gap-3">
-                   <Button variant="ghost" size="sm" onClick={() => safeNavigate('/establishment/login')} className="text-[var(--text-secondary)] hover:text-blue-600 hover:bg-blue-50 gap-2 font-medium h-10">
+                <div className="hidden xl:flex items-center gap-1 2xl:gap-3">
+                   <Button variant="ghost" size="sm" onClick={() => safeNavigate('/establishment/login')} className="text-[var(--text-secondary)] hover:text-blue-600 hover:bg-blue-50 gap-2 font-medium h-10" title="Espace établissement" aria-label="Espace établissement">
                       <Building className="h-4 w-4" />
-                      <span>Établissement</span>
+                      <span className="hidden 2xl:inline">Établissement</span>
                    </Button>
                    <Link to="/signup" className="text-[var(--text-primary)] font-semibold px-3 transition-colors min-h-[40px] flex items-center" style={{ ':hover': { color: primaryColor } }}>Inscription</Link>
                    <Button variant="ghost" onClick={() => safeNavigate('/login')} className="text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] font-medium h-10" style={{ ':hover': { color: primaryColor } }}>Se connecter</Button>
                    <Button onClick={() => safeNavigate('/test-orientation')} className="shadow-lg transition-all text-white font-semibold h-10" style={{ backgroundColor: primaryColor, boxShadow: `0 10px 15px -3px ${primaryColor}33` }}>Faire le test</Button>
                 </div>
                 
-                <Button variant="ghost" size="icon" className="lg:hidden text-[var(--text-secondary)] w-10 h-10 shrink-0" onClick={() => safeNavigate('/login')} aria-label="Se connecter">
+                <Button variant="ghost" size="icon" className="xl:hidden text-[var(--text-secondary)] w-10 h-10 shrink-0" onClick={() => safeNavigate('/login')} aria-label="Se connecter">
                   <LogIn className="h-5 w-5" />
                 </Button>
              </div>
           )}
 
           {/* Mobile Menu Trigger */}
-          <div className="lg:hidden shrink-0">
+          <div className="xl:hidden shrink-0">
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="-mr-2 text-[var(--text-primary)] w-10 h-10 hover:bg-transparent" aria-label="Ouvrir le menu">
@@ -420,6 +422,8 @@ const Header = ({ onNavigate }) => {
                  <div className="flex-1 overflow-y-auto py-4 px-2 space-y-1">
                     <MobileNavLink icon={Home} label="Accueil" path="/" />
                     <MobileNavLink icon={Rocket} label="Comment ça marche" path="/how-it-works" />
+                    <MobileNavLink icon={Target} label="Test d'orientation" path="/test-orientation" />
+                    <MobileNavLink icon={Search} label="Métiers" path="/metiers" />
                     <MobileNavLink icon={BookOpen} label="Formations" path="/formations" />
                     <MobileNavLink icon={Briefcase} label="Offres d'emploi" path="/offres-emploi" />
                     {user && <MobileNavLink icon={Target} label="Mon Plan" path="/personalized-plan" className="text-indigo-600" />}
