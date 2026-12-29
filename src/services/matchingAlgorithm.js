@@ -252,7 +252,11 @@ const applyCriteriaMultiplier = (metier, userCriteria) => {
   // --- Education level check ---
   const userEd  = _normalizeEducationLevel(userCriteria.education_level);
   const metierEd = _normalizeEducationLevel(metier.details?.niveau_etudes || metier.educationLevel);
-  if (userEd > 0 && metierEd > 0 && userEd < metierEd) {
+  const isStudying = normalizeUserStatus(userCriteria.current_status) === 'lyceen';
+  if (userEd > 0 && metierEd > 0 && userEd < metierEd && isStudying) {
+    // Un élève n'a pas encore fait ses études : ce n'est pas une raison de reculer le métier
+    notes.push(`études à prévoir après ton niveau actuel (${userCriteria.education_level})`);
+  } else if (userEd > 0 && metierEd > 0 && userEd < metierEd) {
     const gap = metierEd - userEd;
     const penalty = gap >= 2 ? 0.65 : 0.82; // large gap = bigger penalty
     multiplier *= penalty;
@@ -275,10 +279,6 @@ const applyCriteriaMultiplier = (metier, userCriteria) => {
   // --- Status-based accessibility ---
   if (userCriteria.current_status) {
     const status = userCriteria.current_status;
-    if (status === 'lyceen' && metierEd >= 4) {
-      multiplier *= 0.85; // long path ahead, but not impossible
-      notes.push('Parcours long depuis le lycée');
-    }
     if ((status === 'reconversion' || status === 'en_recherche') && metierEd > 0 && userEd > 0 && userEd >= metierEd) {
       multiplier = Math.min(1.05, multiplier * 1.05); // slight boost for reachable jobs
     }
@@ -292,6 +292,7 @@ const applyCriteriaMultiplier = (metier, userCriteria) => {
  * @param {Object} userProfile - RIASEC scores { R, I, A, S, E, C }
  * @param {Object} metier      - Metier data from DB
  * @param {Object} [userCriteria] - Optional user profile criteria (education, salary, status)
+ * @param {number|null} [activityScore] - 0-100, goût pour les activités du test liées à ce métier (null : inconnu)
  */
 // Les statuts stockés en base sont hétérogènes (« Élève », « student », « Salarié », « employed »…) :
 // on les ramène aux valeurs attendues par les conseils personnalisés.
@@ -305,7 +306,10 @@ export const normalizeUserStatus = (raw) => {
   return null;
 };
 
-export const calculateAdvancedMatching = (userProfile, metier, userCriteria = null) => {
+/** Part des activités aimées dans le score, le reste venant du profil RIASEC. */
+const ACTIVITY_WEIGHT = 0.3;
+
+export const calculateAdvancedMatching = (userProfile, metier, userCriteria = null, activityScore = null) => {
   if (!metier || !userProfile) return null;
 
   try {
@@ -334,7 +338,7 @@ export const calculateAdvancedMatching = (userProfile, metier, userCriteria = nu
     // When the market fields are only database placeholders, they are constant for
     // every métier and would just flatten the ranking: score on profile fit alone.
     const marketKnown = metier.marketDataKnown !== false;
-    const baseScore = marketKnown
+    const profileScore = marketKnown
       ? Math.round(
           (riasecScore  * riasecW) +
           (hybridScore  * hybridW) +
@@ -343,6 +347,11 @@ export const calculateAdvancedMatching = (userProfile, metier, userCriteria = nu
           (demandScore    * marketW)
         )
       : Math.round(((riasecScore * riasecW) + (hybridScore * hybridW)) / 0.70);
+
+    // Les activités aimées départagent les métiers d'un même profil
+    const baseScore = activityScore === null
+      ? profileScore
+      : Math.round(profileScore * (1 - ACTIVITY_WEIGHT) + activityScore * ACTIVITY_WEIGHT);
 
     // Appliquer le multiplicateur profil utilisateur (éducation, salaire, statut)
     const { multiplier, notes: criteriaNotes } = applyCriteriaMultiplier(metier, userCriteria);

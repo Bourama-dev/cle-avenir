@@ -128,7 +128,7 @@ export const metierRecommendationService = {
 
     return {
       code: metier.code,
-      name: metier.libelle,       // contextualRecommendationService uses .name
+      name: metier.libelle,
       libelle: metier.libelle,
       description: metier.description,
       riasec: riasecVector || generateRiasecWeights(majeur, mineur),

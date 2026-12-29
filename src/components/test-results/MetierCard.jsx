@@ -1,25 +1,12 @@
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BookOpen, Sparkles, Lock, ChevronDown, ChevronUp, TrendingUp, Users, GraduationCap, Euro } from 'lucide-react';
+import { BookOpen, Sparkles, Lock, ChevronDown, ChevronUp, GraduationCap, Euro } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const RIASEC_NAMES = {
   R: 'Réaliste', I: 'Investigateur', A: 'Artistique',
   S: 'Social',   E: 'Entreprenant', C: 'Conventionnel',
-};
-
-const DEMAND_LABELS = {
-  très_élevée: { label: 'Très forte', color: 'text-green-700 bg-green-50 border-green-200' },
-  élevée:      { label: 'Forte',      color: 'text-green-600 bg-green-50 border-green-200' },
-  moyenne:     { label: 'Moyenne',    color: 'text-amber-600 bg-amber-50 border-amber-200'  },
-  faible:      { label: 'Faible',     color: 'text-red-600 bg-red-50 border-red-200'        },
-};
-
-const GROWTH_LABELS = {
-  croissant:   { label: '↑ En hausse', color: 'text-green-700' },
-  stable:      { label: '→ Stable',    color: 'text-slate-600' },
-  décroissant: { label: '↓ En baisse', color: 'text-red-600'   },
 };
 
 const getCompatibilityLabel = (score) => {
@@ -30,9 +17,12 @@ const getCompatibilityLabel = (score) => {
   return               { label: 'À explorer',      bg: 'bg-slate-100 text-slate-600 border-slate-200'  };
 };
 
-/** Explication réelle : quelles dimensions user correspondent aux dimensions métier */
+/** Explication réelle : l'activité aimée pendant le test, sinon les dimensions communes au profil et au métier */
 const generateMatchExplanation = (userProfile, metier) => {
   if (!userProfile || !metier) return 'Profil analysé par IA';
+
+  if (metier.likedActivity)
+    return `Tu aimerais ${metier.likedActivity.texte}\u00a0: ce métier s'en rapproche.`;
 
   const userTop = Object.entries(userProfile)
     .sort(([, a], [, b]) => b - a)
@@ -79,8 +69,6 @@ const MetierCard = ({ metier, isBlurred, isTopThree, userProfile, onNavigate, on
   const [expanded, setExpanded] = useState(false);
   const compatibility = getCompatibilityLabel(metier.finalScore);
   const explanation   = generateMatchExplanation(userProfile, metier);
-  const demand        = DEMAND_LABELS[metier.details?.demandLevel] || null;
-  const growth        = GROWTH_LABELS[metier.details?.growthTrend] || null;
 
   const cardContent = (
     <Card
@@ -144,24 +132,12 @@ const MetierCard = ({ metier, isBlurred, isTopThree, userProfile, onNavigate, on
           <p className="text-xs text-slate-500 italic">{metier.recommendation}</p>
         )}
 
-        {/* Infos rapides : salaire / demande / croissance */}
+        {/* Infos rapides : salaire / niveau d'études */}
         <div className="flex flex-wrap gap-2">
           {metier.details?.salaryRange && (
             <span className="flex items-center gap-1 text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 px-2 py-1 rounded-full">
               <Euro className="w-3 h-3" />
               {metier.details.salaryRange}
-            </span>
-          )}
-          {demand && (
-            <span className={`flex items-center gap-1 text-xs font-medium border px-2 py-1 rounded-full ${demand.color}`}>
-              <Users className="w-3 h-3" />
-              Demande : {demand.label}
-            </span>
-          )}
-          {growth && (
-            <span className={`flex items-center gap-1 text-xs font-medium ${growth.color}`}>
-              <TrendingUp className="w-3 h-3" />
-              {growth.label}
             </span>
           )}
           {metier.details?.niveau_etudes && (
@@ -188,8 +164,6 @@ const MetierCard = ({ metier, isBlurred, isTopThree, userProfile, onNavigate, on
                   <p className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Décomposition du score</p>
                   <ScoreBar label="Profil RIASEC"    value={metier.riasecScore  || 0} color="bg-indigo-500" />
                   <ScoreBar label="Profil hybride"   value={metier.hybridScore  || 0} color="bg-violet-400" />
-                  <ScoreBar label="Demande marché"   value={metier.demandScore  || 0} color="bg-emerald-500"/>
-                  <ScoreBar label="Tendance secteur" value={metier.growthScore  || 0} color="bg-cyan-500"   />
                 </div>
 
                 {/* Conseil IA */}

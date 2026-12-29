@@ -89,18 +89,18 @@ export const metierService = {
    */
   formatMetierForMatching: (rawMetier) => {
     try {
-      let riasec = rawMetier.adjusted_weights;
-
-      if (!riasec || Object.keys(riasec).length === 0 || riasec === '0') {
-         riasec = rawMetier.riasec_vector;
-      }
-
-      if (!riasec || Object.keys(riasec).length === 0 || riasec === '0') {
-        riasec = metierService.generateRiasecWeights(
+      // Une répartition totalise environ 100. Quelques métiers saisis à la main ont à la place des notes
+      // élevées partout, trop plates pour être comparées : leurs deux lettres dominantes suffisent.
+      const isDistribution = (vector) => {
+        const total = Object.values(vector || {}).reduce((sum, v) => sum + (Number(v) || 0), 0);
+        return total > 0 && total <= 150;
+      };
+      const riasec = [rawMetier.riasec_profile, rawMetier.adjusted_weights, rawMetier.riasec_vector]
+        .find(isDistribution)
+        || metierService.generateRiasecWeights(
           rawMetier.riasecmajeur || rawMetier.riasecMajeur,
           rawMetier.riasecmineur || rawMetier.riasecMineur
         );
-      }
 
       // Normalize RIASEC weights to ensure consistent scale (0-100)
       const rawNormalized = {
@@ -220,7 +220,7 @@ export const metierService = {
       for (let page = 0; page < MAX_PAGES; page++) {
         const { data: rows, error: pageError } = await supabase
           .from(TABLE_NAME)
-          .select('code, libelle, description, definition, riasecMajeur:riasecmajeur, riasecMineur:riasecmineur, adjusted_weights, riasec_vector, salaire, debouches, niveau_etudes')
+          .select('code, libelle, description, definition, riasecMajeur:riasecmajeur, riasecMineur:riasecmineur, riasec_profile, adjusted_weights, riasec_vector, salaire, debouches, niveau_etudes')
           .order('code', { ascending: true })
           .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
         if (pageError) { error = pageError; break; }
