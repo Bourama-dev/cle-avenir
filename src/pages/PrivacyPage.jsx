@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import PageHelmet from '@/components/SEO/PageHelmet';
 import { Shield, Lock, Eye, Database, UserCheck, Trash2, Mail, MessageCircle, Share2, ChevronRight, ArrowLeft, CheckCircle } from 'lucide-react';
 import { PRIVACY_VERSION } from '@/lib/termsAcceptance';
@@ -15,7 +15,7 @@ const sections = [
   { id: 'protection', icon: Lock, label: 'Protection' },
   { id: 'droits', icon: UserCheck, label: 'Vos droits' },
   { id: 'suppression', icon: Trash2, label: 'Suppression' },
-  { id: 'contact', icon: Mail, label: 'Contact DPO' },
+  { id: 'contact', icon: Mail, label: 'Contact vie privée' },
 ];
 
 const cleoItems = [
@@ -43,6 +43,24 @@ const recipients = [
   { name: 'Google (connexion) et YouTube', purpose: 'Connexion avec un compte Google, si vous la choisissez, et lecture des vidéos de présentation.', data: "Nom, adresse e-mail et photo du compte Google ; adresse IP lors de la lecture d'une vidéo." },
   { name: "Services publics d'adresses et OpenStreetMap", purpose: 'Recherche de villes et de distances.', data: 'La ville ou le code postal recherché et votre adresse IP.' },
   { name: 'Votre établissement scolaire', purpose: "Suivi de votre orientation, uniquement si vous vous y rattachez avec un code d'invitation.", data: "Nom, adresse e-mail, niveau d'études et résultats de vos tests. Vous pouvez vous détacher à tout moment." },
+];
+
+const deletionItems = [
+  { title: 'Une suppression immédiate et définitive', desc: "Depuis « Mon compte », choisissez de supprimer votre compte, puis tapez SUPPRIMER pour confirmer. L'effacement est immédiat et ne peut pas être annulé. Aucun e-mail de confirmation n'est envoyé. Pensez à télécharger vos données avant. Si vous ne pouvez pas vous connecter, écrivez à dpo@cleavenir.com." },
+  { title: 'Ce qui est effacé', desc: "Votre compte, votre profil, vos discussions avec Cléo, vos résultats de tests, les fichiers que vous avez déposés (CV) et les autres lignes de notre base liées à votre compte : favoris, historique, mesures d'usage, demandes. Les messages envoyés avec la même adresse e-mail sont aussi effacés si cette adresse a été confirmée." },
+  { title: 'Ce que nous conservons', desc: 'Trois éléments restent dans notre base après la suppression :', list: [
+    { name: 'La preuve de la suppression', text: "une trace qui contient seulement l'identifiant technique du compte et la date." },
+    { name: 'Les paiements encaissés', text: "gardés 10 ans, détachés de votre compte, comme l'impose l'article L123-22 du code de commerce." },
+    { name: 'Le journal de connexion', text: "tenu par Supabase, notre prestataire d'hébergement. Il garde l'adresse e-mail des comptes, y compris après leur suppression, pendant la durée de conservation de ce prestataire. Aucun effacement automatique n'est programmé à ce jour." },
+  ] },
+  { title: 'Les copies chez nos prestataires', desc: "La suppression efface la base et les fichiers de CléAvenir. Elle n'efface pas les copies déjà transmises à nos prestataires, qui suivent leurs propres délais :", list: [
+    { name: 'OpenAI', text: "journaux conservés jusqu'à 30 jours, ou plus longtemps si la loi l'y oblige." },
+    { name: 'ElevenLabs', text: "textes lus à voix haute, si vous avez utilisé cette fonction, conservés selon les règles de ce prestataire." },
+    { name: 'Stripe', text: "fiche client et factures conservées. Supprimer votre compte n'arrête pas un abonnement en cours : demandez sa résiliation avant." },
+    { name: 'Resend', text: "journaux des e-mails envoyés." },
+    { name: 'Sentry', text: "journaux d'erreurs techniques." },
+    { name: 'Slack', text: "d'anciennes notifications internes contiennent des données d'inscription. Nous les supprimons à la main. Les nouvelles n'en contiennent plus." },
+  ] },
 ];
 
 const PrivacyPage = () => {
@@ -84,7 +102,7 @@ const PrivacyPage = () => {
           </AnimatedItem>
           <AnimatedItem>
             <div className="inline-flex items-center gap-2 bg-violet-500/10 border border-violet-500/20 rounded-full px-4 py-2 text-violet-300 text-sm font-medium mb-6">
-              <Shield className="w-4 h-4" /> Mise a jour — Décembre 2026
+              <Shield className="w-4 h-4" /> Mise à jour : 29 décembre 2026
             </div>
           </AnimatedItem>
           <AnimatedItem>
@@ -94,12 +112,12 @@ const PrivacyPage = () => {
           </AnimatedItem>
           <AnimatedItem>
             <p className="text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
-              CleAvenir s engage a proteger vos donnees personnelles avec le plus haut niveau de securite, conformement au RGPD.
+              Quelles données CléAvenir utilise, pourquoi, qui les reçoit et comment exercer les droits que vous donne le RGPD.
             </p>
           </AnimatedItem>
           <AnimatedItem>
             <div className="flex flex-wrap justify-center gap-8 mt-12">
-              {[{value:'RGPD',label:'Conforme'},{value:'UE',label:'Hébergement'},{value:'30j',label:'Delai reponse'},{value:'AES-256',label:'Chiffrement'}].map(s => (
+              {[{value:'Allemagne',label:'Base de données'},{value:'1 mois',label:'Délai de réponse maximal'},{value:'Immédiate',label:'Suppression du compte'}].map(s => (
                 <div key={s.value} className="text-center">
                   <div className="text-2xl font-black text-violet-300">{s.value}</div>
                   <div className="text-xs text-slate-500 mt-1 uppercase tracking-wider">{s.label}</div>
@@ -161,7 +179,9 @@ const PrivacyPage = () => {
             <div className="mt-8 space-y-4">
               {[
                 {title:"Personnalisation orientation", desc:"Vos donnees alimentent notre algorithme IA pour proposer des metiers, formations et offres adaptees a votre profil."},
-                {title:"Amelioration plateforme", desc:"Les donnees d usage anonymisees aident a ameliorer continuellement l experience CleAvenir et les recommandations de Cleo."},
+                {title:"Mesure d'usage et amélioration du site", desc:"Nous enregistrons dans notre propre base les pages visitées, le temps de chargement et les erreurs techniques, avec le type de navigateur. Ces mesures internes fonctionnent même si vous refusez les cookies de mesure d'audience. Si vous êtes connecté, les pages visitées, vos connexions, les tests terminés et certaines erreurs sont liés à votre compte : ces données ne sont donc pas anonymes."},
+                {title:"Mesure d'audience par des outils tiers", desc:"Vercel Analytics, Speed Insights, Google Tag Manager et Metricool ne se chargent que si vous acceptez la catégorie « Analytique & Performance » du bandeau. Votre choix est valable 6 mois et vous pouvez le modifier à tout moment depuis le lien « Gestion des Cookies » en bas du site."},
+                {title:"Statistiques", desc:"Les statistiques présentées en public et les graphiques présentés aux établissements sont agrégés : ils regroupent plusieurs personnes. L'établissement auquel vous vous rattachez voit en plus vos propres résultats, comme indiqué dans la section « Qui reçoit vos données »."},
                 {title:"Communication", desc:"Avec votre consentement, nous envoyons newsletters, alertes et conseils personnalises adaptes a votre parcours."},
                 {title:"Securite et conformite", desc:"Certaines donnees sont conservees pour prevenir la fraude, securiser les comptes et repondre aux obligations legales."},
               ].map((item,i) => (
@@ -229,11 +249,10 @@ const PrivacyPage = () => {
             </AnimatedItem>
             <div className="mt-8 grid md:grid-cols-2 gap-4">
               {[
-                {icon:'🔒',title:'Chiffrement AES-256',desc:'Donnees chiffrees au repos et en transit via TLS 1.3'},
+                {icon:'🔒',title:'Chiffrement',desc:'Vos données sont chiffrées pendant leur transmission entre votre navigateur et nos hébergeurs, Supabase et Vercel, puis sur les disques où ils les stockent.'},
                 {icon:'🇪🇺',title:'Hebergement EU',desc:'Donnees en Europe sur serveurs Supabase Frankfurt'},
                 {icon:'🔑',title:'Auth PKCE',desc:'OAuth 2.0 securise avec rotation automatique des tokens'},
-                {icon:'📊',title:'Journaux acces',desc:'Chaque acces a vos donnees est enregistre et auditable'},
-                {icon:'⏱️',title:'Conservation',desc:'Vos donnees sont conservees tant que votre compte existe. Vous pouvez le supprimer a tout moment depuis « Mon compte ».'},
+                {icon:'⏱️',title:'Conservation',desc:'Vos données sont conservées tant que votre compte existe. Vous pouvez le supprimer à tout moment depuis « Mon compte ». La section « Suppression de vos données » indique ce qui reste ensuite.'},
               ].map((item,i) => (
                 <AnimatedItem key={i}>
                   <div className="p-5 bg-white/[0.03] border border-white/[0.06] rounded-2xl hover:border-cyan-500/30 transition-all">
@@ -278,7 +297,7 @@ const PrivacyPage = () => {
             <AnimatedItem>
               <div className="flex gap-3 p-4 bg-amber-500/5 border border-amber-500/20 rounded-xl mt-6">
                 <span className="text-amber-400 flex-shrink-0">ℹ️</span>
-                <p className="text-sm text-amber-200/80">Pour exercer vos droits : Parametres → Confidentialite, ou contactez notre DPO.</p>
+                <p className="text-sm text-amber-200/80">Pour exercer vos droits : connectez-vous et ouvrez la page <Link to="/user/rgpd" className="underline">Confidentialité & Données</Link>, ou écrivez à dpo@cleavenir.com. Nous répondons dans un délai maximal d'un mois.</p>
               </div>
             </AnimatedItem>
           </section>
@@ -290,25 +309,20 @@ const PrivacyPage = () => {
               <SectionHeader icon={Trash2} title="Suppression de vos donnees" gradient="from-teal-500 to-emerald-500" number="07" />
             </AnimatedItem>
             <div className="mt-8 space-y-4">
-              {[
-                {step:'1',title:'Soumission',desc:'Via votre espace personnel ou dpo@cleavenir.com',time:'Immediat'},
-                {step:'2',title:'Verification identite',desc:'Confirmation pour eviter suppressions frauduleuses',time:'J+1 a J+5'},
-                {step:'3',title:'Traitement',desc:'Suppression sur tous nos systemes et sauvegardes',time:'J+5 a J+25'},
-                {step:'4',title:'Confirmation',desc:'Email de confirmation de la suppression complete',time:'J+30 max'},
-              ].map((item,i) => (
-                <AnimatedItem key={i}>
-                  <div className="flex gap-4">
-                    <div className="flex flex-col items-center">
-                      <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xs font-bold flex-shrink-0">{item.step}</div>
-                      {i < 3 && <div className="w-px h-8 bg-emerald-500/10 mt-1" />}
-                    </div>
-                    <div className="flex-1 pb-4">
-                      <div className="flex items-center justify-between mb-1">
-                        <h3 className="font-medium text-white text-sm">{item.title}</h3>
-                        <span className="text-xs text-emerald-400 font-mono bg-emerald-400/10 px-2 py-0.5 rounded-full">{item.time}</span>
-                      </div>
-                      <p className="text-sm text-slate-400">{item.desc}</p>
-                    </div>
+              {deletionItems.map((item) => (
+                <AnimatedItem key={item.title}>
+                  <div className="p-5 bg-white/[0.03] border border-white/[0.06] rounded-2xl">
+                    <h3 className="font-semibold text-white mb-1">{item.title}</h3>
+                    <p className="text-sm text-slate-400 leading-relaxed">{item.desc}</p>
+                    {item.list && (
+                      <ul className="mt-3 space-y-2">
+                        {item.list.map(({ name, text }) => (
+                          <li key={name} className="text-sm text-slate-400 leading-relaxed">
+                            <span className="text-emerald-300">{name} : </span>{text}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </AnimatedItem>
               ))}
@@ -319,14 +333,14 @@ const PrivacyPage = () => {
         <AnimatedSection>
           <section id="contact" className="scroll-mt-20">
             <AnimatedItem>
-              <SectionHeader icon={Mail} title="Contact DPO" gradient="from-emerald-500 to-violet-500" number="08" />
+              <SectionHeader icon={Mail} title="Contact vie privée" gradient="from-emerald-500 to-violet-500" number="08" />
             </AnimatedItem>
             <AnimatedItem>
               <div className="mt-8 p-8 bg-gradient-to-br from-violet-900/20 to-indigo-900/20 border border-violet-500/20 rounded-3xl">
-                <h3 className="font-bold text-lg text-white mb-2">Delegue a la Protection des Donnees</h3>
-                <p className="text-slate-400 text-sm mb-6">Notre DPO repond a toutes vos questions relatives a la protection de vos donnees.</p>
+                <h3 className="font-bold text-lg text-white mb-2">Une question sur vos données ?</h3>
+                <p className="text-slate-400 text-sm mb-6">Écrivez-nous pour toute question ou demande sur vos données personnelles. Si notre réponse ne vous convient pas, vous pouvez saisir la CNIL.</p>
                 <div className="space-y-3 mb-6">
-                  {[{label:'Email',value:'dpo@cleavenir.com'},{label:'Adresse',value:'CleAvenir — 30 rue du Faubourg Saint-Vincent, 45000 Orleans, France'},{label:'Delai',value:'72 heures maximum'}].map(c => (
+                  {[{label:'Email',value:'dpo@cleavenir.com'},{label:'Adresse',value:'CleAvenir — 30 rue du Faubourg Saint-Vincent, 45000 Orleans, France'},{label:'Délai de réponse',value:'Un mois maximum'}].map(c => (
                     <div key={c.label}>
                       <span className="text-xs text-slate-500 uppercase tracking-wider">{c.label}</span>
                       <p className="text-sm text-white font-medium">{c.value}</p>
@@ -344,7 +358,7 @@ const PrivacyPage = () => {
 
       </div>
       <div className="border-t border-white/5 py-8 px-6 text-center">
-        <p className="text-slate-600 text-sm">Politique de confidentialite CleAvenir — v{PRIVACY_VERSION} — Décembre 2026 — RGPD (UE) 2016/679</p>
+        <p className="text-slate-600 text-sm">Politique de confidentialite CleAvenir — v{PRIVACY_VERSION} — 29 décembre 2026 — RGPD (UE) 2016/679</p>
       </div>
     </div>
     </DynamicLegalContent>
