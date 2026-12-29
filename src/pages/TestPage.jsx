@@ -329,6 +329,7 @@ const TestPage = () => {
     localStorage.setItem('test_riasec_profile',      JSON.stringify(profile));
     localStorage.setItem('test_riasec_profile_code', code);
     localStorage.setItem('test_riasec_profile_meta', JSON.stringify(computeProfileMeta(profile)));
+    localStorage.setItem('test_riasec_answers',      JSON.stringify(finalAnswers));
     localStorage.setItem('temp_test_answers',        JSON.stringify(finalAnswers));
     localStorage.setItem('temp_test_scores',         JSON.stringify(profile));
 

@@ -62,3 +62,14 @@ export function computeProfileMeta(profile) {
   const engagement = Math.round((values[0] + values[1] + values[2]) / 3);
   return { clarity, gap, engagement };
 }
+
+/**
+ * Vrai si ces réponses sont bien celles qui ont donné ce profil : d'autres écrans enregistrent
+ * aussi un profil, et des réponses d'un ancien test ne doivent pas servir pour un autre.
+ */
+export function answersMatchProfile(answers, profile) {
+  if (!answers || !profile || !optimizedQuestions.every(({ id }) => answers[id])) return false;
+  let expected = computeProfile(answers);
+  if (answers.departage?.category) expected = applyTiebreak(expected, answers.departage.category);
+  return DIMENSIONS.every((d) => expected[d] === profile[d]);
+}

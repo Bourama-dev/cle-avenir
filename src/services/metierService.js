@@ -89,7 +89,12 @@ export const metierService = {
    */
   formatMetierForMatching: (rawMetier) => {
     try {
-      let riasec = rawMetier.adjusted_weights;
+      // riasec_profile est nuancé sur les 6 dimensions ; les autres sources ne connaissent que 2 lettres
+      let riasec = rawMetier.riasec_profile;
+
+      if (!riasec || Object.keys(riasec).length === 0) {
+        riasec = rawMetier.adjusted_weights;
+      }
 
       if (!riasec || Object.keys(riasec).length === 0 || riasec === '0') {
          riasec = rawMetier.riasec_vector;
@@ -220,7 +225,7 @@ export const metierService = {
       for (let page = 0; page < MAX_PAGES; page++) {
         const { data: rows, error: pageError } = await supabase
           .from(TABLE_NAME)
-          .select('code, libelle, description, definition, riasecMajeur:riasecmajeur, riasecMineur:riasecmineur, adjusted_weights, riasec_vector, salaire, debouches, niveau_etudes')
+          .select('code, libelle, description, definition, riasecMajeur:riasecmajeur, riasecMineur:riasecmineur, riasec_profile, adjusted_weights, riasec_vector, salaire, debouches, niveau_etudes')
           .order('code', { ascending: true })
           .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
         if (pageError) { error = pageError; break; }

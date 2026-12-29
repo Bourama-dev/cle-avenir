@@ -30,9 +30,12 @@ const getCompatibilityLabel = (score) => {
   return               { label: 'À explorer',      bg: 'bg-slate-100 text-slate-600 border-slate-200'  };
 };
 
-/** Explication réelle : quelles dimensions user correspondent aux dimensions métier */
+/** Explication réelle : l'activité aimée pendant le test, sinon les dimensions communes au profil et au métier */
 const generateMatchExplanation = (userProfile, metier) => {
   if (!userProfile || !metier) return 'Profil analysé par IA';
+
+  if (metier.likedActivity)
+    return `Tu aimerais ${metier.likedActivity.texte}\u00a0: ce métier s'en rapproche.`;
 
   const userTop = Object.entries(userProfile)
     .sort(([, a], [, b]) => b - a)

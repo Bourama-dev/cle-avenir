@@ -3,10 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/SupabaseAuthContext';
 import { supabase } from '@/lib/customSupabaseClient';
 import { metierService } from '@/services/metierService';
-import { calculateAdvancedMatching } from '@/services/matchingAlgorithm';
-import { contextualRecommendationService } from '@/services/contextualRecommendationService';
+import { recommendMetiers } from '@/services/testRecommendationService';
 import { userProfileService } from '@/services/userProfileService';
-import { adaptiveQuestionPool } from '@/data/adaptiveQuestions';
 import { usePlanLimitation } from '@/contexts/PlanLimitationContext';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -26,10 +24,21 @@ import SectorDiscoveryModule from '@/components/test-results/SectorDiscoveryModu
 import MetierFilterPanel from '@/components/test-results/MetierFilterPanel';
 
 import { RIASEC_META } from '@/data/optimizedQuestions';
+import { answersMatchProfile } from '@/utils/riasecTestScoring';
 
 const DIMENSION_LABELS = Object.fromEntries(
   Object.entries(RIASEC_META).map(([k, v]) => [k, { name: v.label, color: v.color }])
 );
+
+/** Réponses du test affiché, ou null pour un test passé avant leur enregistrement. */
+const readTestAnswers = (profile) => {
+  try {
+    const answers = JSON.parse(localStorage.getItem('test_riasec_answers') || 'null');
+    return answersMatchProfile(answers, profile) ? answers : null;
+  } catch {
+    return null;
+  }
+};
 
 const TestResultsPage = () => {
   const navigate = useNavigate();
@@ -94,47 +103,10 @@ const TestResultsPage = () => {
       // Fetch user profile criteria for personalized score adjustments (education, salary, status)
       const userCriteria = await userProfileService.getUserRecommendationCriteria();
 
-      // Apply RIASEC matching with user criteria
-      const advancedMatches = dbMetiers
-        .map(metier => calculateAdvancedMatching(loadedProfile, metier, userCriteria))
-        .filter(m => m !== null);
-
-      // Retrieve test context data for contextual recommendations
-      const testStateStr = localStorage.getItem('test_riasec_state');
-      const testState = testStateStr ? JSON.parse(testStateStr) : { answers: {}, asked: [] };
-
-      // Detect dominant RIASEC axis
-      const dominantAxis = contextualRecommendationService.detectDominantRIASECAxis(loadedProfile);
-
-      // Analyze sector preference from test answers
-      const sectorScores = contextualRecommendationService.analyzeSectorPreference(
-        testState.answers,
-        adaptiveQuestionPool
-      );
-
-      // Identify primary sector
-      const primarySector = contextualRecommendationService.identifyPrimarySector(sectorScores);
-
-      // Build contextual mapping
-      const contextualMapping = contextualRecommendationService.buildContextualMapping(
-        dominantAxis,
-        primarySector
-      );
-
-      // Rank métiers by contextual relevance + user criteria
-      const contextualMatches = contextualRecommendationService.rankMetiersByContext(
-        advancedMatches,
-        contextualMapping,
-        loadedProfile,
-        userCriteria
-      );
-
-      // Sort by contextual score and get top 15
-      const goodMatches = contextualMatches
-        .filter(m => m.contextualScore >= 40)
-        .slice(0, 15);
-
-      const allMatches = [...goodMatches];
+      const allMatches = recommendMetiers(loadedProfile, dbMetiers, {
+        answers: readTestAnswers(loadedProfile),
+        userCriteria,
+      });
 
       // Sauvegarder les résultats pour PersonalizedPlanPage (getTestDataFromSource)
       const top10 = allMatches.slice(0, 10).map(m => ({
@@ -171,17 +143,6 @@ const TestResultsPage = () => {
           })
           .catch(() => {});
       }
-
-      // Store contextual info in state for display
-      localStorage.setItem('test_riasec_context', JSON.stringify({
-        dominantAxis,
-        primarySector,
-        contextRationale: contextualRecommendationService.getRecommendationRationale(
-          dominantAxis,
-          primarySector,
-          contextualMapping
-        ),
-      }));
 
       setMatches(allMatches);
 
