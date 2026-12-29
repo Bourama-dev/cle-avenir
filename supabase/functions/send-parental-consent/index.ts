@@ -149,7 +149,7 @@ serve(async (req) => {
       </div>
 
       <p style="color:#94a3b8;font-size:13px;line-height:1.6;margin-bottom:0;">
-        Des questions ? Contactez notre DPO :
+        Des questions ? Écrivez-nous :
         <a href="mailto:dpo@cleavenir.com" style="color:#4f46e5;">dpo@cleavenir.com</a><br>
         <a href="${siteUrl}/privacy" style="color:#4f46e5;">Politique de confidentialité</a> —
         <a href="${siteUrl}/terms" style="color:#4f46e5;">Conditions d'utilisation</a>

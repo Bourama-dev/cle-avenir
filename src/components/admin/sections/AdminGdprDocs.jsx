@@ -37,7 +37,7 @@ const GDPR_DOCS = [
 const INTERNAL_DOCS = [
   { title: 'Politique de confidentialité', description: 'Document interne (éditable dans Gestion du contenu).', icon: Shield, url: '/politique-confidentialite' },
   { title: 'CGU', description: 'Conditions Générales d\'Utilisation (éditable dans Gestion du contenu).', icon: FileText, url: '/cgu' },
-  { title: 'Page RGPD — Droits utilisateurs', description: 'Page publique avec les droits RGPD et le contact DPO.', icon: Mail, url: '/preferences-rgpd' },
+  { title: 'Page RGPD — Droits utilisateurs', description: 'Page publique avec les droits RGPD et le contact vie privée.', icon: Mail, url: '/preferences-rgpd' },
 ];
 
 const CATEGORY_COLORS = {

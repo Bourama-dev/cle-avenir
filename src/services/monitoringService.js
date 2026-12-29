@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/customSupabaseClient';
+import { consentManager } from '@/services/consentManager';
 
 // Sending an error can itself fail and raise a new error (browser extensions that wrap
 // fetch do this). Without these limits, a database outage turns into an endless loop.
@@ -77,7 +78,9 @@ export const MonitoringService = {
     }
   },
 
+  /** Mesure d'usage (pages visitées) : rien n'est enregistré sans accord à la mesure d'audience. */
   async logEvent(eventType, metadata = {}) {
+    if (!consentManager.hasAnalyticsConsent()) return;
     try {
       // Use RPC if available, otherwise fallback to direct insert if table exists
       const { error } = await supabase.rpc('log_event', {
@@ -112,7 +115,8 @@ export const MonitoringService = {
     const batch = this._perfQueue.splice(0, this._perfQueue.length);
     clearTimeout(this._perfTimer);
     this._perfTimer = null;
-    if (batch.length === 0) return;
+    // L'accord a pu être retiré depuis la mise en file
+    if (batch.length === 0 || !consentManager.hasAnalyticsConsent()) return;
     try {
       const { error } = await supabase.from('performance_metrics').insert(batch);
       if (error && import.meta.env.DEV) console.warn('Failed to log performance metrics:', error);
@@ -121,7 +125,9 @@ export const MonitoringService = {
     }
   },
 
+  /** Contient l'adresse de la page : même accord que les pages visitées. */
   async logPerformanceMetric(name, value, rating) {
+    if (!consentManager.hasAnalyticsConsent()) return;
     if (this._perfQueue.length >= 50) return;
     this._perfQueue.push({
       metric_name: name,

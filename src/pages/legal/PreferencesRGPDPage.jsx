@@ -42,7 +42,7 @@ const PreferencesRGPDPage = () => {
                 <h3 className="font-semibold text-slate-800 mb-1">Limiter le traitement</h3>
                 <p className="text-sm text-slate-500 mb-3">Demander la suspension temporaire du traitement de vos données.</p>
                 <a href="mailto:dpo@cleavenir.com?subject=Demande limitation traitement">
-                  <Button variant="outline" size="sm" className="w-full">Contacter le DPO</Button>
+                  <Button variant="outline" size="sm" className="w-full">Nous écrire</Button>
                 </a>
               </div>
               <div className="bg-red-50 rounded-xl p-5 border border-red-200">
@@ -57,9 +57,9 @@ const PreferencesRGPDPage = () => {
           </div>
 
           <div className="legal-section">
-            <h2>Contacter notre DPO</h2>
+            <h2>Nous contacter</h2>
             <p>
-              Pour toute question ou demande concernant vos données personnelles, notre Délégué à la Protection des Données est disponible :
+              Pour toute question ou demande concernant vos données personnelles, écrivez-nous :
             </p>
             <a
               href="mailto:dpo@cleavenir.com"
@@ -68,7 +68,7 @@ const PreferencesRGPDPage = () => {
               <Mail className="w-4 h-4" /> dpo@cleavenir.com
             </a>
             <p className="text-sm text-slate-500 mt-3">
-              Nous nous engageons à répondre à toute demande dans un délai de <strong>30 jours</strong> conformément au RGPD.
+              Nous nous engageons à répondre à toute demande dans un délai maximal <strong>d'un mois</strong>, conformément au RGPD.
             </p>
           </div>
         </>
@@ -95,7 +95,7 @@ const PreferencesRGPDPage = () => {
           <div className="mt-8">
             <h2>Exercer vos droits sans compte</h2>
             <p>
-              Même sans compte CléAvenir, vous pouvez exercer vos droits RGPD en contactant directement notre DPO :
+              Même sans compte CléAvenir, vous pouvez exercer vos droits RGPD en nous écrivant directement :
             </p>
             <a
               href="mailto:dpo@cleavenir.com?subject=Demande exercice droits RGPD"

@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { User, Mail, Phone, Calendar, Shield, CreditCard, Download, Trash2, Edit, Home, ArrowLeft, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/ui/use-toast';
+import { supabase } from '@/lib/customSupabaseClient';
 import { notificationService } from '@/services/notificationService';
 import { rgpdService } from '@/services/rgpdService';
 import Breadcrumbs from '@/components/Breadcrumbs';
@@ -17,24 +18,21 @@ import { motion } from 'framer-motion';
 import EstablishmentLinkCard from '@/components/account/EstablishmentLinkCard';
 
 const AccountPage = () => {
-  const { user, userProfile } = useAuth();
+  const { user, userProfile, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const { goBack, goHome } = useNavigation();
   const { toast } = useToast();
 
   const [downloadLoading, setDownloadLoading] = useState(false);
   const [prefLoading, setPrefLoading] = useState(true);
-  const [prefs, setPrefs] = useState({ email_notifications: true, newsletter: true });
+  const [prefs, setPrefs] = useState({ email_notifications: true, newsletter: false });
 
   // Load notification preferences from Supabase
   useEffect(() => {
     if (!user?.id) return;
     notificationService.getNotificationPreferences(user.id).then(res => {
       if (res.success && res.data) {
-        setPrefs({
-          email_notifications: res.data.email_notifications ?? true,
-          newsletter: res.data.newsletter ?? true,
-        });
+        setPrefs((prev) => ({ ...prev, email_notifications: res.data.email_notifications ?? true }));
       }
       setPrefLoading(false);
     });
@@ -44,6 +42,23 @@ const AccountPage = () => {
     const updated = { ...prefs, [key]: value };
     setPrefs(updated);
     await notificationService.updateNotificationPreferences(user.id, { [key]: value });
+  };
+
+  // La lettre d'information demande un accord explicite : même réglage que celui de l'inscription
+  useEffect(() => {
+    setPrefs((prev) => ({ ...prev, newsletter: userProfile?.newsletter_subscribed === true }));
+  }, [userProfile?.newsletter_subscribed]);
+
+  const handleNewsletterChange = async (value) => {
+    setPrefs((prev) => ({ ...prev, newsletter: value }));
+    const { data, error } = await supabase.from('profiles')
+      .update({ newsletter_subscribed: value }).eq('id', user.id).select('id');
+    if (error || !data?.length) {
+      setPrefs((prev) => ({ ...prev, newsletter: !value }));
+      toast({ variant: 'destructive', title: 'Enregistrement impossible', description: "Votre choix n'a pas été enregistré. Réessayez." });
+      return;
+    }
+    refreshProfile();
   };
 
   const handleChangePassword = () => {
@@ -211,7 +226,7 @@ const AccountPage = () => {
                     <Switch
                       aria-label="Newsletter"
                       checked={prefs.newsletter}
-                      onCheckedChange={(val) => handlePrefChange('newsletter', val)}
+                      onCheckedChange={handleNewsletterChange}
                     />
                   </div>
                 </>

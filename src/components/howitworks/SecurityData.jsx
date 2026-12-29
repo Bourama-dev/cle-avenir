@@ -13,7 +13,7 @@ const SecurityData = () => {
         <div className="p-6 bg-white rounded-xl shadow-sm border border-slate-100">
           <div className="hiw-sec-icon"><Lock /></div>
           <h4 className="font-bold mb-2">Données protégées</h4>
-          <p className="text-sm text-slate-500">Toutes vos données sont chiffrées de bout en bout (SSL/TLS).</p>
+          <p className="text-sm text-slate-500">Vos données sont chiffrées pendant leur transmission et sur les disques de nos hébergeurs.</p>
         </div>
 
         <div className="p-6 bg-white rounded-xl shadow-sm border border-slate-100">
