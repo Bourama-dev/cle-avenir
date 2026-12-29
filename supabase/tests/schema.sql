@@ -339,6 +339,7 @@ CREATE TRIGGER profiles_resolve_establishment BEFORE INSERT OR UPDATE ON public.
 CREATE FUNCTION public.verify_establishment_code(p_code text) RETURNS TABLE(id uuid, name text, city text, uai text)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public', 'pg_temp' AS $$
   SELECT ei.id, ei.name, ei.city, ei.uai FROM public.educational_institutions ei WHERE ei.code = p_code OR ei.uai = p_code LIMIT 1 $$;
+CREATE FUNCTION public.delete_user(p_user_id uuid) RETURNS void LANGUAGE sql AS $$ SELECT $$;
 
 grant select, insert, update, delete on all tables in schema public to authenticated;
 do $$ declare t text; begin
