@@ -1,6 +1,7 @@
 import { HfInference } from 'https://esm.sh/@huggingface/inference@2.6.4';
 import { json } from '../_shared/auth.ts';
 import { aiFunction } from '../_shared/aiGuard.ts';
+import { redactorFor } from '../_shared/redact.ts';
 
 const MODEL_ID = 'Qwen/Qwen3-Embedding-8B';
 const MAX_TEXTS = 20;
@@ -13,7 +14,7 @@ async function hashText(text: string) {
 
 const parseVector = (v: unknown): number[] => (typeof v === 'string' ? JSON.parse(v) : v) as number[];
 
-Deno.serve(aiFunction({ kind: 'embeddings', perDay: 50, maxBytes: 100_000 }, async ({ body, admin, cors, consume }) => {
+Deno.serve(aiFunction({ kind: 'embeddings', perDay: 50, maxBytes: 100_000 }, async ({ body, userId, admin, cors, consume }) => {
   const texts = body.texts;
   if (!Array.isArray(texts) || !texts.length || texts.length > MAX_TEXTS
     || texts.some((t) => typeof t !== 'string' || !t.trim() || t.length > MAX_TEXT)) {
@@ -21,6 +22,8 @@ Deno.serve(aiFunction({ kind: 'embeddings', perDay: 50, maxBytes: 100_000 }, asy
   }
   const hfToken = Deno.env.get('HF_TOKEN');
   if (!hfToken) return json({ error: 'Service IA non configuré' }, 503, cors);
+
+  const { hide } = await redactorFor(admin, userId);
 
   const refused = await consume();
   if (refused) return refused;
@@ -33,7 +36,7 @@ Deno.serve(aiFunction({ kind: 'embeddings', perDay: 50, maxBytes: 100_000 }, asy
   const missing = [...new Set(hashes.filter((h) => !cache.has(h)))];
 
   if (missing.length) {
-    const inputs = missing.map((h) => texts[hashes.indexOf(h)]);
+    const inputs = missing.map((h) => hide(texts[hashes.indexOf(h)]));
     // deno-lint-ignore no-explicit-any
     const response = await new HfInference(hfToken).featureExtraction({ model: MODEL_ID, inputs, provider: 'nebius' } as any);
     const vectors = (Array.isArray((response as unknown[])[0]) ? response : [response]) as number[][];

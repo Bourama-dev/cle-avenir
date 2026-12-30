@@ -25,7 +25,7 @@ const oneLine = (text: string, max: number) => {
 };
 
 /** Picks what fits, newest first, and writes it in chronological order. */
-export function formatMemory(newestFirst: Row[], alreadyInPrompt: string[]): string {
+export function formatMemory(newestFirst: Row[], alreadyInPrompt: string[], hide = (text: string) => text): string {
   const known = new Set(alreadyInPrompt.map((text) => text.trim()));
   const kept: { row: Row; line: string }[] = [];
   let size = 0;
@@ -40,7 +40,7 @@ export function formatMemory(newestFirst: Row[], alreadyInPrompt: string[]): str
     helpedIn = null;
     if (wasHelped || isDistress(row.content)) continue;
     if (!isUser && size > RECENT_CHARS) continue;
-    const line = `${isUser ? 'Élève' : 'Cléo'} : ${oneLine(row.content, isUser ? USER_CHARS : REPLY_CHARS)}`;
+    const line = `${isUser ? 'Élève' : 'Cléo'} : ${oneLine(hide(row.content), isUser ? USER_CHARS : REPLY_CHARS)}`;
     if (size + line.length > TOTAL_CHARS) break;
     size += line.length;
     kept.push({ row, line });
@@ -56,7 +56,7 @@ export function formatMemory(newestFirst: Row[], alreadyInPrompt: string[]): str
 }
 
 // deno-lint-ignore no-explicit-any
-export async function loadMemory(sb: any, userId: string, alreadyInPrompt: string[]): Promise<string> {
+export async function loadMemory(sb: any, userId: string, alreadyInPrompt: string[], hide: (text: string) => string): Promise<string> {
   try {
     const { data, error } = await sb.from('chat_messages')
       .select('session_id, role, content, created_at, chat_sessions!inner(user_id)')
@@ -64,7 +64,7 @@ export async function loadMemory(sb: any, userId: string, alreadyInPrompt: strin
       .order('created_at', { ascending: false })
       .limit(MAX_ROWS);
     if (error) throw error;
-    return formatMemory(data ?? [], alreadyInPrompt);
+    return formatMemory(data ?? [], alreadyInPrompt, hide);
   } catch (err) {
     console.warn('[chat-advisor] memory unavailable:', err);
     return '';

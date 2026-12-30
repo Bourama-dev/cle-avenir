@@ -7,6 +7,8 @@ Aucune fonction ne doit être en ligne sans être dans ce dossier. Une fonction 
 
 - appel à une IA : `aiFunction()` (`_shared/aiGuard.ts`) vérifie le compte, l'âge, la taille et le quota par utilisateur ;
 - texte libre envoyé à une IA : `freeText: true`, ou `isDistress()` (`_shared/safety.ts`), pour donner les numéros d'aide ;
+- données envoyées à une IA : jamais le profil entier, seulement les champs utiles, et tout texte libre passe par `redactorFor()`
+  (`_shared/redact.ts`), qui masque le prénom, le nom et les coordonnées ;
 - autre fonction réservée à un compte : `getAuthedUser()` (`_shared/auth.ts`) ;
 - fonction publique en lecture seule : `guarded()` (`_shared/guard.ts`) limite le débit par visiteur.
 
