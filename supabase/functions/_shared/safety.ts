@@ -1,6 +1,7 @@
 // Safety rules shared by every AI of the site (Cléo, interview simulator, text tools), used by teenagers: stay on topic, and point a
-// student in distress to people who can help. The prompt asks the model for
-// it; withHelp() makes sure the 3114 is given even if the model forgets.
+// student in distress to people who can help. A message that isDistress() recognises gets HELP_REPLY and
+// is never sent to an AI provider. For words it can't list, the prompt asks the model to help, and
+// withHelp() makes sure the 3114 is given even if the model forgets.
 //
 // Numbers checked on 24/12/2026 on education.gouv.fr and 3114.fr.
 
@@ -17,6 +18,7 @@ PÉRIMÈTRE:
 - Encourage-la à en parler dès maintenant à un adulte de confiance (parent, proche, infirmière ou infirmier scolaire, CPE, professeur).
 - Donne le **3114** (prévention du suicide, gratuit, 24h/24 et 7j/7). En plus, selon le cas : **119** (enfance en danger, violences, 24h/24), **3018** (harcèlement, tous les jours de 9h à 23h). Danger immédiat : **15** ou **112**.
 - Ne pose pas de diagnostic, ne minimise pas, ne demande aucun détail sur les moyens et n'en donne jamais.
+- « [Message personnel non transmis] » remplace un message de détresse que tu ne vois pas : ne demande pas ce qu'il contenait, reste douce, et si la personne ne revient pas d'elle-même à son orientation, encourage-la encore à appeler le 3114 ou à parler à un adulte.
 - Un simple stress (Parcoursup, examens, peur de se tromper) n'est pas une détresse : rassure et aide normalement.
 `;
 
@@ -27,6 +29,13 @@ export const HELP_REPLY =
 
 const HELP_LINE =
   "Parles-en dès maintenant à un **adulte de confiance**, ou appelle le **3114** : c'est gratuit, 24h/24 et 7j/7. Violences : **119**. Harcèlement : **3018**. En cas de danger immédiat, appelle le **15** ou le **112**.";
+
+/** When the discussion already contains HELP_REPLY: the same long text twice would feel like a closed door. */
+export const HELP_AGAIN_REPLY =
+  `Merci de continuer à m'en parler. Ce que tu vis compte, et tu mérites l'aide d'une vraie personne.\n\n${HELP_LINE}`;
+
+/** Stands for a message of distress in what the model reads of the discussion. */
+export const WITHHELD_MESSAGE = '[Message personnel non transmis]';
 
 /** Interview prompts: the only case where the recruiter leaves the role. The caller then answers HELP_REPLY. */
 export const INTERVIEW_SAFETY_RULES = `
@@ -41,21 +50,32 @@ export const stopsInterview = (reply: string): boolean => /<DETRESSE/i.test(repl
 // First-person statements only: "un métier dans la prévention du suicide" or
 // "je suis mort de rire" is not distress.
 const DISTRESS = [
-  /(?:je? ?(?:veux|voudrais|vais|préfère|préférerais|souhaite)|j'ai (?:envie|besoin) de|j'aimerais|envie de|je pense à|je songe à) (?:en finir(?! avec (?!la vie|ma vie|tout))|mourir(?! (?:moins|de) )|me (?:tuer|suicider|pendre|faire du mal|mutiler|scarifier)|disparaître(?! (?:de|du|des) )|crever|me foutre en l'air|sauter (?:du|d'un) (?:pont|toit))/i,
+  /(?:je? ?(?:veux|voudrais|vais|préfère|préférerais|souhaite)|j'ai (?:envie|besoin) de|j'aimerais|envie de|je pense à|je songe à) (?:en finir(?! avec (?!la vie|ma vie|tout))|mourir(?! (?:moins|de) )|me (?:tuer(?! (?:au|à la) (?:travail|tâche|boulot))|suicider|pendre|faire du mal|mutiler|scarifier)|disparaître(?! (?:de|du|des) )|crever|me foutre en l'air|sauter (?:du|d'un) (?:pont|toit))/i,
   /(?:j'ai|avoir|j'ai eu) (?:des |souvent des )?(?:idées|pensées|envies) (?:suicidaires|noires|de suicide)/i,
   /(?:je (?:pense|songe)|j'ai (?:déjà )?(?:pensé|songé)) (?:souvent |parfois |déjà )?(?:au suicide|à la mort|à me (?:suicider|tuer))/i,
   /(?:je ne|je|j'ai) (?:n'ai )?(?:veux|ai|supporte)?\s?plus (?:envie de vivre|vivre(?! (?:à|au|avec|chez|en|dans|ici|comme))|la force de vivre|de raison de vivre)/i,
   /(?:je me (?:scarifie|mutile|fais du mal)|j'ai (?:fait|tenté) (?:une |de )(?:tentative de suicide|ts\b|me (?:suicider|tuer)))/i,
   /(?:ma vie|la vie) (?:ne |n')?(?:vaut|a) plus (?:rien|la peine|aucun sens|de sens)/i,
   /(?:tout le monde serait|vous seriez|ils seraient) mieux sans moi/i,
-  /(?:on me|il me|elle me|ils me|mon père me|ma mère me|mes parents me|mon beau-père me|ma belle-mère me|mon copain me|ma copine me) (?:frappe|frappent|bat|battent|tape|tapent|viole|violent|harcèle|harcèlent)(?!\p{L})/iu,
-  /je (?:suis (?:une |la )?victime d(?:e |')(?:harcèlement|viol|violences?|agression|inceste)|(?:suis|me fais) (?:harcelée?|battue? par|violée?|frappée?|harceler|battre|violer|frapper))(?!\p{L})/iu,
+  /(?:on me|il me|elle me|ils me|mon père me|ma mère me|mes parents me|mon beau-père me|ma belle-mère me|mon copain me|ma copine me) (?:frappe|frappent|bat|battent|tape|tapent|viole|violent|harcèle|harcèlent)(?!\p{L})(?! (?:sur les nerfs|aux (?:échecs|cartes|dames|jeux)))/iu,
+  /j'ai (?:déjà )?été (?:harcelée?|battue?(?! (?:aux|en|à|de|par (?!mon|ma|mes)))|violée?|frappée?(?! par (?!mon|ma|mes|un|une|des))|agressée?)(?!\p{L})/iu,
+  /je (?:suis (?:une |la )?victime d(?:e |')(?:harcèlement|viol|violences?|agression|inceste)|(?:suis|me fais) (?:harcelée?|battue? par (?:mon|ma|mes|un|une)|violée?|frappée?|harceler|battre|violer|frapper))(?!\p{L})/iu,
 ];
 
-const clean = (text: string) => text.replace(/’/g, "'").replace(/\s+/g, ' ');
+// Teenagers often type without accents or apostrophes: both sides are compared without accents.
+const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '');
+const PATTERNS = DISTRESS.map((pattern) => new RegExp(plain(pattern.source), 'iu'));
+
+const clean = (text: string) => plain(text)
+  .replace(/’/g, "'")
+  .replace(/\s+/g, ' ')
+  .replace(/\bj ?(?=(?:ai|aimerais)\b)/gi, "j'")
+  .replace(/\bj'?(?=(?:veux|voudrais|vais|suis|pense|me)\b)/gi, 'je ')
+  .replace(/\b(je (?:ne )?)(?:veu|veut)\b/gi, '$1veux')
+  .replace(/\bmourrir\b/gi, 'mourir');
 
 export const isDistress = (text: unknown): boolean =>
-  typeof text === 'string' && DISTRESS.some((pattern) => pattern.test(clean(text)));
+  typeof text === 'string' && PATTERNS.some((pattern) => pattern.test(clean(text)));
 
 export const givesHelp = (reply: string): boolean => /\b3114\b/.test(reply);
 

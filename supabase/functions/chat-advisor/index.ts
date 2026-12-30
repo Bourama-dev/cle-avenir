@@ -7,7 +7,9 @@ import { AUTH_REQUIRED_REPLY, CHAT_LIMIT_REPLY, consumeChatMessage } from './lim
 import { loadMemory, memoryPrompt } from './memory.ts';
 import { extractProfileUpdates } from './profile.ts';
 import { createRedactor, PLACEHOLDER_RULE, redactorFor, type Redactor } from '../_shared/redact.ts';
-import { givesHelp, HELP_REPLY, isDistress, SAFETY_RULES, stopsInterview, withHelp } from '../_shared/safety.ts';
+import {
+  givesHelp, HELP_AGAIN_REPLY, HELP_REPLY, isDistress, SAFETY_RULES, stopsInterview, WITHHELD_MESSAGE, withHelp,
+} from '../_shared/safety.ts';
 
 const CHAT_MODES = ['career_advisor', 'learning_coach', 'interview_coach'];
 
@@ -467,6 +469,16 @@ async function handleInterview(body: any, userId: string | null, sb: any, apiKey
   return json({ reply });
 }
 
+/** The discussion without its messages of distress, nor the answers that may quote them. */
+function withoutDistress(history: { role: string; content: string }[]) {
+  let answersDistress = false;
+  return history.map((m) => {
+    if (m.role === 'assistant') return answersDistress ? { ...m, content: HELP_REPLY } : m;
+    answersDistress = isDistress(m.content);
+    return answersDistress ? { ...m, content: WITHHELD_MESSAGE } : m;
+  });
+}
+
 // ── Main handler ──────────────────────────────────────────────────────────────
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
@@ -504,25 +516,23 @@ Deno.serve(async (req) => {
     if (!message) return json({ error: 'Missing message' }, 400);
     const chatMode = CHAT_MODES.includes(mode) ? mode : 'career_advisor';
 
-    let distress = isDistress(message);
-
-    // An account is required before anything is sent to the AI provider. The
-    // helpline is given to everyone, without any AI call.
-    if (!userId) {
-      if (distress) return json({ reply: HELP_REPLY, suggestions: [] });
-      return json({ error: 'auth_required', reply: AUTH_REQUIRED_REPLY, suggestions: [] });
+    // Distress comes before everything else (account, age, limit): the helpline is
+    // given at once, to everyone, and the message never goes to the AI provider.
+    if (isDistress(message)) {
+      const alreadyHelped = history.some((m) => m?.role === 'assistant' && typeof m.content === 'string' && givesHelp(m.content));
+      return json({ reply: alreadyHelped ? HELP_AGAIN_REPLY : HELP_REPLY, suggestions: [], profileUpdates: null });
     }
+
+    // An account is required before anything is sent to the AI provider.
+    if (!userId) return json({ error: 'auth_required', reply: AUTH_REQUIRED_REPLY, suggestions: [] });
 
     // Unknown age, or no parental consent before 15: nothing goes to the AI provider.
     const blocked = await ageBlock(sb, userId);
-    if (blocked) {
-      return json({ error: blocked, reply: distress ? HELP_REPLY : AGE_MESSAGES[blocked], suggestions: [] });
-    }
+    if (blocked) return json({ error: blocked, reply: AGE_MESSAGES[blocked], suggestions: [] });
 
     // ── Anti-abuse limit on Cléo messages ──────────────────────────────────
     const allowed = await consumeChatMessage(sb, userId);
     if (!allowed) {
-      if (distress) return json({ reply: HELP_REPLY, suggestions: [] });
       return json({ reply: CHAT_LIMIT_REPLY, suggestions: ['Explorer les métiers', 'Trouver une formation'], limited: true });
     }
 
@@ -537,13 +547,10 @@ Deno.serve(async (req) => {
         .eq('id', userId)
         .maybeSingle();
       // Without the names, nothing could be hidden: nothing is sent.
-      if (profileError) {
-        if (distress) return json({ reply: HELP_REPLY, suggestions: [] });
-        throw profileError;
-      }
+      if (profileError) throw profileError;
       redactor = createRedactor({ first: row?.first_name, last: row?.last_name });
       // Free text typed by the user, possibly about themselves.
-      const hidden = (v: unknown) => (typeof v === 'string' ? redactor.hide(v) : undefined);
+      const hidden = (v: unknown) => (typeof v === 'string' && !isDistress(v) ? redactor.hide(v) : undefined);
       const profile = {
         main_goal: hidden(row?.main_goal),
         job_title: hidden(row?.job_title),
@@ -568,9 +575,9 @@ Deno.serve(async (req) => {
     // this endpoint into a free general-purpose LLM proxy.
     const style = RESPONSE_STYLES[settings.responseStyle as string] ?? RESPONSE_STYLES.normal;
     let historyChars = 0;
-    const historyMessages = (history as { role: string; content: string }[])
+    const historyMessages = withoutDistress((history as { role: string; content: string }[])
+      .filter(m => typeof m?.content === 'string' && m.content.trim()))
       .slice(-MAX_HISTORY)
-      .filter(m => typeof m?.content === 'string' && m.content.trim())
       .map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content.slice(0, 4000) }))
       .reverse()
       .filter(m => (historyChars += m.content.length) <= MAX_HISTORY_CHARS)
@@ -601,20 +608,15 @@ Deno.serve(async (req) => {
 
     // ── Call AI ────────────────────────────────────────────────────────────
     let reply: string;
+    let distress = false;
 
     if (!anthropicKey) {
       console.warn('[chat-advisor] OPENAI_API_KEY not set — returning fallback');
       reply = `Salut ! Je suis Cléo, ton coach de carrière. Pour activer toutes mes capacités, l'administrateur doit configurer la clé OPENAI_API_KEY dans les variables d'environnement Supabase. En attendant, explore le catalogue de métiers et passe ton test d'orientation ! 🚀`;
     } else {
-      try {
-        reply = redactor.show(await callOpenAI(anthropicKey, systemPrompt, allMessages, sb));
-      } catch (err) {
-        if (!distress) throw err;
-        console.error('[chat-advisor] Error:', err);
-        reply = HELP_REPLY;
-      }
+      reply = redactor.show(await callOpenAI(anthropicKey, systemPrompt, allMessages, sb));
       // Distress in words isDistress() can't list: the model gave the helpline.
-      distress ||= givesHelp(reply);
+      distress = givesHelp(reply);
       // The interview coach always points to the simulator, whether or not
       // the model remembered to add the link.
       if (chatMode === 'interview_coach' && !distress && !reply.includes('](/interview)')) {
