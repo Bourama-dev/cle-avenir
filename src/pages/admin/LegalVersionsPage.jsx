@@ -8,7 +8,7 @@ const LegalVersionsPage = () => {
   const documents = [
     { id: 1, name: "Politique de Confidentialité", version: "v2.1.0", date: "04 Mars 2026", status: "Active", author: "Admin" },
     { id: 2, name: "Conditions Générales", version: "v1.5.2", date: "15 Janvier 2026", status: "Active", author: "Admin" },
-    { id: 3, name: "Politique des Cookies", version: "v3.0.0", date: "04 Mars 2026", status: "Brouillon", author: "DPO" },
+    { id: 3, name: "Politique des Cookies", version: "v3.0.0", date: "04 Mars 2026", status: "Brouillon", author: "Admin" },
   ];
 
   return (

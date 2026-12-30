@@ -2,7 +2,7 @@ const GTM_ID = 'GTM-MVQ9TPFQ';
 const METRICOOL_HASH = 'c3328d42186834b908b372e541ac7c09';
 const STORAGE_KEY = 'cleavenir_cookie_prefs';
 /** À changer si le texte ou les catégories du bandeau changent : le choix est alors redemandé. */
-export const BANNER_VERSION = '1.0';
+export const BANNER_VERSION = '1.1';
 const VALIDITY_MONTHS = 6; // durée annoncée dans la politique des cookies
 
 let gtmLoaded = false;

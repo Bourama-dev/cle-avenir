@@ -76,7 +76,7 @@ const CookiePreferences = ({ onClose }) => {
                 </label>
               </div>
               <p className="cookie-category-desc">
-                Nous permettent de mesurer l'audience et d'analyser l'utilisation du site pour améliorer nos services.
+                Nous permettent de mesurer l'audience et d'analyser l'utilisation du site pour améliorer nos services. Si vous êtes connecté, les pages visitées sont liées à votre compte.
               </p>
             </div>
 

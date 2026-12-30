@@ -7,7 +7,7 @@ import { useToast } from '@/components/ui/use-toast';
 
 const CHECKLIST = [
   { id: 'legal_docs',       label: 'Documents légaux publiés (CGU, Politique, RGPD)',     category: 'Documents',       done: true },
-  { id: 'dpo_contact',      label: 'Contact DPO disponible (rgpd@cleavenir.com)',          category: 'Contact',         done: true },
+  { id: 'dpo_contact',      label: 'Contact vie privée disponible (dpo@cleavenir.com)',          category: 'Contact',         done: true },
   { id: 'soft_delete',      label: 'Suppression douce des comptes (soft delete)',           category: 'Sécurité',        done: true },
   { id: 'deletion_process', label: 'Processus de suppression des données (Art. 17)',       category: 'Données',         done: true },
   { id: 'export_process',   label: 'Export des données utilisateur (Art. 20)',             category: 'Données',         done: true },

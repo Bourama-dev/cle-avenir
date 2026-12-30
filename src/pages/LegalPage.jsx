@@ -66,7 +66,7 @@ const LegalPage = () => {
           <LCard icon={Phone} title="Contact" color="blue" items={[
             {label:'Email general',value:'contact@cleavenir.com',link:'mailto:contact@cleavenir.com'},
             {label:'Support',value:'support@cleavenir.com',link:'mailto:support@cleavenir.com'},
-            {label:'DPO / RGPD',value:'dpo@cleavenir.com',link:'mailto:dpo@cleavenir.com'},
+            {label:'Vie privée / RGPD',value:'dpo@cleavenir.com',link:'mailto:dpo@cleavenir.com'},
             {label:'Securite',value:'security@cleavenir.com',link:'mailto:security@cleavenir.com'},
             {label:'Presse',value:'presse@cleavenir.com',link:'mailto:presse@cleavenir.com'},
           ]} />
@@ -87,7 +87,7 @@ const LegalPage = () => {
 
         <AnimatedItem>
           <LCard icon={Shield} title="Donnees personnelles et RGPD" color="rose"
-            content="CleAvenir traite vos donnees conformement au RGPD (UE) 2016/679 et a la loi Informatique et Libertes. Responsable : Bourama Diarra, entrepreneur individuel (CleAvenir), 30 rue du Faubourg Saint-Vincent, 45000 Orleans. DPO : dpo@cleavenir.com. Vous disposez de droits d acces, rectification, effacement, portabilite et opposition. Pour exercer ces droits : Parametres → Confidentialite ou contactez le DPO. Reclamations non resolues : CNIL (www.cnil.fr)."
+            content="CleAvenir traite vos donnees conformement au RGPD (UE) 2016/679 et a la loi Informatique et Libertes. Responsable : Bourama Diarra, entrepreneur individuel (CleAvenir), 30 rue du Faubourg Saint-Vincent, 45000 Orleans. Contact vie privée : dpo@cleavenir.com. Vous disposez de droits d acces, rectification, effacement, portabilite et opposition. Pour exercer ces droits : ouvrez la page « Confidentialité & Données » de votre compte, ou écrivez à cette adresse. Reclamations non resolues : CNIL (www.cnil.fr)."
             links={[
               {label:'Politique de confidentialite',to:'/privacy'},
               {label:'Gestion cookies',to:'/gestion-cookies'},

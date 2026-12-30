@@ -59,7 +59,6 @@ const deletionItems = [
     { name: 'Stripe', text: "fiche client et factures conservées. Supprimer votre compte n'arrête pas un abonnement en cours : demandez sa résiliation avant." },
     { name: 'Resend', text: "journaux des e-mails envoyés." },
     { name: 'Sentry', text: "journaux d'erreurs techniques." },
-    { name: 'Slack', text: "d'anciennes notifications internes contiennent des données d'inscription. Nous les supprimons à la main. Les nouvelles n'en contiennent plus." },
   ] },
 ];
 
@@ -102,7 +101,7 @@ const PrivacyPage = () => {
           </AnimatedItem>
           <AnimatedItem>
             <div className="inline-flex items-center gap-2 bg-violet-500/10 border border-violet-500/20 rounded-full px-4 py-2 text-violet-300 text-sm font-medium mb-6">
-              <Shield className="w-4 h-4" /> Mise à jour : 29 décembre 2026
+              <Shield className="w-4 h-4" /> Mise à jour : 30 décembre 2026
             </div>
           </AnimatedItem>
           <AnimatedItem>
@@ -179,8 +178,8 @@ const PrivacyPage = () => {
             <div className="mt-8 space-y-4">
               {[
                 {title:"Personnalisation orientation", desc:"Vos donnees alimentent notre algorithme IA pour proposer des metiers, formations et offres adaptees a votre profil."},
-                {title:"Mesure d'usage et amélioration du site", desc:"Nous enregistrons dans notre propre base les pages visitées, le temps de chargement et les erreurs techniques, avec le type de navigateur. Ces mesures internes fonctionnent même si vous refusez les cookies de mesure d'audience. Si vous êtes connecté, les pages visitées, vos connexions, les tests terminés et certaines erreurs sont liés à votre compte : ces données ne sont donc pas anonymes."},
-                {title:"Mesure d'audience par des outils tiers", desc:"Vercel Analytics, Speed Insights, Google Tag Manager et Metricool ne se chargent que si vous acceptez la catégorie « Analytique & Performance » du bandeau. Votre choix est valable 6 mois et vous pouvez le modifier à tout moment depuis le lien « Gestion des Cookies » en bas du site."},
+                {title:"Mesure d'usage et amélioration du site", desc:"Avec votre accord seulement, nous enregistrons dans notre propre base les pages visitées et leur temps de chargement. Sans accord particulier, nous y enregistrons les erreurs techniques, vos connexions et les tests terminés, qui servent à faire fonctionner et à sécuriser le service. Si vous êtes connecté, les pages visitées, vos connexions, les tests terminés et certaines erreurs sont liés à votre compte : ces données ne sont donc pas anonymes."},
+                {title:"Mesure d'audience par des outils tiers", desc:"Vercel Analytics, Speed Insights, Google Tag Manager et Metricool ne se chargent que si vous acceptez la catégorie « Analytique & Performance » du bandeau. Le même choix s'applique à notre mesure interne des pages visitées. Il est valable 6 mois et vous pouvez le modifier à tout moment depuis le lien « Gestion des Cookies » en bas du site."},
                 {title:"Statistiques", desc:"Les statistiques présentées en public et les graphiques présentés aux établissements sont agrégés : ils regroupent plusieurs personnes. L'établissement auquel vous vous rattachez voit en plus vos propres résultats, comme indiqué dans la section « Qui reçoit vos données »."},
                 {title:"Communication", desc:"Avec votre consentement, nous envoyons newsletters, alertes et conseils personnalises adaptes a votre parcours."},
                 {title:"Securite et conformite", desc:"Certaines donnees sont conservees pour prevenir la fraude, securiser les comptes et repondre aux obligations legales."},
@@ -358,7 +357,7 @@ const PrivacyPage = () => {
 
       </div>
       <div className="border-t border-white/5 py-8 px-6 text-center">
-        <p className="text-slate-600 text-sm">Politique de confidentialite CleAvenir — v{PRIVACY_VERSION} — 29 décembre 2026 — RGPD (UE) 2016/679</p>
+        <p className="text-slate-600 text-sm">Politique de confidentialite CleAvenir — v{PRIVACY_VERSION} — 30 décembre 2026 — RGPD (UE) 2016/679</p>
       </div>
     </div>
     </DynamicLegalContent>

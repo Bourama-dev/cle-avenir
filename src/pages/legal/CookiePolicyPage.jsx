@@ -15,7 +15,7 @@ const CookiePolicyPage = () => {
     <LegalLayout
       title="Politique des cookies"
       subtitle="Ce que CléAvenir enregistre sur votre appareil, les outils de mesure utilisés, et comment choisir."
-      lastUpdated="23 décembre 2026"
+      lastUpdated="30 décembre 2026"
     >
       <div className="legal-section">
         <h2>1. De quoi parle-t-on ?</h2>
@@ -40,6 +40,7 @@ const CookiePolicyPage = () => {
         <h2>3. Les outils de mesure, seulement avec votre accord</h2>
         <p>Ils ne se chargent que si vous acceptez la catégorie « Analytique & Performance » :</p>
         <ul>
+          <li><strong>La mesure interne de CléAvenir :</strong> enregistre dans notre propre base les pages visitées, leur temps de chargement et le type de votre navigateur. Si vous êtes connecté, les pages visitées sont liées à votre compte.</li>
           <li><strong>Metricool :</strong> compte les visites. Il reçoit l'adresse de la page, celle du site d'où vous venez et la taille de votre écran.</li>
           <li><strong>Vercel Web Analytics et Speed Insights :</strong> mesurent les pages vues et la vitesse du site. Vercel héberge aussi CléAvenir.</li>
           <li><strong>Google Tag Manager :</strong> outil de Google qui sert à charger d'autres outils de mesure. À la date de cette page, il n'en charge aucun.</li>

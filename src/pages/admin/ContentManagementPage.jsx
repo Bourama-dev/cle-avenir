@@ -70,7 +70,7 @@ const SECTIONS = [
     label: 'RGPD',
     icon: Globe,
     color: 'text-indigo-600 bg-indigo-50',
-    description: 'Droits des utilisateurs, DPO, traitements',
+    description: 'Droits des utilisateurs, contact, traitements',
     legalKey: 'rgpd',
     route: '/preferences-rgpd',
   },
@@ -184,7 +184,7 @@ En cas de litige, vous pouvez recourir à la médiation de la consommation.`,
 ## Notre engagement RGPD
 CléAvenir s'engage à traiter vos données personnelles conformément au Règlement Général sur la Protection des Données (RGPD).
 
-## Délégué à la Protection des Données (DPO)
+## Contact vie privée
 Email : dpo@cleavenir.com
 
 ## Vos droits
@@ -205,7 +205,7 @@ Vous pouvez exporter vos données dans un format lisible par machine.
 Vous pouvez vous opposer au traitement de vos données à des fins marketing.
 
 ## Exercer vos droits
-Par email : rgpd@cleavenir.com
+Par email : dpo@cleavenir.com
 Ou via votre espace personnel : [Mes préférences RGPD](/user/rgpd)
 
 ## Réclamation
