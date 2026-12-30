@@ -110,10 +110,10 @@ const PolitiqueConfidentialitePage = () => {
         </ul>
         <p>Pour exercer ces droits, contactez notre Délégué à la Protection des Données (DPO) :</p>
         <a
-          href="mailto:dpo@cleavenir.com"
+          href="mailto:confidentialite@axyagroup.fr"
           className="inline-flex items-center gap-2 px-4 py-2 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors text-slate-700 font-medium mt-2"
         >
-          <Mail className="w-4 h-4" /> dpo@cleavenir.com
+          <Mail className="w-4 h-4" /> confidentialite@axyagroup.fr
         </a>
         <p className="mt-4 text-sm text-slate-500">
           Vous disposez également du droit d'introduire une réclamation auprès de la <strong>CNIL</strong> (Commission Nationale de l'Informatique et des Libertés) : <a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">www.cnil.fr</a>.
@@ -131,7 +131,7 @@ const PolitiqueConfidentialitePage = () => {
         <h2>10. Contact</h2>
         <p>
           Pour toute question relative à cette politique ou à l'exercice de vos droits :<br/>
-          <a href="mailto:dpo@cleavenir.com" className="text-blue-600 hover:underline">dpo@cleavenir.com</a> — Délégué à la Protection des Données CléAvenir
+          <a href="mailto:confidentialite@axyagroup.fr" className="text-blue-600 hover:underline">confidentialite@axyagroup.fr</a> — Délégué à la Protection des Données CléAvenir
         </p>
       </div>
     </LegalLayout>
