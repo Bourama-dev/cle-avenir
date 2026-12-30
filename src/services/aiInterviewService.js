@@ -74,7 +74,6 @@ function toServerConfig(config) {
     jobOffer: config.jobOffer,
     focusLabel: interviewService.types[config.focus]?.name || 'Entretien complet',
     questionCount: config.questionCount,
-    firstName: config.firstName,
   };
 }
 

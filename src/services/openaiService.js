@@ -6,11 +6,11 @@ export const openaiService = {
    */
   async analyzeProfile(testContext, userProfile) {
     try {
-      // Simulate API call to internal Edge Function
+      const { main_goal, education_level, skills, interests, values } = userProfile || {};
       const { data, error } = await supabase.functions.invoke('analyze-test', {
         body: {
           answers: testContext,
-          profile: userProfile,
+          profile: { main_goal, education_level, skills, interests, values },
           type: 'general_analysis'
         }
       });

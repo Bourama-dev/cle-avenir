@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/customSupabaseClient';
 import { profilingService } from '@/services/profilingService';
+import { loadPreferences } from '@/components/cleo/CleoPreferencesModal';
 
 // Titles given automatically at creation: the sidebar shows the subject of the
 // discussion instead, until the user renames it.
@@ -129,14 +130,14 @@ export const cleoService = {
   // ── Context & intent helpers ───────────────────────────────────────────────
 
   /**
-   * Fetch the user's profile to build conversation context.
+   * First name for the welcome message, written by the site. The AI never gets it.
    */
   async buildContext(userId) {
     if (!userId) return {};
     try {
       const { data: profile } = await supabase
         .from('profiles')
-        .select('first_name, last_name, main_goal, job_title, education_level, riasec_profile, skills, location, interests, constraints')
+        .select('first_name')
         .eq('id', userId)
         .maybeSingle();
 
@@ -181,14 +182,13 @@ export const cleoService = {
         .eq('id', sessionId);
     }
 
-    // 2. Call edge function. Instructions for the model are built server
-    //    side (chat-advisor); only the reply-length preference is sent along.
+    // 2. Call edge function. Instructions for the model and the profile are read
+    //    server side (chat-advisor); only the preferences are sent along.
     const { data, error } = await supabase.functions.invoke('chat-advisor', {
       body: {
         message,
         history: history.slice(-40),
-        userId,
-        context: { profile: context?.profile, risks: context?.risks, responseStyle: context?.responseStyle, memory: context?.memory },
+        context: { responseStyle: context?.responseStyle, memory: context?.memory },
         mode
       }
     });
@@ -288,7 +288,8 @@ export const cleoService = {
       }
     }
 
-    const context = userId ? await this.buildContext(userId) : {};
+    const { responseStyle, memory } = loadPreferences();
+    const context = { responseStyle, memory };
     return this.sendMessage(userId, sessionId, message, history, context, mode);
   },
 

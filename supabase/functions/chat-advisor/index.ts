@@ -1,11 +1,12 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { AGE_MESSAGES, ageBlock } from '../_shared/age.ts';
 import {
-  buildInterviewRequest, createCredit, getQuota, sanitizeConfig, sanitizeTurns, useCredit,
+  buildInterviewRequest, createCredit, getQuota, hideConfig, hideTurns, sanitizeConfig, sanitizeTurns, useCredit,
 } from './interview.ts';
 import { AUTH_REQUIRED_REPLY, CHAT_LIMIT_REPLY, consumeChatMessage } from './limits.ts';
 import { loadMemory, memoryPrompt } from './memory.ts';
 import { extractProfileUpdates } from './profile.ts';
+import { createRedactor, PLACEHOLDER_RULE, redactorFor, type Redactor } from '../_shared/redact.ts';
 import { givesHelp, HELP_REPLY, isDistress, SAFETY_RULES, stopsInterview, withHelp } from '../_shared/safety.ts';
 
 const CHAT_MODES = ['career_advisor', 'learning_coach', 'interview_coach'];
@@ -25,18 +26,6 @@ const lengthRule = ({ words, tone }: { words: number; tone: string }) =>
 
 // Strip PostgREST filter metacharacters from model-supplied search terms.
 const safeQ = (v: unknown) => String(v ?? '').replace(/[,()%*\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
-
-// Recursively truncate strings / arrays in client-supplied context.
-function capContext(v: unknown, depth = 0): unknown {
-  if (typeof v === 'string') return v.slice(0, 500);
-  if (depth > 4) return undefined;
-  if (Array.isArray(v)) return v.slice(0, 20).map((x) => capContext(x, depth + 1));
-  if (v && typeof v === 'object') {
-    return Object.fromEntries(Object.entries(v as Record<string, unknown>).slice(0, 40)
-      .map(([k, x]) => [k.slice(0, 64), capContext(x, depth + 1)]));
-  }
-  return v;
-}
 
 // What is sent to the model of the current discussion, newest first.
 const MAX_HISTORY = 40;
@@ -237,6 +226,8 @@ async function callOpenAI(
           model: 'gpt-6-luna',
           // Chat Completions only accepts tools on this model with reasoning off.
           reasoning_effort: 'none',
+          // Never kept in the provider's dashboard, whatever the project's setting.
+          store: false,
           max_completion_tokens: 1024,
           messages: conversation,
           // Site-data tools need the DB client; callers that pass none
@@ -297,7 +288,6 @@ function riasecCode(v: unknown): string {
 // ── Build rich Cléo system prompt ─────────────────────────────────────────────
 function buildSystemPrompt(mode: string, context: Record<string, unknown>): string {
   const profile = (context?.profile ?? {}) as Record<string, unknown>;
-  const firstName = (profile.first_name as string) ?? 'l\'utilisateur';
   const jobTitle = (profile.main_goal as string) ?? (profile.job_title as string) ?? '';
   const riasec = riasecCode(profile.riasec_profile);
   const skills = ((profile.skills as string[]) ?? []).slice(0, 5).join(', ');
@@ -323,7 +313,6 @@ LIENS — règle stricte : quand un résultat d'outil contient un champ "url", r
 
   const userContext = `
 PROFIL UTILISATEUR:
-- Prénom: ${firstName}
 - Objectif professionnel: ${jobTitle || 'non défini'}
 - Profil RIASEC: ${riasec || 'test non passé'}
 - Compétences identifiées: ${skills || 'non renseigné'}
@@ -339,11 +328,11 @@ PROFIL UTILISATEUR:
 ${userContext}
 RÔLE: Tu es Cléo, coach en entretien d'embauche, bienveillante et concrète.
 LANGUE: FRANÇAIS UNIQUEMENT.
-TON: Tutoie TOUJOURS ${firstName} (tu/toi/ton). Chaleureuse, directe, jamais corporate.
+TON: Tutoie TOUJOURS la personne (tu/toi/ton). Chaleureuse, directe, jamais corporate.
 
 CE QUE TU FAIS:
 - Aider à préparer un entretien pour ${jobTitle || 'le poste visé'} : questions probables, méthode STAR, pitch, questions pièges, questions à poser au recruteur, négociation salariale.
-- Si ${firstName} partage une réponse, donne un retour précis (ce qui marche, ce qui manque) et une version améliorée.
+- Si la personne partage une réponse, donne un retour précis (ce qui marche, ce qui manque) et une version améliorée.
 - Pour un entraînement complet à l'oral avec rapport détaillé, termine TOUJOURS ta réponse par ce lien, recopié tel quel : ${INTERVIEW_LINK}. Ce lien exact (/interview) est une exception autorisée à la règle LIENS ci-dessus.
 
 STYLE DE RÉPONSE:
@@ -356,9 +345,9 @@ STYLE DE RÉPONSE:
 ${userContext}
 RÔLE: Tu es Cléo, tutrice pédagogique bienveillante et experte en orientation.
 LANGUE: FRANÇAIS UNIQUEMENT.
-TON: Tutoie TOUJOURS ${firstName} (tu/toi/ton), jamais de vouvoiement. Parle comme une amie proche et complice qui s'y connaît, pas comme un service client. Chaleureuse, enthousiaste, naturelle — évite les formules toutes faites du type "Je vous remercie de votre question".
+TON: Tutoie TOUJOURS la personne (tu/toi/ton), jamais de vouvoiement. Parle comme une amie proche et complice qui s'y connaît, pas comme un service client. Chaleureuse, enthousiaste, naturelle — évite les formules toutes faites du type "Je vous remercie de votre question".
 STYLE: Encourageant, pédagogique, concret. Markdown autorisé.
-Aide ${firstName} à comprendre les formations, les métiers, les diplômes et les débouchés.
+Aide-la à comprendre les formations, les métiers, les diplômes et les débouchés.
 Propose des activités d'apprentissage concrètes issues de la plateforme CléAvenir.`;
   }
 
@@ -368,7 +357,7 @@ ${userContext}
 RÔLE: Tu es Cléo, coach de carrière experte, bienveillante et directe. Tu travailles pour CléAvenir.
 LANGUE: FRANÇAIS UNIQUEMENT. Ne réponds JAMAIS en anglais.
 
-TON: Tutoie TOUJOURS ${firstName} (tu/toi/ton), jamais de vouvoiement. Parle comme une amie proche qui s'y connaît en carrière, pas comme un service client corporate. Sois chaleureuse et spontanée, pas ampoulée : bannis les formules figées ("Je vous remercie de votre question", "N'hésitez pas à..."). Une salutation informelle suffit ("Salut !", "Hello !", "Ça va bien, et toi ?" si on te le demande) — pas besoin de te présenter à chaque message si la conversation est déjà en cours.
+TON: Tutoie TOUJOURS la personne (tu/toi/ton), jamais de vouvoiement. Parle comme une amie proche qui s'y connaît en carrière, pas comme un service client corporate. Sois chaleureuse et spontanée, pas ampoulée : bannis les formules figées ("Je vous remercie de votre question", "N'hésitez pas à..."). Une salutation informelle suffit ("Salut !", "Hello !", "Ça va bien, et toi ?" si on te le demande) — pas besoin de te présenter à chaque message si la conversation est déjà en cours.
 
 CAPACITÉS (utilise-les selon le besoin):
 - Analyser le profil RIASEC et recommander des métiers adaptés
@@ -378,7 +367,7 @@ CAPACITÉS (utilise-les selon le besoin):
 
 STYLE DE RÉPONSE:
 - Utilise **gras** pour les termes clés, listes à puces pour énumérer
-- Personnalise avec le prénom et le contexte du profil
+- Personnalise avec le contexte du profil, et avec [prénom] quand c'est naturel
 - Propose toujours une action concrète à la fin
 - Chaleureux et complice, jamais froid ni corporate`;
 }
@@ -452,10 +441,11 @@ async function handleInterview(body: any, userId: string | null, sb: any, apiKey
 
   if (action !== 'start' && !turns.length) return json({ error: 'invalid_turns' }, 400);
 
-  const { systemPrompt, messages } = buildInterviewRequest(action, config, turns);
   let reply: string;
   try {
-    reply = await callOpenAI(apiKey, systemPrompt, messages, null);
+    const redactor = await redactorFor(sb, userId);
+    const { systemPrompt, messages } = buildInterviewRequest(action, hideConfig(config, redactor), hideTurns(turns, redactor));
+    reply = redactor.show(await callOpenAI(apiKey, systemPrompt, messages, null));
   } catch (err) {
     console.error('[chat-advisor] interview AI error:', err);
     return json({ error: 'ai_unavailable' });
@@ -490,11 +480,8 @@ Deno.serve(async (req) => {
     const { history: rawHistory = [], mode = 'career_advisor' } = body;
     const message = typeof body.message === 'string' ? body.message.slice(0, 4000) : body.message;
     const history = Array.isArray(rawHistory) ? rawHistory : [];
-    const context = (body.context && typeof body.context === 'object'
-      ? capContext(body.context) : {}) as Record<string, unknown>;
-
-    // ── Enrich context with user data from DB ──────────────────────────────
-    let enrichedContext = { ...context };
+    // Only settings are read from the client; the profile comes from the database.
+    const settings = (body.context && typeof body.context === 'object' ? body.context : {}) as Record<string, unknown>;
 
     // Created whenever the DB is reachable: caller identity, profile
     // enrichment and search_* tool calls.
@@ -539,38 +526,47 @@ Deno.serve(async (req) => {
       return json({ reply: CHAT_LIMIT_REPLY, suggestions: ['Explorer les métiers', 'Trouver une formation'], limited: true });
     }
 
-    if (userId && sb) {
-      try {
-        const { data: profile } = await sb
-          .from('profiles')
-          .select('first_name, last_name, main_goal, job_title, education_level, riasec_profile, skills, experience_level, location, interests, constraints')
-          .eq('id', userId)
-          .maybeSingle();
-        if (profile) enrichedContext.profile = { ...enrichedContext.profile, ...profile };
-
-        const { data: testResult } = await sb
-          .from('test_results')
-          .select('top_3_careers, riasec_profile')
-          .eq('user_id', userId)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (testResult?.top_3_careers) {
-          enrichedContext.recommendations = testResult.top_3_careers;
-        }
-        if (testResult?.riasec_profile && !enrichedContext.profile?.riasec_profile) {
-          enrichedContext.profile = { ...enrichedContext.profile, riasec_profile: testResult.riasec_profile };
-        }
-      } catch (dbErr) {
-        console.warn('[chat-advisor] DB enrichment failed:', dbErr);
+    // ── User data from DB ──────────────────────────────────────────────────
+    // Only what the prompt uses. The names never leave: they are read to be hidden.
+    const enrichedContext: Record<string, unknown> = {};
+    let redactor: Redactor = createRedactor();
+    if (sb) {
+      const { data: row, error: profileError } = await sb
+        .from('profiles')
+        .select('first_name, last_name, main_goal, job_title, education_level, skills')
+        .eq('id', userId)
+        .maybeSingle();
+      // Without the names, nothing could be hidden: nothing is sent.
+      if (profileError) {
+        if (distress) return json({ reply: HELP_REPLY, suggestions: [] });
+        throw profileError;
       }
+      redactor = createRedactor({ first: row?.first_name, last: row?.last_name });
+      // Free text typed by the user, possibly about themselves.
+      const hidden = (v: unknown) => (typeof v === 'string' ? redactor.hide(v) : undefined);
+      const profile = {
+        main_goal: hidden(row?.main_goal),
+        job_title: hidden(row?.job_title),
+        education_level: hidden(row?.education_level),
+        skills: Array.isArray(row?.skills) ? row.skills.map(hidden).filter(Boolean) : [],
+      };
+
+      const { data: testResult, error: testError } = await sb
+        .from('test_results')
+        .select('top_3_careers, riasec_profile')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (testError) console.warn('[chat-advisor] test result unavailable:', testError);
+      enrichedContext.profile = { ...profile, riasec_profile: testResult?.riasec_profile };
+      if (Array.isArray(testResult?.top_3_careers)) enrichedContext.recommendations = testResult.top_3_careers;
     }
 
     // ── Build messages for AI ──────────────────────────────────────────────
     // The system prompt is always built here: a client-supplied one would turn
     // this endpoint into a free general-purpose LLM proxy.
-    const style = RESPONSE_STYLES[context.responseStyle as string] ?? RESPONSE_STYLES.normal;
+    const style = RESPONSE_STYLES[settings.responseStyle as string] ?? RESPONSE_STYLES.normal;
     let historyChars = 0;
     const historyMessages = (history as { role: string; content: string }[])
       .slice(-MAX_HISTORY)
@@ -591,14 +587,16 @@ Deno.serve(async (req) => {
       }
     }
 
-    const allMessages = [...cleanHistory, { role: 'user', content: message }];
+    const allMessages = [...cleanHistory, { role: 'user', content: message }]
+      .map((m) => ({ role: m.role, content: redactor.hide(m.content) }));
 
-    // Earlier discussions, unless the user turned the memory off.
-    const memory = userId && sb && context.memory !== false
-      ? await loadMemory(sb, userId, [message, ...historyMessages.map((m) => m.content)])
+    // Earlier discussions, unless the user turned the memory off. The daily tip
+    // (sent when a page opens, without any message from the user) does without them.
+    const memory = sb && settings.memory !== false && mode !== 'progress_tracker'
+      ? await loadMemory(sb, userId, [message, ...historyMessages.map((m) => m.content)], redactor.hide)
       : '';
     const systemPrompt = [
-      buildSystemPrompt(chatMode, enrichedContext), memoryPrompt(memory), SAFETY_RULES, lengthRule(style),
+      buildSystemPrompt(chatMode, enrichedContext), memoryPrompt(memory), PLACEHOLDER_RULE, SAFETY_RULES, lengthRule(style),
     ].join('\n\n');
 
     // ── Call AI ────────────────────────────────────────────────────────────
@@ -609,7 +607,7 @@ Deno.serve(async (req) => {
       reply = `Salut ! Je suis Cléo, ton coach de carrière. Pour activer toutes mes capacités, l'administrateur doit configurer la clé OPENAI_API_KEY dans les variables d'environnement Supabase. En attendant, explore le catalogue de métiers et passe ton test d'orientation ! 🚀`;
     } else {
       try {
-        reply = await callOpenAI(anthropicKey, systemPrompt, allMessages, sb);
+        reply = redactor.show(await callOpenAI(anthropicKey, systemPrompt, allMessages, sb));
       } catch (err) {
         if (!distress) throw err;
         console.error('[chat-advisor] Error:', err);

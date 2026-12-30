@@ -86,7 +86,7 @@ const InterviewPage = () => {
       return;
     }
 
-    const cfg = { ...interviewConfig, firstName: userProfile?.first_name || '' };
+    const cfg = { ...interviewConfig };
     try {
       setLoading(true);
       setConfig(cfg);
