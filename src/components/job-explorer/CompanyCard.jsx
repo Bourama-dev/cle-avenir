@@ -4,21 +4,26 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import EmployerInfo from './EmployerInfo';
 import EmployerLogo from './EmployerLogo';
+import HiringPredictionBadge from './HiringPredictionBadge';
 
-// Maps star score (0–5) to label + colour
+// Every company shown here comes from a hiring prediction. The label only sets the best scores apart;
+// the stars show the level of the others.
 function hiringLabel(stars) {
   if (stars >= 4) return { label: 'Fort potentiel', color: 'bg-emerald-100 text-emerald-700' };
   if (stars >= 3) return { label: 'Bon potentiel', color: 'bg-blue-100 text-blue-700' };
-  if (stars >= 2) return { label: 'Potentiel moyen', color: 'bg-amber-100 text-amber-700' };
-  return { label: 'Potentiel faible', color: 'bg-slate-100 text-slate-500' };
+  return null;
 }
 
 const CompanyCard = ({ company }) => {
-  const { label, color } = hiringLabel(company.stars);
+  const isAlternance = company.source === 'lba_recruiter';
+  // La bonne alternance does not return a score: no stars rather than a misleading "0 out of 5"
+  const hasScore = company.stars > 0;
+  const level = hiringLabel(company.stars);
   const starsFilled = Math.round(company.stars);
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 p-4 hover:shadow-md hover:border-slate-300 transition-all duration-200 group">
+      <HiringPredictionBadge alternance={isAlternance} />
       <div className="flex items-start gap-4">
         {/* Icon placeholder */}
         <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 overflow-hidden group-hover:bg-indigo-50 transition-colors">
@@ -35,9 +40,11 @@ const CompanyCard = ({ company }) => {
             <h3 className="font-semibold text-slate-900 text-base leading-tight truncate">
               {company.name}
             </h3>
-            <span className={`text-xs font-medium px-2 py-0.5 rounded-full shrink-0 ${color}`}>
-              {label}
-            </span>
+            {level && (
+              <span className={`text-xs font-medium px-2 py-0.5 rounded-full shrink-0 ${level.color}`}>
+                {level.label}
+              </span>
+            )}
           </div>
 
           {/* NAF / sector */}
@@ -46,15 +53,20 @@ const CompanyCard = ({ company }) => {
           )}
 
           {/* Stars */}
-          <div className="flex items-center gap-1 mt-2">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <Star
-                key={i}
-                className={`w-3.5 h-3.5 ${i <= starsFilled ? 'fill-amber-400 text-amber-400' : 'text-slate-200 fill-slate-200'}`}
-              />
-            ))}
-            <span className="text-xs text-slate-400 ml-1">Probabilité d'embauche</span>
-          </div>
+          {hasScore && (
+            <div className="flex items-center gap-1 mt-2">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Star
+                  key={i}
+                  aria-hidden="true"
+                  className={`w-3.5 h-3.5 ${i <= starsFilled ? 'fill-amber-400 text-amber-400' : 'text-slate-200 fill-slate-200'}`}
+                />
+              ))}
+              <span className="text-xs text-slate-500 ml-1">
+                Potentiel d'embauche<span className="sr-only"> : {starsFilled} sur 5</span>
+              </span>
+            </div>
+          )}
 
           {/* Meta row */}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-slate-500">

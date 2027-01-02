@@ -3,7 +3,7 @@ import { invokeEdge } from '@/lib/edgeFunctions';
 
 const PAGE_SIZE = 20;
 
-const useCompanySearch = ({ location, romeCodes, contract, distance, keywords }) => {
+const useCompanySearch = ({ location, romeCodes, distance, keywords }) => {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);   // null | 'credentials_missing' | 'auth_failed' | 'not_subscribed' | string
@@ -43,7 +43,6 @@ const useCompanySearch = ({ location, romeCodes, contract, distance, keywords })
       };
       if (romeCodes) payload.rome_codes = romeCodes;
       if (keywords && keywords.trim().length > 1) payload.job = keywords.trim();
-      if (contract && contract !== 'all') payload.contract = contract;
 
       const data = await invokeEdge('get-companies', payload);
       if (isStale()) return;
@@ -69,7 +68,7 @@ const useCompanySearch = ({ location, romeCodes, contract, distance, keywords })
     } finally {
       if (!isStale()) setLoading(false);
     }
-  }, [location?.lat, location?.lon, romeCodes, contract, distance, keywords]);
+  }, [location?.lat, location?.lon, romeCodes, distance, keywords]);
 
   // Auto-fetch when params change, reset to page 1
   useEffect(() => {
