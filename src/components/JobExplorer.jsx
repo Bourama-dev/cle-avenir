@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, MapPin, AlertCircle, Plus, Key, Building2, Briefcase, GraduationCap, ExternalLink } from 'lucide-react';
+import { Search, MapPin, AlertCircle, Plus, Key, Building2, Briefcase, GraduationCap, ExternalLink, TrendingUp, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
@@ -23,12 +23,6 @@ import { useDebounce } from '@/hooks/useDebounce';
 // La Bonne Boîte v2 requires a job/ROME criterion: "all sectors" sends every sector's ROME codes
 const ALL_SECTOR_ROMES = SECTORS.map((s) => s.romes).filter(Boolean).join(',');
 
-const LBB_CONTRACT_OPTIONS = [
-  { value: 'all',        label: 'Tous types' },
-  { value: 'dpae',       label: 'CDI / CDD' },
-  { value: 'alternance', label: 'Alternance uniquement' },
-];
-
 const JobExplorer = ({ onNavigate }) => {
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
@@ -36,7 +30,6 @@ const JobExplorer = ({ onNavigate }) => {
 
   // Company-search-specific filters (La Bonne Boîte)
   const [sectorId, setSectorId] = useState('all');
-  const [lbbContract, setLbbContract] = useState('all');
   const selectedSector = SECTORS.find((s) => s.id === sectorId) ?? SECTORS[0];
 
   // Alternance sector filter (reuses the same SECTORS list)
@@ -59,7 +52,6 @@ const JobExplorer = ({ onNavigate }) => {
     location: activeTab === 'companies' ? filters.location : null,
     // La Bonne Boîte v2 requires a job/ROME criterion: with "all sectors" we send every sector's ROME codes
     romeCodes: selectedSector.romes ?? ALL_SECTOR_ROMES,
-    contract: lbbContract,
     distance: filters.radius ?? 30,
     keywords: activeTab === 'companies' ? debouncedSearch : '',
   });
@@ -137,8 +129,8 @@ const JobExplorer = ({ onNavigate }) => {
             <TabButton
               active={activeTab === 'companies'}
               onClick={() => setActiveTab('companies')}
-              icon={<Building2 className="w-4 h-4" />}
-              label="Spontanées"
+              icon={<TrendingUp className="w-4 h-4" />}
+              label="Susceptibles de recruter"
               count={activeTab === 'companies' && companiesTotal > 0 ? companiesTotal : null}
               countColor="indigo"
             />
@@ -171,6 +163,7 @@ const JobExplorer = ({ onNavigate }) => {
             {/* ─── OFFERS TAB ─── */}
             {activeTab === 'offers' && (
               <>
+                <PredictionPromo onOpen={() => setActiveTab('companies')} />
                 <FeaturedEmployers location={filters.location} />
                 {!loading && totalCount > 0 && (
                   <ResultsSummary
@@ -255,8 +248,7 @@ const JobExplorer = ({ onNavigate }) => {
                 onPageChange={goToPage}
                 sectorId={sectorId}
                 onSectorChange={setSectorId}
-                lbbContract={lbbContract}
-                onContractChange={setLbbContract}
+                onOpenAlternance={() => setActiveTab('alternance')}
               />
             )}
           </div>
@@ -290,6 +282,33 @@ const TabButton = ({ active, onClick, icon, label, count, countColor }) => (
       </span>
     )}
   </button>
+);
+
+// ── Entry point to predicted employers, shown above the published offers ──────
+const PredictionPromo = ({ onOpen }) => (
+  <button
+    type="button"
+    onClick={onOpen}
+    className="w-full text-left mb-5 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 hover:border-emerald-400 transition-colors"
+  >
+    <span className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+      <TrendingUp className="w-5 h-5" aria-hidden="true" />
+    </span>
+    <span className="flex-1 min-w-0">
+      <span className="block font-bold text-emerald-950">Prenez de l'avance sur les annonces</span>
+      <span className="block text-sm text-emerald-900 mt-0.5">
+        Découvrez les entreprises susceptibles de recruter près de chez vous, même sans offre publiée.
+      </span>
+    </span>
+    <ArrowRight className="w-5 h-5 text-emerald-700 shrink-0" aria-hidden="true" />
+  </button>
+);
+
+// ── What the prediction is, and is not ────────────────────────────────────────
+const PredictionNote = ({ children }) => (
+  <p className="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-4 leading-relaxed">
+    {children}
+  </p>
 );
 
 // ── Reusable warning card ─────────────────────────────────────────────────────
@@ -330,31 +349,21 @@ const EmptyOffers = ({ isGeo, radius, onExpand, onReset }) => (
 // ── La Bonne Boîte companies tab ──────────────────────────────────────────────
 const CompaniesTab = ({
   location, companies, loading, error, total, page, totalPages, onPageChange,
-  sectorId, onSectorChange, lbbContract, onContractChange,
+  sectorId, onSectorChange, onOpenAlternance,
 }) => {
   const FiltersBar = () => (
     <div className="flex flex-col sm:flex-row gap-3 mb-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
       <div className="flex-1">
         <CompanySectorFilter selectedSector={sectorId} onChange={onSectorChange} />
       </div>
-      <div className="flex flex-col justify-end gap-1 shrink-0">
-        <span className="text-sm font-medium text-slate-700 mb-1">Type de contrat</span>
-        <div className="snap-feed flex gap-2 overflow-x-auto">
-          {LBB_CONTRACT_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              onClick={() => onContractChange(opt.value)}
-              className={`h-11 px-4 rounded-full text-sm font-medium border transition-colors ${
-                lbbContract === opt.value
-                  ? 'bg-indigo-600 text-white border-indigo-600'
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-600'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* La Bonne Boîte v2 has no contract filter: apprenticeships have their own tab */}
+      <button
+        type="button"
+        onClick={onOpenAlternance}
+        className="self-start sm:self-end h-11 px-4 rounded-full text-sm font-medium border border-violet-200 text-violet-700 hover:bg-violet-50 transition-colors inline-flex items-center gap-2 shrink-0"
+      >
+        <GraduationCap className="w-4 h-4" aria-hidden="true" /> Je cherche une alternance
+      </button>
     </div>
   );
 
@@ -453,12 +462,17 @@ const CompaniesTab = ({
       <div className="flex items-center justify-between mb-4">
         <p className="text-sm text-slate-500">
           <span className="font-semibold text-slate-900">{total.toLocaleString('fr-FR')}</span> entreprises
-          identifiées autour de <span className="font-medium text-slate-700">{location.name}</span>
+          susceptibles de recruter autour de <span className="font-medium text-slate-700">{location.name}</span>
         </p>
         <span className="text-[11px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
           Source&nbsp;: La Bonne Boîte
         </span>
       </div>
+
+      <PredictionNote>
+        <strong>Contactez-les avant qu'elles ne publient une annonce.</strong> France Travail repère ces
+        entreprises en analysant les recrutements passés. C'est une probabilité, pas une promesse d'embauche.
+      </PredictionNote>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 md:gap-4 mb-6">
         {companies.map((company) => (
@@ -537,6 +551,22 @@ const AlternanceTab = ({
         </div>
       ) : (
         <>
+          {/* The predicted employers sit below the offers: say so up front */}
+          {jobs.length > 0 && recruiters.length > 0 && (
+            <button
+              type="button"
+              onClick={() => document.getElementById('alternance-recruiters')?.scrollIntoView({ behavior: 'smooth' })}
+              className="w-full text-left mb-5 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 hover:border-emerald-400 transition-colors"
+            >
+              <TrendingUp className="w-5 h-5 text-emerald-700 shrink-0" aria-hidden="true" />
+              <span className="flex-1 min-w-0 text-sm text-emerald-900">
+                <strong>{recruiters.length} entreprise{recruiters.length > 1 ? 's' : ''} susceptible{recruiters.length > 1 ? 's' : ''} de recruter en alternance</strong>,
+                même sans offre publiée
+              </span>
+              <ArrowRight className="w-5 h-5 text-emerald-700 shrink-0 rotate-90" aria-hidden="true" />
+            </button>
+          )}
+
           {/* Job offers section */}
           {jobs.length > 0 && (
             <div className="mb-8">
@@ -564,11 +594,15 @@ const AlternanceTab = ({
 
           {/* Recruiters section */}
           {recruiters.length > 0 && (
-            <div>
-              <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-slate-400" />
-                Entreprises qui recrutent en alternance ({recruiters.length})
+            <div id="alternance-recruiters" className="scroll-mt-48">
+              <h3 className="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-emerald-700" aria-hidden="true" />
+                Entreprises susceptibles de recruter en alternance ({recruiters.length})
               </h3>
+              <PredictionNote>
+                <strong>Elles n'ont pas forcément publié d'annonce.</strong> La bonne alternance les repère grâce
+                à des données publiques. C'est une probabilité, pas une promesse d'embauche.
+              </PredictionNote>
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 md:gap-4">
                 {recruiters.map((rec) => (
                   <CompanyCard key={rec.id} company={rec} />
